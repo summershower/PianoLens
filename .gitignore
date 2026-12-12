@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.DS_Store
+.env*
+*.local
+
+PianoLens.html
+PianoLens*.exe
+test-results/
+playwright-report/

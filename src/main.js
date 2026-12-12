@@ -1,0 +1,693 @@
+import './style.css'
+import {
+  createElement,
+  Library,
+  ChevronDown,
+  BookOpen,
+  AudioLines,
+  Minus,
+  Plus,
+  Settings2,
+  Maximize,
+  Minimize,
+  SlidersVertical,
+  KeyboardMusic,
+  Gauge,
+  ChevronUp,
+  SkipBack,
+  ChevronLeft,
+  Play,
+  Pause,
+  ChevronRight,
+  SkipForward,
+  Repeat2,
+  Metronome,
+  X,
+  Music,
+} from 'lucide'
+import { readScore } from './music'
+import { engrave } from './engrave'
+import { Player } from './audio'
+const icons = {
+  Library,
+  ChevronDown,
+  BookOpen,
+  AudioLines,
+  Minus,
+  Plus,
+  Settings2,
+  Maximize,
+  SlidersVertical,
+  KeyboardMusic,
+  Gauge,
+  ChevronUp,
+  SkipBack,
+  ChevronLeft,
+  Play,
+  ChevronRight,
+  SkipForward,
+  Repeat2,
+  Metronome,
+  X,
+  Music,
+}
+const $ = (s) => document.querySelector(s)
+const icon = (v) => createElement(v, { 'aria-hidden': 'true' })
+document
+  .querySelectorAll('[data-i]')
+  .forEach((i) => i.replaceWith(icon(icons[i.dataset.i])))
+for (const b of document.querySelectorAll('button[aria-label]'))
+  b.title = b.ariaLabel
+const files = import.meta.glob('../scores/*.musicxml', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+})
+const library = Object.entries(files).map(([path, data]) =>
+  readScore(data, path.split('/').pop()),
+)
+const read = (k) => {
+  try {
+    return JSON.parse(localStorage.getItem(k))
+  } catch {
+    return null
+  }
+}
+const write = (k, v) => {
+  try {
+    localStorage.setItem(k, JSON.stringify(v))
+  } catch {}
+}
+const score = library.find((s) => s.id === read('lens.song')) || library[0]
+const storage = 'lens.v1.' + score.id
+const prefs = {
+  pos: 0,
+  speed: 50,
+  concert: false,
+  volume: [90, 85],
+  muted: [false, false],
+  loop: null,
+  metro: false,
+  countIn: false,
+  zoom: 100,
+  keyboard: true,
+  labels: 0,
+  follow: true,
+  ...read(storage),
+}
+if (prefs.loop?.[1] > score.bars.length) prefs.loop = null
+const main = $('main'),
+  panel = $('#panel'),
+  container = $('#score')
+const player = new Player(score, prefs, render, notice)
+player.pos = Math.min(prefs.pos, score.length - 0.001)
+const current = () => score.locate(player.pos)
+let flash,
+  held = [],
+  lastBar,
+  previousPlay,
+  activeKeys = [],
+  lastBeat = -1,
+  lastCursor,
+  previewNote,
+  loopA
+function notice(text) {
+  clearTimeout(flash)
+  $('#notice').textContent = text
+  $('#notice').hidden = false
+  flash = setTimeout(() => ($('#notice').hidden = true), 2100)
+}
+const save = () => write(storage, { ...prefs, pos: player.pos })
+const clock = (sec) =>
+  Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0')
+const clamp = (a, x, b) => Math.min(b, Math.max(a, x))
+const pressed = (id, on) => $('#' + id).setAttribute('aria-pressed', on)
+const keyNames = [
+  'C',
+  'C♯',
+  'D',
+  'D♯',
+  'E',
+  'F',
+  'F♯',
+  'G',
+  'G♯',
+  'A',
+  'A♯',
+  'B',
+]
+const solfege = [
+  'Do',
+  'Di',
+  'Re',
+  'Ri',
+  'Mi',
+  'Fa',
+  'Fi',
+  'Sol',
+  'Si',
+  'La',
+  'Li',
+  'Ti',
+]
+const keys = []
+function keyboard() {
+  let pos = 0
+  for (let m = 21; m <= 108; m++) {
+    const name = keyNames[m % 12],
+      black = name.length > 1,
+      oct = Math.floor(m / 12) - 1
+    const b = (keys[m] = document.createElement('button'))
+    b.className = 'key' + (black ? ' black' : '') + (m === 60 ? ' center' : '')
+    b.style.left = ((pos - (black ? 0.31 : 0)) * 100) / 52 + '%'
+    b.style.width = ((black ? 0.62 : 1) * 100) / 52 + '%'
+    b.setAttribute('aria-label', name + oct)
+    b.onclick = () => {
+      previewNote = null
+      player.preview([m])
+      notice(name + oct + (m === 60 ? ' · 中央 C' : ''))
+    }
+    if (!black) pos++
+    $('#keys').append(b)
+  }
+}
+function sync() {
+  for (const [k, v] of Object.entries({
+    practice: !prefs.concert,
+    concert: prefs.concert,
+    lh: !prefs.muted[1],
+    rh: !prefs.muted[0],
+    loop: !!prefs.loop || !!loopA,
+    metro: prefs.metro,
+    keyboard: prefs.keyboard,
+  }))
+    pressed(k, v)
+  $('#zoom').textContent = prefs.zoom + '%'
+  $('#minus').disabled = prefs.zoom <= 70
+  $('#plus').disabled = prefs.zoom >= 170
+  $('#speed b').textContent = prefs.speed + '%'
+  $('#keys').hidden = $('#labels').hidden = !prefs.keyboard
+  $('#loop span').textContent = prefs.loop ? prefs.loop.join('–') : '循环'
+  keys.forEach((b, m) => {
+    b.textContent = [
+      m % 12 === 0 ? b.ariaLabel : '',
+      b.ariaLabel,
+      solfege[m % 12],
+      '',
+    ][prefs.labels]
+  })
+  for (const bar of score.bars)
+    bar.hit.classList.toggle(
+      'looped',
+      (!!prefs.loop &&
+        bar.idx >= prefs.loop[0] - 1 &&
+        bar.idx < prefs.loop[1]) ||
+        bar.idx === loopA - 1,
+    )
+  player.volume()
+  lastBeat = -1
+  render()
+  save()
+}
+const cursor = document.createElement('span')
+cursor.className = 'cursor'
+function scrollToBar(b, smooth = true) {
+  const m = main.getBoundingClientRect(),
+    r = b.row.getBoundingClientRect()
+  if (r.top < m.top - 1 || r.bottom > m.bottom + 2)
+    main.scrollTo({
+      top: b.idx === 0 ? 0 : main.scrollTop + r.top - m.top - 6,
+      behavior: smooth ? 'smooth' : 'instant',
+    })
+}
+function render() {
+  const t = player.pos,
+    bar = current()
+  if (previousPlay !== player.playing) {
+    previousPlay = player.playing
+    const b = $('#play')
+    b.ariaLabel = b.title = previousPlay ? '暂停' : '播放'
+    b.replaceChildren(icon(previousPlay ? Pause : Play))
+    if (previousPlay) {
+      previewNote = null
+      scrollToBar(bar)
+    }
+  }
+  if (lastBar !== bar || lastCursor !== bar.hit) {
+    lastCursor?.classList.remove('active')
+    bar.hit.classList.add('active')
+    bar.hit.append(cursor)
+    if (prefs.follow && lastBar?.row !== bar.row) scrollToBar(bar, !!lastBar)
+    lastBar = bar
+    lastCursor = bar.hit
+    lastBeat = -1
+    $('#location strong').textContent = bar.idx + 1
+    $('#beats').innerHTML = '<i></i>'.repeat(bar.beats)
+    save()
+  }
+  const beat = Math.floor(((t - bar.start) * bar.unit) / 4)
+  if (beat !== lastBeat) {
+    lastBeat = beat
+    Array.from($('#beats').children).forEach((dot, i) =>
+      dot.classList.toggle('on', i === beat),
+    )
+    $('#speed span').textContent =
+      Math.round((bar.bpm * prefs.speed) / 100) + ' BPM'
+    $('time:last-child').textContent = clock(
+      (score.seconds * 100) / prefs.speed,
+    )
+  }
+  const sec = score.time(t)
+  $('time:first-child').textContent = clock((sec * 100) / prefs.speed)
+  $('#progress').value = (sec / score.seconds) * 10000
+  $('#progress').style.setProperty('--pct', (sec / score.seconds) * 100 + '%')
+  $('#count').hidden = !player.count
+  $('#count').textContent = player.count || ''
+  const ix = bar.coords.findIndex(([v]) => v > t)
+  const [ta, xa] = bar.coords[Math.max(0, ix - 1)],
+    [tb, xb] = bar.coords[ix] || bar.coords.at(-1)
+  cursor.style.left =
+    ((xa + ((xb - xa) * (t - ta)) / (tb - ta || 1) - bar.x) / bar.w) * 100 + '%'
+  const at = previewNote
+    ? [previewNote]
+    : bar.events
+        .flat()
+        .filter(
+          (e) =>
+            e.t <= t &&
+            e.t + e.len > t &&
+            e.pitches.length &&
+            !prefs.muted[e.h],
+        )
+  if (
+    held.length !== at.length ||
+    held.some((e, i) => e !== at[i]) ||
+    (held[0]?.el && !held[0].el.classList.contains('lit'))
+  ) {
+    held.forEach((e) => e.el?.classList.remove('lit'))
+    activeKeys.forEach((k) => k.classList.remove('down', 'leftKey', 'rightKey'))
+    activeKeys = []
+    held = at
+    at.forEach((e) => {
+      e.el?.classList.add('lit')
+      e.el?.style.setProperty('--note', e.h ? '#2178e4' : '#e47820')
+      e.pitches.forEach(({ midi }) => {
+        const k = keys[midi]
+        if (!k) return
+        k.classList.add('down', e.h ? 'leftKey' : 'rightKey')
+        activeKeys.push(k)
+      })
+    })
+  }
+}
+function layout() {
+  const bar = current()
+  engrave(container, score, prefs.zoom, select)
+  sync()
+  scrollToBar(bar, false)
+}
+function go(t, play = player.playing) {
+  previewNote = null
+  if (prefs.loop && (t < player.range[0] || t >= player.range[1]))
+    prefs.loop = null
+  player.jump(t, play)
+  sync()
+  scrollToBar(current())
+}
+function select(bar, note) {
+  if (loopA === -1) {
+    loopA = bar.idx + 1
+    sync()
+    notice('点选结束小节 B')
+    return
+  }
+  if (loopA) {
+    prefs.loop = [loopA, bar.idx + 1].sort((a, b) => a - b)
+    loopA = null
+    go(player.range[0], false)
+    notice('循环第 ' + prefs.loop.join(' – ') + ' 小节')
+    return
+  }
+  if (!note || player.playing) {
+    go(note?.t ?? bar.start)
+    return
+  }
+  go(note.t, false)
+  previewNote = note
+  player.preview(note.pitches.map((p) => p.midi))
+  notice(
+    (note.h ? '左手' : '右手') +
+      ' · ' +
+      note.pitches.map((p) => keys[p.midi].ariaLabel).join('  '),
+  )
+}
+function step(direction) {
+  const times = score.times.filter(
+    (t) => t >= player.range[0] && t < player.range[1],
+  )
+  if (!times.length) return
+  const t =
+    direction === 1
+      ? (times.find((v) => v > player.pos + 0.001) ?? times[0])
+      : (times
+          .slice()
+          .reverse()
+          .find((v) => v < player.pos - 0.001) ?? times.at(-1))
+  go(t, false)
+  const notes = score.notes.filter((n) => n.t === t && !prefs.muted[n.h])
+  player.preview(notes.map((n) => n.midi))
+  notice(notes.map((n) => keys[n.midi].ariaLabel).join('  ') || '当前声部休止')
+}
+function setMode(concert) {
+  if (prefs.concert === concert) return
+  prefs.concert = concert
+  prefs.speed = concert ? 100 : 50
+  prefs.metro = false
+  if (player.playing) player.play(false)
+  sync()
+  notice(concert ? '演奏模式 · 原速与力度变化' : '练习模式 · 半速与稳定节拍')
+}
+function close() {
+  panel.hidden = $('#shade').hidden = true
+  panel.replaceChildren()
+}
+function popup(anchor, title, html) {
+  close()
+  panel.hidden = $('#shade').hidden = false
+  panel.innerHTML =
+    '<h2>' + title + '<button aria-label="关闭"></button></h2>' + html
+  const exit = panel.querySelector('h2 button')
+  exit.append(icon(X))
+  exit.onclick = close
+  const box = anchor.getBoundingClientRect()
+  const x = clamp(
+    10,
+    (box.left + box.right - panel.offsetWidth) / 2,
+    innerWidth - panel.offsetWidth - 10,
+  )
+  panel.style.left = x + 'px'
+  panel.style.top =
+    clamp(
+      8,
+      box.top > innerHeight / 2
+        ? box.top - panel.offsetHeight - 9
+        : box.bottom + 9,
+      innerHeight - panel.offsetHeight - 8,
+    ) + 'px'
+}
+function buttons(values, active, cb) {
+  const line = $('#panel .group')
+  values.forEach((v, i) => {
+    const b = document.createElement('button')
+    b.textContent = v
+    b.classList.toggle('primary', v === active)
+    b.onclick = () => cb(v, i)
+    line.append(b)
+  })
+}
+function speed() {
+  popup(
+    $('#speed'),
+    '播放速度',
+    '<label class="line">相对原速 <b id="percent"></b></label><input aria-label="速度百分比" type="range" min="10" max="150" id="rate"><div class="group"></div><label class="line">当前小节 BPM<input type="number" inputmode="numeric" id="bpm"></label><p>按百分比保留原谱中的变速，音高不变。</p>',
+  )
+  const refresh = () => {
+    $('#rate').value = prefs.speed
+    $('#percent').textContent = prefs.speed + '%'
+    $('#bpm').value = Math.round((current().bpm * prefs.speed) / 100)
+    panel
+      .querySelectorAll('.group button')
+      .forEach((b) =>
+        b.classList.toggle('primary', parseInt(b.textContent) === prefs.speed),
+      )
+  }
+  const adjust = (v) => {
+    prefs.speed = clamp(10, Math.round(v * 10) / 10, 150)
+    if (player.playing) player.play(false)
+    sync()
+    refresh()
+  }
+  buttons(
+    [25, 50, 75, 100, 125].map((v) => v + '%'),
+    null,
+    (v) => adjust(parseInt(v)),
+  )
+  refresh()
+  $('#rate').oninput = (e) => ($('#percent').textContent = e.target.value + '%')
+  $('#rate').onchange = (e) => adjust(+e.target.value)
+  $('#bpm').onchange = (e) => adjust((+e.target.value * 100) / current().bpm)
+}
+function chooseBar(loop) {
+  const opts = score.bars
+    .map((b) => '<option>' + (b.idx + 1) + '</option>')
+    .join('')
+  popup(
+    loop ? $('#loop') : $('#location'),
+    loop ? '小节循环' : '跳转到小节',
+    '<div class="line"><label>' +
+      (loop ? '起点 A' : '小节') +
+      ' <select id="start">' +
+      opts +
+      '</select></label>' +
+      (loop
+        ? '<label>终点 B <select id="end">' + opts + '</select></label>'
+        : '') +
+      '</div><button class="wide" id="apply">' +
+      (loop ? '设为循环区间' : '跳转') +
+      '</button>' +
+      (loop
+        ? '<div class="group"><button id="pick">在谱上点选 A 和 B</button>' +
+          (prefs.loop ? '<button id="reset">关闭循环</button>' : '') +
+          '</div>'
+        : ''),
+  )
+  $('#start').value =
+    prefs.loop?.[0] && loop ? prefs.loop[0] : current().idx + 1
+  if (loop) {
+    $('#end').value =
+      prefs.loop?.[1] || Math.min(score.bars.length, current().idx + 4)
+    $('#pick').onclick = () => {
+      player.stop()
+      prefs.loop = null
+      loopA = -1
+      close()
+      sync()
+      notice('点选起始小节 A · 再按循环取消')
+    }
+    if ($('#reset'))
+      $('#reset').onclick = () => {
+        prefs.loop = null
+        close()
+        sync()
+        if (player.playing) player.play(false)
+      }
+  }
+  $('#apply').onclick = () => {
+    const a = +$('#start').value
+    if (loop) prefs.loop = [a, +$('#end').value].sort((x, y) => x - y)
+    close()
+    go(loop ? player.range[0] : score.bars[a - 1].start)
+  }
+}
+function settings() {
+  popup(
+    $('#settings'),
+    '练习设置',
+    '<label class="line">播放前预备一小节<input type="checkbox" id="countIn"></label><label class="line">跟随播放自动滚谱<input type="checkbox" id="follow"></label><p>点音符试听，点小节空白处定位。播放键两侧的箭头可逐音前进或后退，带竖线的按钮切换小节。</p><p>空格播放或暂停，方向键逐音试听。双击标题回到开头。</p><p>钢琴音源 · Salamander Grand Piano<br>Alexander Holm · CC BY 3.0</p>',
+  )
+  for (const k of ['countIn', 'follow']) {
+    $('#' + k).checked = prefs[k]
+    $('#' + k).onchange = (e) => {
+      prefs[k] = e.target.checked
+      save()
+    }
+  }
+}
+const actions = {
+  shade: close,
+  practice: () => setMode(false),
+  concert: () => setMode(true),
+  play: () => {
+    if (player.playing) {
+      player.stop()
+      sync()
+    } else player.play()
+  },
+  prev: () => step(-1),
+  next: () => step(1),
+  back: () => go(score.bars[Math.max(0, current().idx - 1)].start),
+  forward: () =>
+    go(score.bars[Math.min(score.bars.length - 1, current().idx + 1)].start),
+  lh: () => toggleHand(1),
+  rh: () => toggleHand(0),
+  minus: () => {
+    prefs.zoom -= 10
+    layout()
+  },
+  plus: () => {
+    prefs.zoom += 10
+    layout()
+  },
+  zoom: () => {
+    prefs.zoom = 100
+    layout()
+  },
+  metro: () => {
+    prefs.metro = !prefs.metro
+    if (player.playing) player.play(false)
+    sync()
+    notice('节拍器已' + (prefs.metro ? '开启' : '关闭'))
+  },
+  keyboard: () => {
+    prefs.keyboard = !prefs.keyboard
+    sync()
+    scrollToBar(current())
+  },
+  labels: () => {
+    popup($('#labels'), '琴键标记', '<div class="group"></div>')
+    const names = ['八度', '音名', '唱名', '隐藏']
+    buttons(names, names[prefs.labels], (_, i) => {
+      prefs.labels = i
+      sync()
+      close()
+    })
+  },
+  location: () => chooseBar(false),
+  loop: () => {
+    if (loopA) {
+      loopA = null
+      sync()
+      notice('已取消选区')
+    } else chooseBar(true)
+  },
+  speed,
+  settings,
+  mix: () => {
+    popup(
+      $('#mix'),
+      '分手音量',
+      [1, 0]
+        .map(
+          (h) =>
+            '<label class="line">' +
+            (h ? '左手' : '右手') +
+            '<input type="range" min="0" max="100" value="' +
+            prefs.volume[h] +
+            '"><output>' +
+            prefs.volume[h] +
+            '%</output></label>',
+        )
+        .join(''),
+    )
+    panel.querySelectorAll('input').forEach(
+      (input, i) =>
+        (input.oninput = () => {
+          prefs.volume[1 - i] = +input.value
+          input.nextElementSibling.textContent = input.value + '%'
+          player.volume()
+          save()
+        }),
+    )
+  },
+  library: () => {
+    popup($('#library'), '曲谱库', '<div id="songs"></div>')
+    library.forEach((s) => {
+      const b = document.createElement('button'),
+        detail = document.createElement('small')
+      b.className = 'song'
+      b.append(icon(Music), s.title, detail)
+      detail.textContent = s.bars.length + ' 小节'
+      b.ariaPressed = String(score === s)
+      b.onclick = () => {
+        close()
+        if (s !== score) {
+          save()
+          write('lens.song', s.id)
+          location.reload()
+        }
+      }
+      $('#songs').append(b)
+    })
+  },
+  fullscreen: async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else if (document.documentElement.requestFullscreen)
+        await document.documentElement.requestFullscreen()
+      else throw Error()
+    } catch {
+      notice('在 Safari 分享菜单选择「添加到主屏幕」后打开')
+    }
+  },
+}
+function toggleHand(h) {
+  prefs.muted[h] = !prefs.muted[h]
+  if (prefs.muted.every(Boolean)) prefs.muted[1 - h] = false
+  previewNote = null
+  sync()
+}
+for (const [id, fn] of Object.entries(actions)) $('#' + id).onclick = fn
+$('h1').textContent = score.title
+$('h1').ondblclick = () => go(0)
+document.title = score.title + ' · PianoLens'
+$('#location em').textContent = score.bars.length
+document.onfullscreenchange = () =>
+  $('#fullscreen').replaceChildren(
+    icon(document.fullscreenElement ? Minimize : Maximize),
+  )
+let wasPlaying
+$('#progress').oninput = (e) => {
+  if (wasPlaying == null) wasPlaying = player.playing
+  go(score.beat((score.seconds * +e.target.value) / 10000), false)
+}
+$('#progress').onchange = () => {
+  if (wasPlaying) player.play(false)
+  wasPlaying = null
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    close()
+    loopA = null
+    sync()
+    return
+  }
+  if (
+    !panel.hidden ||
+    e.target.matches('input,select') ||
+    e.altKey ||
+    e.ctrlKey ||
+    e.metaKey
+  )
+    return
+  const action = {
+    Space: 'play',
+    ArrowLeft: 'prev',
+    ArrowRight: 'next',
+    Home: 'home',
+  }[e.code]
+  if (action) {
+    e.preventDefault()
+    if (action === 'home') go(0)
+    else actions[action]()
+  }
+})
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    player.stop()
+    sync()
+  }
+})
+window.addEventListener('pagehide', save)
+let timer, width
+new ResizeObserver(() => {
+  if (width === container.clientWidth) return
+  width = container.clientWidth
+  clearTimeout(timer)
+  timer = setTimeout(() => {
+    close()
+    layout()
+  }, 90)
+}).observe(container)
+keyboard()
+width = container.clientWidth
+layout()

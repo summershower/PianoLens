@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#f5f5fa" />
+    <title>PianoLens · 乐谱练习室</title>
+    <link rel="icon" href="./lens.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="left">
+        <div class="brand"><img src="./lens.svg" alt="" />PianoLens</div>
+        <i class="rule"></i
+        ><button id="library" aria-label="曲谱库">
+          <i data-i="Library"></i><span>曲谱库</span
+          ><i data-i="ChevronDown"></i>
+        </button>
+      </div>
+      <div class="modes">
+        <button id="practice">
+          <i data-i="BookOpen"></i>练习<span>模式</span></button
+        ><button id="concert">
+          <i data-i="AudioLines"></i>演奏<span>模式</span>
+        </button>
+      </div>
+      <div class="right">
+        <div class="zoom">
+          <button id="minus" aria-label="缩小"><i data-i="Minus"></i></button
+          ><button id="zoom" aria-label="恢复默认缩放">100%</button
+          ><button id="plus" aria-label="放大"><i data-i="Plus"></i></button>
+        </div>
+        <i class="rule"></i
+        ><button id="settings" aria-label="练习设置">
+          <i data-i="Settings2"></i></button
+        ><button id="fullscreen" aria-label="全屏">
+          <i data-i="Maximize"></i>
+        </button>
+      </div>
+    </header>
+    <main>
+      <article>
+        <div class="heading">
+          <b></b>
+          <h1></h1>
+          <b></b>
+        </div>
+        <div id="score"></div>
+      </article>
+    </main>
+    <div id="count" hidden></div>
+    <div id="notice" role="status" hidden></div>
+    <footer>
+      <div class="strip">
+        <div class="hands">
+          <button id="lh"><i></i>左手</button
+          ><button id="rh"><i></i>右手</button>
+          <button id="mix" aria-label="分手音量">
+            <i data-i="SlidersVertical"></i>
+          </button>
+        </div>
+        <button id="location" aria-label="跳转到小节">
+          <span>第 <strong></strong> / <em></em> 小节</span><i class="rule"></i
+          ><span id="beats"></span>
+        </button>
+        <div class="keysTools">
+          <button id="labels" aria-label="琴键音名">
+            音名<i data-i="ChevronDown"></i></button
+          ><button id="keyboard" aria-label="虚拟键盘">
+            <i data-i="KeyboardMusic"></i>键盘<i data-i="ChevronDown"></i>
+          </button>
+        </div>
+      </div>
+      <div id="keys"></div>
+      <div class="progress">
+        <time>0:00</time
+        ><input
+          aria-label="播放进度"
+          type="range"
+          min="0"
+          max="10000"
+          value="0"
+          id="progress"
+        /><time>0:00</time>
+      </div>
+      <div class="deck">
+        <div>
+          <button id="speed" aria-label="播放速度">
+            <i data-i="Gauge"></i><b>50%</b><i class="rule"></i><span></span
+            ><i data-i="ChevronUp"></i>
+          </button>
+        </div>
+        <div class="transport">
+          <button id="back" aria-label="上一小节">
+            <i data-i="SkipBack"></i>
+          </button>
+          <button id="prev" aria-label="上一个音">
+            <i data-i="ChevronLeft"></i>
+          </button>
+          <button id="play" aria-label="播放"><i data-i="Play"></i></button>
+          <button id="next" aria-label="下一个音">
+            <i data-i="ChevronRight"></i>
+          </button>
+          <button id="forward" aria-label="下一小节">
+            <i data-i="SkipForward"></i>
+          </button>
+        </div>
+        <div class="options">
+          <button id="loop" aria-label="小节循环">
+            <i data-i="Repeat2"></i><span>循环</span>
+          </button>
+          <button id="metro" aria-label="节拍器">
+            <i data-i="Metronome"></i><span>节拍器</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+    <div id="shade" hidden></div>
+    <section id="panel" role="dialog" hidden></section>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
