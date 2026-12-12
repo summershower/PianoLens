@@ -224,3 +224,39 @@ for (const note of [...truth.notes].sort((a, b) => a.t - b.t)) {
   assert.ok((release.get(note.midi) ?? 0) <= note.t)
   release.set(note.midi, note.end)
 }
+
+const endTheme = read('end-theme', 45)
+assert.equal(endTheme.length, 155)
+assert.deepEqual(
+  endTheme.bars
+    .filter((bar, i, bars) => !i || bar.beats !== bars[i - 1].beats)
+    .map((bar) => [bar.idx + 1, bar.beats, bar.unit]),
+  [
+    [1, 2, 4],
+    [2, 4, 4],
+    [10, 2, 4],
+    [11, 3, 4],
+    [32, 4, 4],
+  ],
+)
+assert.deepEqual(
+  endTheme.bars.filter((bar) => bar.oct[0]).map((bar) => bar.idx + 1),
+  [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 45],
+)
+assert.deepEqual(
+  endTheme.bars.at(-1).events[0][0].pitches.map((p) => p.midi),
+  [79, 88],
+)
+assert.ok(Math.abs(endTheme.bars[31].seconds - 104.5) < 0.2)
+assert.ok(Math.abs(endTheme.seconds - 164) < 1)
+// At the handoff, the right hand sustains G5 but releases B4 for the left.
+const handoff = endTheme.bars[22].start
+assert.deepEqual(
+  endTheme.notes
+    .filter((n) => n.midi === 71 && n.t >= handoff && n.t < handoff + 3)
+    .map((n) => [n.h, n.t - handoff, n.end - handoff]),
+  [[0, 0, 1], [1, 1, 2]],
+)
+assert.ok(
+  endTheme.notes.some((n) => n.midi === 79 && n.t === handoff && n.end === handoff + 2),
+)

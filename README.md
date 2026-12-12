@@ -19,11 +19,18 @@
 | [A Rainy Morning ～Main Title～（言叶之庭）](https://summershower.github.io/PianoLens/#score=rainy-morning) | 19 | 80（听校） |
 | [Nuvole Bianche（Islands 钢琴独奏版）](https://summershower.github.io/PianoLens/#score=nuvole-bianche) | 102 | 40 |
 | [The Truth That You Leave（你离开的真相）](https://summershower.github.io/PianoLens/#score=the-truth-that-you-leave) | 115 | 127（听校） |
+| [END THEME（秒速5厘米）](https://summershower.github.io/PianoLens/#score=end-theme) | 45 | 82（两拍引子） |
 | [空之光](https://summershower.github.io/PianoLens/#score=sky) | 60 | 130 |
 
 《月花》第 1 小节为整小节休止，半速下约 6.3 秒后进入第 2 小节。可点底部小节数跳过休止。《We are not alone》保留了末尾三个休止小节。
 
 ### 速度与校谱说明
+
+《END THEME》是天門为动画电影《秒速5厘米》创作的[原声带第 10 轨](https://ototoy.jp/_/default/p/572870)。本版参考[人人钢琴网三页五线谱](https://www.everyonepiano.cn/Music-2180.html)，对照[原声试听](https://music.apple.com/jp/album/end-theme/1519905248?i=1519905439)与[后半段录音](https://www.youtube.com/watch?v=kWcPMBYP2og&t=1309s)分段听校。速度、力度和分手供练习参考，个别内声以五线谱为准。
+
+- 第 1 小节为 2/4 拍，右手 B5 保持约 1.46 秒，按 82 BPM 计。第 2 小节转入 4/4 拍，速度降到 53 BPM。第 10 小节为 2/4 拍，第 11–31 小节为 3/4 拍，第 32 小节起回到 4/4 拍。原速约 2 分 44 秒，省略录音首尾的静音和部分余响。
+- 第 11–22 小节及末小节右手按高八度弹奏。第 23 小节右手保持 G5，第二拍让左手接弹 B4。第 26、29、39 小节也调整了同一琴键的分手与延音。
+- 可循环第 4 小节练习左手的十六分音符和附点节奏，再对照第 34 小节，听右手第二个音从 G4 换成 C5。
 
 《The Truth That You Leave》为 Pianoboy 高至豪的作品。练习版参考[人人钢琴网五页谱](https://www.everyonepiano.cn/Music-9266-The-Truth-That-You-Leave-%E5%8E%9F%E8%B0%B1.html)，结合[高至豪发布的演奏](https://www.youtube.com/watch?v=u6FcPuCs57o)和[专辑试听](https://music.apple.com/tw/album/the-truth-that-you-leave/1863892844?i=1863892846)分段听校。未用作曲家出版谱逐音核对。
 
