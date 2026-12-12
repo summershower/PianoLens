@@ -394,3 +394,31 @@ assert.deepEqual(mayTheme(2), mayTheme(20))
 assert.deepEqual(mayTheme(2), mayTheme(55))
 assert.ok(may.bars[69].events[1][0].measureRest)
 assert.equal(may.bars[97].events[0][0].pitches[0].midi, 97)
+
+const canon = read('canon', 93)
+assert.equal(canon.arranger, 'George Winston')
+assert.equal(canon.bars[0].bpm, 72)
+assert.equal(canon.bars[0].tonality, 'C 大调')
+for (const i of [78, 82]) {
+  const bar = canon.bars[i - 1]
+  assert.ok(bar.events[0].some((e) =>
+    e.t === bar.start + 3 && e.pitches.some((p) => p.midi === 70 && p.acc === 'flat'),
+  ))
+}
+for (const bar of canon.bars.slice(84, 92)) {
+  assert.equal(bar.events[0].length, 2)
+  for (const e of bar.events[0]) {
+    assert.equal(e.tremolo, 3)
+    const hits = canon.notes.filter((n) => !n.h && n.t >= e.t && n.t < e.t + 2)
+    assert.equal(hits.length, 16)
+    hits.forEach((n, i) => {
+      assert.equal(n.midi, e.pitches[0].midi)
+      assert.equal(n.t, e.t + i / 8)
+      assert.equal(n.end, e.t + (i + 1) / 8)
+      assert.ok(canon.times.includes(n.t))
+    })
+  }
+}
+assert.deepEqual(canon.bars[84].events[0].map((e) => e.pitches[0].midi), [76, 74])
+assert.equal(canon.bpmAt(canon.bars[91].start + 2), 34)
+assert.equal(canon.notes.filter((n) => n.t >= canon.bars[92].start).length, 4)

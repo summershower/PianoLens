@@ -14,6 +14,7 @@ import {
   Beam,
   Fraction,
   Stroke,
+  Tremolo,
   Dot,
   Barline,
   Articulation,
@@ -128,6 +129,7 @@ function prepare(bar) {
           }),
           0,
         )
+      if (e.tremolo) note.addModifier(new Tremolo(e.tremolo), 0)
       if (e.fermata)
         note.addModifier(
           new Articulation('a@a').setPosition(Modifier.Position.ABOVE),
@@ -252,8 +254,7 @@ export function engrave(container, score, zoom, select) {
         e.pitches.some((p) => p.midi - 12 * b.oct[0] >= 86 || b.oct[0]),
       ),
     )
-    // Leave room for a fermata below the octave line and down-stems
-    // on very low notes in a second bass voice.
+    // Leave room for a fermata below the octave line.
     const top = group.some(
       (b) => b.oct[0] && b.events[0].some((e) => e.fermata),
     )
@@ -263,10 +264,11 @@ export function engrave(container, score, zoom, select) {
         : high
           ? 48
           : 25
-    const lowBass = group.some((b) => {
-      const lower = b.voices.filter((v) => v.h === 1)[1]
-      return lower?.list.some((e) => e.pitches.some((p) => p.midi < 36))
-    })
+    // Low ledger lines can extend below the system, especially with
+    // downward beams or the down-stems of a second voice.
+    const lowBass = group.some((b) =>
+      b.events[1].some((e) => e.pitches.some((p) => p.midi < 36)),
+    )
     const height =
       (lowerTuplets ? 32 : 0) +
       (lowBass ? 30 : 0) +
@@ -396,13 +398,13 @@ export function engrave(container, score, zoom, select) {
           below ? 'dyn' : 'tempo',
         )
       if (bar.dynamic) {
-        // Keep the dynamic below low, downward-facing beams on the upper staff.
+        // Keep dynamics below the stems and beams of the upper staff.
         const dx = points.get(bar.start + bar.dynamic.cursor) || ax
         let baseline = top + (bar.wedge ? 138 : 121)
         for (const e of bar.events[0]) {
           if (e.x < dx - 6 || e.x > dx + 30 || !e.pitches.length) continue
           baseline = Math.max(baseline, ...e.vf.getYs().map((y) => y + 24))
-          if (e.vf.getBeam() && e.vf.getStemDirection() < 0)
+          if (e.vf.hasStem() && e.vf.getStemDirection() < 0)
             baseline = Math.max(baseline, e.vf.getStemExtents().topY + 20)
         }
         label(dx - 6, baseline, bar.dynamic.dyn, 'dyn')

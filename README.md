@@ -28,9 +28,16 @@
 | [Kiss the Rain（Yiruma）](https://summershower.github.io/PianoLens/#score=kiss-the-rain) | 68 | 65 |
 | [River Flows in You（Yiruma）](https://summershower.github.io/PianoLens/#score=river-flows-in-you) | 46 | 75 |
 | [May Be（Yiruma）](https://summershower.github.io/PianoLens/#score=may-be) | 98 | 110 |
+| [卡农（George Winston 版）](https://summershower.github.io/PianoLens/#score=canon) | 93 | 72 |
 | [空之光](https://summershower.github.io/PianoLens/#score=sky) | 60 | 130 |
 
 《月花》第 1 小节为整小节休止，半速下约 6.3 秒后进入第 2 小节。可点底部小节数跳过休止。《We are not alone》保留了末尾三个休止小节。
+
+### 卡农 · George Winston 版
+
+《Variations on the Kanon by Pachelbel》收录于 [George Winston 的《December》](https://georgewinston.com/recordings/december-1982-11/)。练习版以七页谱（弹琴吧 20809）为底本，参照寒风制谱的八页谱（20812）和[专辑录音](https://www.bilibili.com/video/BV1q44y1R7Tt/)校对。未使用[官方授权谱集](https://georgewinston.com/about/faq/)。C 大调，4/4 拍，原速约 5 分 14 秒。分段速度根据录音估算，力度为练习建议。
+
+第 46 小节两手同一时刻的中央 C 交给右手弹一次。第 78、82 小节第四拍按录音都用降 B。第 85–92 小节右手为同音轮指，谱面保留三道斜线的震音记号，播放按三十二分音符均分。可先用 50% 速度循环第 85 小节，右手先弹 E5，再换 D5，每弹四下对齐一个左手八分音符。第 92 小节后半段进一步渐慢。
 
 ### Yiruma 练习版
 
@@ -130,6 +137,7 @@ npm run preview
 
 - 支持本项目示例所用的 MusicXML 子集，单个 piano part，按 staff 1、2 区分左右谱表，每个谱表允许一至两个声部。用 voice 区分声部，用 backup 返回小节开头。用实际音高填写 pitch，以 octave-shift 表示高八度或双高八度记谱。
 - 调号用 key/fifths，调式可标记 major 或 minor，实际升降音须写入 pitch/alter。音符需标注 type，支持全音符至三十二分音符和单附点。核对每个声部每小节总时值、和弦、连音、谱号和小节起点的速度。曲目含反复时先展开。支持三连音（3:2）、五连音（5:4）、连续前倚音和倚音和弦、重降号和小节内的高低音谱号切换。前倚音依次占用主音开头的一小段时间，每个按所写时值的四分之一播放。弱起首小节可标记 `implicit="yes"`，保留全曲拍号，两手按实际时值填写，当前支持整数个四分音符的弱起小节。文字提示的渐慢与延长记号保留在谱面上，小节起始速度由 direction 中的节拍器或 sound 标记指定。小节内可在音符前插入独立的 `<sound tempo="60"/>`，从该位置起按四分音符每分钟 60 拍播放，直至下一次变速。两手和节拍器共用时间线。
+- 单音震音使用 `notations/ornaments` 中的 `<tremolo type="single">3</tremolo>`。支持无附点、无延音线的普通二分或四分单音，1、2、3 道斜线分别按八分、十六分、三十二分音符重复触键。
 - 运行构建，核听左右手、逐音、循环与跨行连音，检查横屏和竖屏。只提交允许公开的转换谱和必要的代码。原 PDF、照片、录音和本地路径留在工作目录以外。
 - 第一版不连接电钢琴，也不识别实际弹奏。演奏模式按规则模拟力度和余音，不复刻录音中的自由速度和踏板动作。
 

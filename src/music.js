@@ -225,6 +225,19 @@ export function parseScore(doc, id) {
       )
         fail('整小节休止符必须从小节开头持续到结尾')
       const type = measureRest ? 'whole' : value(el, 'type')
+      const tremolo = el.querySelector('tremolo')
+      if (
+        (chord && last.tremolo) ||
+        (tremolo &&
+          ((tremolo.getAttribute('type') || 'single') !== 'single' ||
+            !['1', '2', '3'].includes(tremolo.textContent.trim()) ||
+            !['half', 'quarter'].includes(type) ||
+            chord ||
+            grace ||
+            voice.graces.length ||
+            el.querySelector('rest, dot, tie, time-modification')))
+      )
+        fail('仅支持无附点、无延音线的二分或四分单音震音（1–3 道斜线）')
       const expected = measureRest
         ? (beats * 4) / unit
         : lengths[type] *
@@ -267,6 +280,7 @@ export function parseScore(doc, id) {
           type,
           dot: !!el.querySelector('dot'),
           fermata: !!el.querySelector('fermata'),
+          tremolo: tremolo ? Number(tremolo.textContent) : 0,
           arp: !!el.querySelector('arpeggiate'),
           tie: false,
           tied: false,
@@ -328,6 +342,15 @@ export function parseScore(doc, id) {
         fail('延音线与前一音符不匹配')
       if (tied && n) {
         n.end = e.t + e.len
+      } else if (e.tremolo) {
+        // Keep one written note while playback and stepping follow each strike.
+        if (n) fail('延音线缺少终点')
+        const interval = 1 / 2 ** e.tremolo
+        for (let i = 0; i < e.len / interval; i++) {
+          const t = e.t + i * interval
+          notes.push({ t, h, midi, end: t + interval, roll: 0, dyn })
+          attacks.push(t)
+        }
       } else {
         if (n) fail('延音线缺少终点')
         n = {
