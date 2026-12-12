@@ -92,6 +92,7 @@ export function parseScore(doc, id) {
       events: [[], []],
       voices: [],
       clefs: [...clefs],
+      oct: [...oct],
       changes: [[], []],
       line: value(m, 'bar-style'),
     }
@@ -155,6 +156,8 @@ export function parseScore(doc, id) {
       const len = Number(value(el, 'duration')) / division
       if (el.tagName === 'backup') cursor -= len
       if (el.tagName !== 'note') continue
+      // A stop after the last note ends the line for the next bar only.
+      bar.oct[h] = oct[h]
       const id = h + '/' + (value(el, 'voice') || '1')
       let voice = bar.voices.find((v) => v.id === id)
       if (!voice) {
@@ -349,7 +352,6 @@ export function parseScore(doc, id) {
             : '',
       fifths,
       endClefs: [...clefs],
-      oct: [...oct],
       dyn,
     })
     bars.push(bar)

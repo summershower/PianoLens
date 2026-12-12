@@ -98,3 +98,35 @@ assert.deepEqual(
   ],
 )
 assert.equal(prelude.notes.at(-1).end, 171)
+
+const rainy = read('rainy-morning', 19)
+assert.equal(rainy.length, 57)
+assert.equal(rainy.bars[0].bpm, 80)
+assert.equal(rainy.notes.find((n) => n.t === 2.5).end, 6)
+assert.equal(rainy.bars[8].events[0].filter((e) => e.triplet).length, 3)
+const run = rainy.bars[11].events[0]
+assert.deepEqual(
+  run.filter((e) => e.triplet).map((e) => e.pitches[0].midi),
+  [84, 87, 90, 93, 96, 99],
+)
+assert.equal(run[3].pitches[0].acc, 'natural')
+assert.equal(run[6].pitches.length, 0)
+assert.equal(run[6].len, 1)
+assert.equal(rainy.bars[12].bpm, 96)
+assert.deepEqual(
+  rainy.notes
+    .filter((n) => n.h === 1 && n.t >= 36 && n.t % 3 === 0)
+    .map((n) => n.midi),
+  [30, 42, 44, 44, 46, 46, 70],
+)
+// The octave-shift stop follows the final chord, so it still needs the line.
+assert.equal(rainy.bars.at(-1).oct[0], 1)
+assert.deepEqual(
+  rainy.bars.at(-1).events[0][0].pitches.map((p) => [p.key, p.midi]),
+  [
+    ['e/4', 77],
+    ['g/4', 80],
+    ['b/4', 84],
+    ['e/5', 89],
+  ],
+)

@@ -16,11 +16,18 @@
 | [月花（Acoustic Ver.）](https://summershower.github.io/PianoLens/#score=gekka) | 33 | 76（听校） |
 | [弟みたいな存在（四月是你的谎言）](https://summershower.github.io/PianoLens/#score=otouto) | 25 | 65（听校） |
 | [We are not alone](https://summershower.github.io/PianoLens/#score=we-are-not-alone) | 60 | 75 |
+| [A Rainy Morning ～Main Title～（言叶之庭）](https://summershower.github.io/PianoLens/#score=rainy-morning) | 19 | 80（听校） |
 | [空之光](https://summershower.github.io/PianoLens/#score=sky) | 60 | 130 |
 
 《月花》第 1 小节为整小节休止，半速下约 6.3 秒后进入第 2 小节。可点底部小节数跳过休止。《We are not alone》保留了末尾三个休止小节。
 
 ### 速度与校谱说明
+
+《A Rainy Morning ～Main Title～》对应[《言叶之庭》原声带第 1 轨](https://ototoy.jp/_/default/p/572871)。本版以 St.Frank 和 風の漩涡 的两份钢琴听写谱为底稿，结合[原声试听](https://music.apple.com/jp/album/a-rainy-morning-main-title/1519905104?i=1519905117)和[尾段录音](https://www.youtube.com/watch?v=3RCQWnhkdMY&t=29s)校订。未查到可核实的作曲家原谱。3/4 拍，按小节近似原声的自由速度，力度与分手供练习参考。播放时长约 43 秒，省略录音开头的静音和末尾的长余响。
+
+- 第 1 小节从琶音开始。第 5 小节相似乐句的最低音改为升 A。第 9 小节第一拍是八分音符三连音，第 10 小节第二拍是两个均分的八分音符。
+- 第 12 小节前两拍各弹一组三连音，第二组从还原 A 开始。第三拍休止，接第 13 小节的 96 BPM。
+- 第 13–18 小节每小节第一拍的左手低音用踏板延续三拍，手随即移到高音区。每小节换踏板。第 19 小节放慢并延长末和弦。
 
 两份未标速度的乐谱都按四分音符计拍。将谱面起音与对应原声的公开试听片段对齐后，取便于练习的固定速度。数值为估计，原声中的自由速度会有变化。可对照[初次录入的谱面](https://github.com/summershower/PianoLens/tree/9dcc6205e57ea1e7e2102700b257dfe8f09bd4b5/scores)。
 

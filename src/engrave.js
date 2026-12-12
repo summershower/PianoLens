@@ -202,14 +202,26 @@ export function engrave(container, score, zoom, select) {
     )
       ? 143
       : 99
-    const top = group.some((b) =>
+    const high = group.some((b) =>
       b.events[0].some((e) =>
         e.pitches.some((p) => p.midi - 12 * b.oct[0] >= 86 || b.oct[0]),
       ),
     )
-      ? 48
-      : 25
+    // Leave room for a fermata below the octave line and down-stems
+    // on very low notes in a second bass voice.
+    const top = group.some(
+      (b) => b.oct[0] && b.events[0].some((e) => e.fermata),
+    )
+      ? 64
+      : high
+        ? 48
+        : 25
+    const lowBass = group.some((b) => {
+      const lower = b.voices.filter((v) => v.h === 1)[1]
+      return lower?.list.some((e) => e.pitches.some((p) => p.midi < 36))
+    })
     const height =
+      (lowBass ? 30 : 0) +
       top -
       25 +
       gap -
