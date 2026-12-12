@@ -59,24 +59,31 @@ function prepare(bar) {
     const tickables = list.map((e) => {
       const clef = e.clef
       const rest = !e.pitches.length
-      const keys = rest
-        ? [
-            clef === 'bass'
-              ? stem > 0
-                ? 'a/3'
-                : stem < 0
-                  ? 'f/2'
-                  : 'd/3'
-              : stem > 0
-                ? 'f/5'
-                : stem < 0
-                  ? 'd/4'
-                  : 'b/4',
-          ]
-        : e.pitches.map((p) => p.key)
+      const keys = e.measureRest
+        ? [clef === 'bass' ? 'f/3' : 'd/5']
+        : rest
+          ? [
+              clef === 'bass'
+                ? stem > 0
+                  ? 'a/3'
+                  : stem < 0
+                    ? 'f/2'
+                    : 'd/3'
+                : stem > 0
+                  ? 'f/5'
+                  : stem < 0
+                    ? 'd/4'
+                    : 'b/4',
+            ]
+          : e.pitches.map((p) => p.key)
       const note = (e.vf = new StaveNote({
         keys,
         clef,
+        // A centered whole rest fills a bar even in meters such as 3/4.
+        align_center: e.measureRest,
+        duration_override: e.measureRest
+          ? new Fraction(bar.beats, bar.unit)
+          : undefined,
         auto_stem: !stem,
         stem_direction: stem || 1,
         duration: types[e.type] + (e.dot ? 'd' : '') + (rest ? 'r' : ''),
@@ -273,7 +280,8 @@ export function engrave(container, score, zoom, select) {
       bar.events.forEach((list) =>
         list.forEach((e) => {
           e.x = e.vf.getAbsoluteX() + 6
-          if (!e.grace || !points.has(e.t)) points.set(e.t, e.x)
+          if (!e.measureRest && (!e.grace || !points.has(e.t)))
+            points.set(e.t, e.x)
           e.el = svg.querySelector('#vf-' + e.vf.getAttribute('id'))
           const prevTie = ties.get(e.voice)
           if (e.tied) {
@@ -285,6 +293,7 @@ export function engrave(container, score, zoom, select) {
           else ties.delete(e.voice)
         }),
       )
+      if (!points.size) points.set(bar.start, sx)
       const coords = [
         ...points.entries(),
         [bar.start + bar.length, x + w],

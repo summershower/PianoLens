@@ -13,12 +13,21 @@
 | 曲目 | 小节 | 起始速度（BPM） |
 | --- | ---: | ---: |
 | [花火](https://summershower.github.io/PianoLens/#score=hanabi) | 55 | 74 |
-| [月花（Acoustic Ver.）](https://summershower.github.io/PianoLens/#score=gekka) | 33 | 80（暂定） |
-| [弟みたいな存在（四月是你的谎言）](https://summershower.github.io/PianoLens/#score=otouto) | 25 | 80（暂定） |
+| [月花（Acoustic Ver.）](https://summershower.github.io/PianoLens/#score=gekka) | 33 | 76（听校） |
+| [弟みたいな存在（四月是你的谎言）](https://summershower.github.io/PianoLens/#score=otouto) | 25 | 65（听校） |
 | [We are not alone](https://summershower.github.io/PianoLens/#score=we-are-not-alone) | 60 | 75 |
 | [空之光](https://summershower.github.io/PianoLens/#score=sky) | 60 | 130 |
 
-《月花》和《弟みたいな存在》的谱面没有指定速度。两首暂以 80 BPM 为基准，可以在速度面板中调整。《月花》第 1 小节为整小节休止，半速下约 6 秒后进入第 2 小节。可点底部小节数跳过休止。《We are not alone》保留了末尾三个休止小节。
+《月花》第 1 小节为整小节休止，半速下约 6.3 秒后进入第 2 小节。可点底部小节数跳过休止。《We are not alone》保留了末尾三个休止小节。
+
+### 速度与校谱说明
+
+两份未标速度的乐谱都按四分音符计拍。将谱面起音与对应原声的公开试听片段对齐后，取便于练习的固定速度。数值为估计，原声中的自由速度会有变化。可对照[初次录入的谱面](https://github.com/summershower/PianoLens/tree/9dcc6205e57ea1e7e2102700b257dfe8f09bd4b5/scores)。
+
+- 《月花》采用[原声带 Acoustic Ver.](https://music.apple.com/us/album/1543861203?i=1543861792) 的速度。第 17 至 25 小节起拍间约 25.3 秒，32 拍对应约 76 BPM。[常规片尾版](https://chordify.net/chords/nano-ripe-songs/yue-hua-chords) 为 86 BPM。作曲署名按[原声带第二碟第 19 轨](https://tower.jp/item/3242992) 记为佐々木淳，中西亮輔为该版录音艺人。第 3 小节末拍两手重合的降 D 交给左手。第 6、16 小节用延音线标清第三拍，起音时间不变。第 23 小节用还原 D 代替重降 E，与左手的半音上行一致，琴键不变。
+- 《弟みたいな存在》参照[横山克的 Piano Solo](https://music.apple.com/us/song/1537791494)。第 14 至 21 小节起拍间约 25.6 秒，28 拍对应约 65.6 BPM，取 65 BPM 练习。第 14–21 小节按录音听校部分内声、低音、起拍和分手。第 16–18 小节第三拍的低音依次为 A、降 A、G。原 PDF 为钢琴扒谱，听校改动属于对录音的理解，与原编配可能有差异。
+- 《花火》第 26 小节左手在两个八度都标了还原 F。参考第 53 小节相近的和声，右手首拍按 D 小三和弦弹还原 F，后半小节重新标出升 F。这是依据上下文作出的判断。
+- 《We are not alone》第 21 小节将左手降 B 释放在第三拍前，供右手琶音重新触键。整小节休止统一用全休止符显示，在 3/4 拍中仍占三拍。
 
 ## 用《空之光》开始练习
 

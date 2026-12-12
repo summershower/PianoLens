@@ -3,9 +3,9 @@
   <work>
     <work-title>月花</work-title>
   </work>
-  <movement-title>Acoustic Ver. · unplug</movement-title>
+  <movement-title>打工吧！魔王大人 · Acoustic Ver. · unplug</movement-title>
   <identification>
-    <creator type="composer">中西亮輔</creator>
+    <creator type="composer">佐々木淳</creator>
   </identification>
   <part-list>
     <score-part id="P1">
@@ -38,27 +38,25 @@
         <direction-type>
           <metronome>
             <beat-unit>quarter</beat-unit>
-            <per-minute>80</per-minute>
+            <per-minute>76</per-minute>
           </metronome>
         </direction-type>
         <staff>1</staff>
-        <sound tempo="80" />
+        <sound tempo="76" />
       </direction>
       <note>
-        <rest />
+        <rest measure="yes" />
         <duration>96</duration>
         <voice>1</voice>
-        <type>whole</type>
         <staff>1</staff>
       </note>
       <backup>
         <duration>96</duration>
       </backup>
       <note>
-        <rest />
+        <rest measure="yes" />
         <duration>96</duration>
         <voice>3</voice>
-        <type>whole</type>
         <staff>2</staff>
       </note>
     </measure>
@@ -232,18 +230,6 @@
         <staff>1</staff>
       </note>
       <note>
-        <pitch>
-          <step>D</step>
-          <alter>-1</alter>
-          <octave>5</octave>
-        </pitch>
-        <duration>24</duration>
-        <voice>1</voice>
-        <type>quarter</type>
-        <staff>1</staff>
-      </note>
-      <note>
-        <chord />
         <pitch>
           <step>B</step>
           <alter>-1</alter>
@@ -678,10 +664,29 @@
           <alter>-1</alter>
           <octave>5</octave>
         </pitch>
-        <duration>12</duration>
+        <duration>6</duration>
+        <tie type="start" />
         <voice>1</voice>
-        <type>eighth</type>
+        <type>16th</type>
         <staff>1</staff>
+        <notations>
+          <tied type="start" />
+        </notations>
+      </note>
+      <note>
+        <pitch>
+          <step>D</step>
+          <alter>-1</alter>
+          <octave>5</octave>
+        </pitch>
+        <duration>6</duration>
+        <tie type="stop" />
+        <voice>1</voice>
+        <type>16th</type>
+        <staff>1</staff>
+        <notations>
+          <tied type="stop" />
+        </notations>
       </note>
       <note>
         <pitch>
@@ -2492,10 +2497,9 @@
         <duration>96</duration>
       </backup>
       <note>
-        <rest />
+        <rest measure="yes" />
         <duration>96</duration>
         <voice>3</voice>
-        <type>whole</type>
         <staff>2</staff>
       </note>
     </measure>
@@ -2780,11 +2784,13 @@
           <alter>-1</alter>
           <octave>5</octave>
         </pitch>
-        <duration>12</duration>
+        <duration>6</duration>
+        <tie type="start" />
         <voice>1</voice>
-        <type>eighth</type>
+        <type>16th</type>
         <staff>1</staff>
         <notations>
+          <tied type="start" />
           <arpeggiate />
         </notations>
       </note>
@@ -2795,12 +2801,45 @@
           <alter>-1</alter>
           <octave>5</octave>
         </pitch>
-        <duration>12</duration>
+        <duration>6</duration>
+        <tie type="start" />
         <voice>1</voice>
-        <type>eighth</type>
+        <type>16th</type>
         <staff>1</staff>
         <notations>
+          <tied type="start" />
           <arpeggiate />
+        </notations>
+      </note>
+      <note>
+        <pitch>
+          <step>G</step>
+          <alter>-1</alter>
+          <octave>5</octave>
+        </pitch>
+        <duration>6</duration>
+        <tie type="stop" />
+        <voice>1</voice>
+        <type>16th</type>
+        <staff>1</staff>
+        <notations>
+          <tied type="stop" />
+        </notations>
+      </note>
+      <note>
+        <chord />
+        <pitch>
+          <step>B</step>
+          <alter>-1</alter>
+          <octave>5</octave>
+        </pitch>
+        <duration>6</duration>
+        <tie type="stop" />
+        <voice>1</voice>
+        <type>16th</type>
+        <staff>1</staff>
+        <notations>
+          <tied type="stop" />
         </notations>
       </note>
       <note>
@@ -4291,14 +4330,13 @@
       </note>
       <note>
         <pitch>
-          <step>E</step>
-          <alter>-2</alter>
+          <step>D</step>
           <octave>6</octave>
         </pitch>
         <duration>6</duration>
         <voice>1</voice>
         <type>16th</type>
-        <accidental>flat-flat</accidental>
+        <accidental>natural</accidental>
         <staff>1</staff>
       </note>
       <note>
@@ -6203,10 +6241,9 @@
         <duration>96</duration>
       </backup>
       <note>
-        <rest />
+        <rest measure="yes" />
         <duration>96</duration>
         <voice>3</voice>
-        <type>whole</type>
         <staff>2</staff>
       </note>
       <barline location="right">

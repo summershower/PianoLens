@@ -184,11 +184,22 @@ export function parseScore(doc, id) {
         (value(el, 'actual-notes') !== '3' || value(el, 'normal-notes') !== '2')
       )
         fail('仅支持三连音')
-      const type = value(el, 'type')
-      const expected =
-        lengths[type] *
-        (el.querySelector('dot') ? 1.5 : 1) *
-        (triplet ? 2 / 3 : 1)
+      const measureRest = !!el.querySelector('rest[measure="yes"]')
+      if (
+        measureRest &&
+        (cursor !== 0 ||
+          grace ||
+          chord ||
+          triplet ||
+          el.querySelector('dot, tie'))
+      )
+        fail('整小节休止符必须从小节开头持续到结尾')
+      const type = measureRest ? 'whole' : value(el, 'type')
+      const expected = measureRest
+        ? (beats * 4) / unit
+        : lengths[type] *
+          (el.querySelector('dot') ? 1.5 : 1) *
+          (triplet ? 2 / 3 : 1)
       if (
         el.querySelectorAll('dot').length > 1 ||
         !lengths[type] ||
@@ -212,6 +223,7 @@ export function parseScore(doc, id) {
           grace,
           ornament,
           triplet,
+          measureRest,
           writtenLength: grace ? 0 : len,
           t: start + cursor + offset,
           len: grace ? 0.125 : len - offset,

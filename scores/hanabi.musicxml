@@ -112,10 +112,9 @@
         <duration>96</duration>
       </backup>
       <note>
-        <rest />
+        <rest measure="yes" />
         <duration>96</duration>
         <voice>3</voice>
-        <type>whole</type>
         <staff>2</staff>
       </note>
     </measure>
@@ -196,10 +195,9 @@
         <duration>96</duration>
       </backup>
       <note>
-        <rest />
+        <rest measure="yes" />
         <duration>96</duration>
         <voice>3</voice>
-        <type>whole</type>
         <staff>2</staff>
       </note>
     </measure>
@@ -257,10 +255,9 @@
         <duration>96</duration>
       </backup>
       <note>
-        <rest />
+        <rest measure="yes" />
         <duration>96</duration>
         <voice>3</voice>
-        <type>whole</type>
         <staff>2</staff>
       </note>
     </measure>
@@ -325,10 +322,9 @@
         <duration>96</duration>
       </backup>
       <note>
-        <rest />
+        <rest measure="yes" />
         <duration>96</duration>
         <voice>3</voice>
-        <type>whole</type>
         <staff>2</staff>
       </note>
     </measure>
@@ -4016,12 +4012,12 @@
       <note>
         <pitch>
           <step>F</step>
-          <alter>1</alter>
           <octave>4</octave>
         </pitch>
         <duration>24</duration>
         <voice>1</voice>
         <type>quarter</type>
+        <accidental>natural</accidental>
         <staff>1</staff>
         <notations>
           <arpeggiate />
@@ -4092,6 +4088,7 @@
         <duration>12</duration>
         <voice>1</voice>
         <type>eighth</type>
+        <accidental>sharp</accidental>
         <staff>1</staff>
       </note>
       <note>
@@ -8413,10 +8410,9 @@
         <duration>96</duration>
       </backup>
       <note>
-        <rest />
+        <rest measure="yes" />
         <duration>96</duration>
         <voice>3</voice>
-        <type>whole</type>
         <staff>2</staff>
       </note>
     </measure>
