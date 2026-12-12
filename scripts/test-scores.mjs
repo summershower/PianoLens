@@ -288,3 +288,27 @@ assert.deepEqual(pitchesAtBar(52, 0).slice(-2), [[93], [91]])
 assert.deepEqual(pitchesAtBar(53, 0), [[79, 83, 88]])
 assert.deepEqual(pitchesAtBar(53, 1), [[52, 59, 64]])
 assert.ok(comptine.bars.at(-1).events[0][0].fermata)
+
+const passacaglia = read('passacaglia', 74)
+assert.equal(passacaglia.bars[0].bpm, 130)
+assert.equal(passacaglia.notes.find((n) => n.h === 0).t, 8)
+assert.ok(Math.abs(passacaglia.seconds - 141) < 0.2)
+assert.deepEqual(
+  passacaglia.bars.slice(42, 48).map((b) => b.oct[0]),
+  [2, 2, 1, 1, 0, 0],
+)
+assert.deepEqual(
+  passacaglia.bars[42].events[0].map((e) => e.pitches[0].midi),
+  [96, 108, 95, 107, 93, 105, 91, 103],
+)
+// At the end of the octave descent both hands reach A3. Only one attacks.
+const shared = passacaglia.bars[47].start + 3
+assert.deepEqual(
+  passacaglia.notes.filter((n) => n.t === shared).map((n) => [n.h, n.midi]),
+  [[1, 57]],
+)
+assert.ok(passacaglia.bars.slice(66).every((b) => {
+  const bass = b.events[1]
+  return bass.length === 1 && bass[0].pitches[1].midi - bass[0].pitches[0].midi === 12
+}))
+assert.deepEqual(passacaglia.bars.slice(-3).map((b) => b.bpm), [93, 63, 56])

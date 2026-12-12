@@ -361,13 +361,17 @@ export function engrave(container, score, zoom, select) {
           words,
           below ? 'dyn' : 'tempo',
         )
-      if (bar.dynamic)
-        label(
-          (points.get(bar.start + bar.dynamic.cursor) || ax) - 6,
-          top + (bar.wedge ? 138 : 121),
-          bar.dynamic.dyn,
-          'dyn',
-        )
+      if (bar.dynamic) {
+        // Keep the dynamic below low, downward-facing beams on the upper staff.
+        const dx = points.get(bar.start + bar.dynamic.cursor) || ax
+        let baseline = top + (bar.wedge ? 138 : 121)
+        for (const e of bar.events[0]) {
+          if (e.x < dx - 6 || e.x > dx + 30 || !e.vf.getBeam()) continue
+          if (e.vf.getStemDirection() < 0)
+            baseline = Math.max(baseline, e.vf.getStemExtents().topY + 20)
+        }
+        label(dx - 6, baseline, bar.dynamic.dyn, 'dyn')
+      }
       if (bar.wedge && bar.wedge.type !== 'stop') {
         const start = points.get(bar.start + bar.wedge.cursor) || ax
         const end =

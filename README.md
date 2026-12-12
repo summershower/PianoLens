@@ -21,11 +21,18 @@
 | [The Truth That You Leave（你离开的真相）](https://summershower.github.io/PianoLens/#score=the-truth-that-you-leave) | 115 | 127（听校） |
 | [END THEME（秒速5厘米）](https://summershower.github.io/PianoLens/#score=end-theme) | 45 | 82（两拍引子） |
 | [Comptine d’un autre été : L’après-midi（天使爱美丽）](https://summershower.github.io/PianoLens/#score=comptine-dun-autre-ete) | 53 | 100 |
+| [Passacaglia（帕萨卡利亚变奏）](https://summershower.github.io/PianoLens/#score=passacaglia) | 74 | 130（分段听校） |
 | [空之光](https://summershower.github.io/PianoLens/#score=sky) | 60 | 130 |
 
 《月花》第 1 小节为整小节休止，半速下约 6.3 秒后进入第 2 小节。可点底部小节数跳过休止。《We are not alone》保留了末尾三个休止小节。
 
 ### 速度与校谱说明
+
+《Passacaglia（帕萨卡利亚变奏）》的主题出自[亨德尔《G 小调第七键盘组曲》HWV 432 第六乐章](https://imslp.org/wiki/Suite_No.7_in_G_minor%2C_HWV_432_%28Handel%2C_George_Frideric%29)。本曲采用 [Ratmir Kuri（Pianistos）的 A 小调钢琴改编](https://www.youtube.com/watch?v=vDmw65QvlQQ)，参考 [PaperNick 转写谱](https://azmusicfest.org/app/uploads/Passacaglia-Handel-Halvorsen-Pianistos-2.pdf)，按[迷情哥斯拉的演奏](https://www.bilibili.com/video/BV1444y1x7PA/)分段校对。4/4 拍，原速约 2 分 21 秒，速度和力度为练习用近似值。
+
+- 前两小节左手独奏。可先以半速循环第 3–4 小节，第 3 小节右手每拍后半拍都弹 C6，前半拍依次弹 C5、B5、A5、G5。
+- 第 19–34 小节右手高八度。第 43–44 小节右手高两个八度，最高到 C8，第 45–46 小节高一个八度，第 47 小节回到谱面音高。播放器已处理八度移动。
+- 第 42、50 小节右手的 A4 弹两拍，第三拍交给左手。第 48 小节第四拍两手重合的 A3 只用左手弹，右手随后接 A4。第 67 小节起左手改为持续八度，第 72 小节开始渐慢。
 
 《Comptine d’un autre été : L’après-midi》是 Yann Tiersen 为《天使爱美丽》创作的钢琴曲，收于[电影原声带第 3 轨](https://music.apple.com/us/song/1575400467)。本练习版参考 [Ian Chard 的转写谱](https://ian.chard.org/stuff/comptine.pdf)，对照[作曲家演奏的电影原声](https://www.youtube.com/watch?v=znfYwABeSZ0)分段听校，未按出版谱逐音核对。
 
