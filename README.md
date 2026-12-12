@@ -18,11 +18,18 @@
 | [We are not alone](https://summershower.github.io/PianoLens/#score=we-are-not-alone) | 60 | 75 |
 | [A Rainy Morning ～Main Title～（言叶之庭）](https://summershower.github.io/PianoLens/#score=rainy-morning) | 19 | 80（听校） |
 | [Nuvole Bianche（Islands 钢琴独奏版）](https://summershower.github.io/PianoLens/#score=nuvole-bianche) | 102 | 40 |
+| [The Truth That You Leave（你离开的真相）](https://summershower.github.io/PianoLens/#score=the-truth-that-you-leave) | 115 | 127（听校） |
 | [空之光](https://summershower.github.io/PianoLens/#score=sky) | 60 | 130 |
 
 《月花》第 1 小节为整小节休止，半速下约 6.3 秒后进入第 2 小节。可点底部小节数跳过休止。《We are not alone》保留了末尾三个休止小节。
 
 ### 速度与校谱说明
+
+《The Truth That You Leave》为 Pianoboy 高至豪的作品。练习版参考[人人钢琴网五页谱](https://www.everyonepiano.cn/Music-9266-The-Truth-That-You-Leave-%E5%8E%9F%E8%B0%B1.html)，结合[高至豪发布的演奏](https://www.youtube.com/watch?v=u6FcPuCs57o)和[专辑试听](https://music.apple.com/tw/album/the-truth-that-you-leave/1863892844?i=1863892846)分段听校。未用作曲家出版谱逐音核对。
+
+- 第 25 至 33 小节起拍相隔约 15.1 秒，32 拍折合约 127 BPM。按这个速度练习，最后三小节分段渐慢，原速约 3 分 39 秒。
+- 将反复展开，第 73–87 小节重奏第 41–55 小节。第 88 小节转入 A 小调，把录音中的快速上行近似写成八个十六分音符。第 89 小节简化了伴奏，便于双手分开练习。
+- 第 55、87 小节右手先放开 D4，交给左手接弹。第 115 小节两行都是高音谱号，右手按高八度演奏，最后三个音为 A6、B6、C7。力度、分手和渐慢幅度供练习参考。
 
 《Nuvole Bianche》以 [《Islands – Essential Einaudi》钢琴独奏版](https://www.halleonard.com/product/14041655/islands-essential-einaudi)（ISBN 9781780382357，第 48–55 页）为校订依据。乐曲出自 [《Una Mattina》](https://ludovicoeinaudi.com/una-mattina/)。本项目将九页谱转为 MusicXML，按出版谱核对音符及声部，保留两个高潮段各自的伴奏。
 

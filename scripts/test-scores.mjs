@@ -194,3 +194,33 @@ for (const number of [59, 96]) {
   assert.ok(!nuvole.times.some((t) => t >= start && t < start + 6))
 }
 assert.equal(nuvole.notes.at(-1).end, nuvole.length)
+
+const truth = read('the-truth-that-you-leave', 115)
+assert.equal(truth.length, 460)
+assert.deepEqual(
+  truth.bars.filter((b) => b.tempo).map((b) => [b.idx + 1, b.bpm]),
+  [[1, 127], [113, 119], [114, 96], [115, 82]],
+)
+// The second pass through the segno ends after bar 55.
+const passage = (start) =>
+  truth.notes
+    .filter((n) => n.t >= start && n.t < start + 15 * 4)
+    .map((n) => [n.t - start, n.end - start, n.h, n.midi])
+assert.deepEqual(passage(72 * 4), passage(40 * 4))
+assert.equal(truth.bars[86].fifths, -2)
+assert.equal(truth.bars[87].fifths, 0)
+assert.deepEqual(
+  truth.bars[87].events[0].slice(0, 8).map((e) => [e.pitches[0].midi, e.len]),
+  [67, 69, 71, 72, 74, 76, 77, 79].map((midi) => [midi, 0.25]),
+)
+assert.equal(truth.bars.at(-1).oct[0], 1)
+assert.deepEqual(
+  truth.bars.at(-1).events[0].map((e) => e.pitches[0].midi),
+  [76, 81, 83, 84, 86, 88, 93, 95, 96],
+)
+// Release held notes before the other hand strikes the same key.
+const release = new Map()
+for (const note of [...truth.notes].sort((a, b) => a.t - b.t)) {
+  assert.ok((release.get(note.midi) ?? 0) <= note.t)
+  release.set(note.midi, note.end)
+}
