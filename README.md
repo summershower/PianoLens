@@ -17,11 +17,18 @@
 | [弟みたいな存在（四月是你的谎言）](https://summershower.github.io/PianoLens/#score=otouto) | 25 | 65（听校） |
 | [We are not alone](https://summershower.github.io/PianoLens/#score=we-are-not-alone) | 60 | 75 |
 | [A Rainy Morning ～Main Title～（言叶之庭）](https://summershower.github.io/PianoLens/#score=rainy-morning) | 19 | 80（听校） |
+| [Nuvole Bianche（Islands 钢琴独奏版）](https://summershower.github.io/PianoLens/#score=nuvole-bianche) | 102 | 40 |
 | [空之光](https://summershower.github.io/PianoLens/#score=sky) | 60 | 130 |
 
 《月花》第 1 小节为整小节休止，半速下约 6.3 秒后进入第 2 小节。可点底部小节数跳过休止。《We are not alone》保留了末尾三个休止小节。
 
 ### 速度与校谱说明
+
+《Nuvole Bianche》以 [《Islands – Essential Einaudi》钢琴独奏版](https://www.halleonard.com/product/14041655/islands-essential-einaudi)（ISBN 9781780382357，第 48–55 页）为校订依据。乐曲出自 [《Una Mattina》](https://ludovicoeinaudi.com/una-mattina/)。本项目将九页谱转为 MusicXML，按出版谱核对音符及声部，保留两个高潮段各自的伴奏。
+
+- 第 1–4、60–63 小节为 4/4 拍，按四分音符计拍。其余为 12/8 拍，按附点四分音符计拍。第 5 小节起每小节四拍，每拍三个八分音符，原速 78 BPM，半速 39 BPM。
+- 第 31、33 小节按出版谱去掉九页谱中额外的高音降 A。第 51–58、88–95 小节的双符干表示两个声部共用琴键，同一时刻只弹一次。第 59、96 小节从上一小节延音。
+- 第 60 和 64 小节换拍时分别恢复前段的 40 和 78 BPM。按标记的分段速度播放约 5 分 11 秒。渐慢、渐快和延长记号供演奏参考，播放器不额外拉伸或压缩这些位置的时间。
 
 《A Rainy Morning ～Main Title～》对应[《言叶之庭》原声带第 1 轨](https://ototoy.jp/_/default/p/572871)。本版以 St.Frank 和 風の漩涡 的两份钢琴听写谱为底稿，结合[原声试听](https://music.apple.com/jp/album/a-rainy-morning-main-title/1519905104?i=1519905117)和[尾段录音](https://www.youtube.com/watch?v=3RCQWnhkdMY&t=29s)校订。未查到可核实的作曲家原谱。3/4 拍，按小节近似原声的自由速度，力度与分手供练习参考。播放时长约 43 秒，省略录音开头的静音和末尾的长余响。
 

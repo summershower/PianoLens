@@ -177,7 +177,12 @@ export function makeLibrary(onSelect) {
       const seconds = Math.round(s.seconds)
       const duration =
         Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
-      const details = [key, s.meter + ' 拍', '♩ = ' + s.bpm, duration]
+      const details = [
+        key,
+        s.meter + ' 拍',
+        s.pulseSymbol + ' = ' + s.bpm,
+        duration,
+      ]
         .filter(Boolean)
         .join(' · ')
       text.append(title)

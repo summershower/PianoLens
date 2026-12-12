@@ -41,6 +41,7 @@ export function catalog(dir) {
           measures: s.bars.length,
           seconds: s.seconds,
           bpm: first.bpm,
+          pulseSymbol: first.pulseSymbol,
           meter: first.beats + '/' + first.unit,
           tonality: first.tonality,
         }

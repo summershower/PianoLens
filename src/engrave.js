@@ -30,15 +30,21 @@ const types = {
 }
 const alter = { 'flat-flat': 'bb', flat: 'b', sharp: '#', natural: 'n' }
 function link(a, b, ctx) {
-  const indices = (a || b).pitches.map((_, i) => i)
-  new StaveTie({
+  const indices = (event, flag) =>
+    event?.pitches.flatMap((p, i) => (p[flag] ? [i] : []))
+  const first = indices(a, 'tie')
+  const last = indices(b, 'tied')
+  const tie = new StaveTie({
     first_note: a?.vf,
     last_note: b?.vf,
-    first_indices: indices,
-    last_indices: indices,
+    first_indices: first || last,
+    last_indices: last || first,
   })
-    .setContext(ctx)
-    .draw()
+  const note = [a, b].find(
+    (e) => e && e.bar.voices.filter((v) => v.h === e.h).length > 1,
+  )
+  if (note) tie.setDirection(-note.vf.getStemDirection())
+  tie.setContext(ctx).draw()
 }
 function mark(svg, tag, attrs, text = '') {
   const el = document.createElementNS('http://www.w3.org/2000/svg', tag)
@@ -123,6 +129,11 @@ function prepare(bar) {
           new Articulation('a@a').setPosition(Modifier.Position.ABOVE),
           0,
         )
+      if (e.tenuto)
+        note.addModifier(
+          new Articulation('a-').setPosition(Modifier.Position.ABOVE),
+          0,
+        )
       return note
     })
     list.forEach((e, j) => {
@@ -195,10 +206,12 @@ export function engrave(container, score, zoom, select) {
       r++
     }
     const width = Math.max(available, used)
-    const gap = group.some((b) =>
-      b.events[1].some((e) =>
-        e.pitches.some((p) => p.midi >= 67 && e.clef === 'bass'),
-      ),
+    const gap = group.some(
+      (b) =>
+        b.wedge ||
+        b.events[1].some((e) =>
+          e.pitches.some((p) => p.midi >= 67 && e.clef === 'bass'),
+        ),
     )
       ? 143
       : 99
@@ -285,6 +298,22 @@ export function engrave(container, score, zoom, select) {
       const { voices, beams, tuplets, fmt } = prepared[bar.idx]
       voices.forEach((v, j) => v.setStave(staves[bar.voices[j].h]))
       fmt.format(voices, x + w - sx - 13)
+      // Let the held melody and the moving voice share a filled notehead
+      // even when only the longer stem has an augmentation dot.
+      for (const staff of bar.events) {
+        const heads = new Map()
+        for (const e of staff) {
+          if (e.pitches.length !== 1 || e.grace || e.writtenLength >= 2)
+            continue
+          const key = e.t + '/' + e.pitches[0].key
+          const other = heads.get(key)
+          if (other && other.voice !== e.voice) {
+            e.vf.setXShift(0)
+            other.vf.setXShift(0)
+          }
+          heads.set(key, e)
+        }
+      }
       voices.forEach((v) => v.draw(ctx, v.getStave()))
       tuplets.forEach((t) => t.setContext(ctx).draw())
       beams.forEach((b) => b.setContext(ctx).draw())
@@ -292,9 +321,10 @@ export function engrave(container, score, zoom, select) {
       bar.events.forEach((list) =>
         list.forEach((e) => {
           e.x = e.vf.getAbsoluteX() + 6
-          if (!e.measureRest && (!e.grace || !points.has(e.t)))
+          if (!e.measureRest && !e.hiddenRest && (!e.grace || !points.has(e.t)))
             points.set(e.t, e.x)
           e.el = svg.querySelector('#vf-' + e.vf.getAttribute('id'))
+          if (e.hiddenRest) e.el?.setAttribute('visibility', 'hidden')
           const prevTie = ties.get(e.voice)
           if (e.tied) {
             if (prevTie?.bar.row === row || prevTie?.bar === bar)
@@ -315,34 +345,45 @@ export function engrave(container, score, zoom, select) {
       label(x + 3, 20, bar.idx + 1, 'measure-number')
       if (bar.words || bar.tempo)
         label(
-          x + 27,
+          x + (bar.idx >= 99 ? 38 : 28),
           20,
-          (bar.words || '') + (bar.tempo ? '  ♩ = ' + bar.tempo : ''),
+          [bar.words, bar.tempo && bar.pulseSymbol + ' = ' + bar.tempo]
+            .filter(Boolean)
+            .join('  '),
           'tempo',
+        )
+      for (const { words, cursor, below } of bar.directions)
+        label(
+          (points.get(bar.start + cursor) || ax) - 6,
+          below ? top + 116 : 20,
+          words,
+          below ? 'dyn' : 'tempo',
         )
       if (bar.dynamic)
         label(
           (points.get(bar.start + bar.dynamic.cursor) || ax) - 6,
-          top + 116,
+          top + (bar.wedge ? 138 : 121),
           bar.dynamic.dyn,
           'dyn',
         )
       if (bar.wedge && bar.wedge.type !== 'stop') {
         const start = points.get(bar.start + bar.wedge.cursor) || ax
+        const end =
+          points.get(bar.start + (bar.wedge.end ?? bar.length)) || x + w
         mark(svg, 'path', {
           d:
             'M ' +
             start +
             ' ' +
-            (top + 100) +
+            (top + 122) +
             ' L ' +
-            (x + w - 3) +
+            (end - 10) +
             ' ' +
-            (top + 105) +
+            (top + 127) +
             ' L ' +
             start +
             ' ' +
-            (top + 110),
+            (top + 132),
           stroke: '#212132',
           fill: 'none',
         })

@@ -292,10 +292,10 @@ function render() {
     lastCursor = bar.hit
     lastBeat = -1
     $('#location strong').textContent = bar.idx + 1
-    $('#beats').innerHTML = '<i></i>'.repeat(bar.beats)
+    $('#beats').innerHTML = '<i></i>'.repeat(bar.pulses)
     save()
   }
-  const beat = Math.floor(((t - bar.start) * bar.unit) / 4)
+  const beat = Math.floor((t - bar.start) / bar.pulseLength)
   if (beat !== lastBeat) {
     lastBeat = beat
     Array.from($('#beats').children).forEach((dot, i) =>

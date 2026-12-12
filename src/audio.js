@@ -169,9 +169,8 @@ export class Player {
       first = s.time(origin),
       start = s.time(a),
       end = s.time(b)
-    const beatTime =
-      ((60 / s.locate(origin).bpm / speed) * 4) / s.locate(origin).unit
-    const lead = countIn && p.countIn ? s.locate(origin).beats : 0
+    const beatTime = 60 / s.locate(origin).bpm / speed
+    const lead = countIn && p.countIn ? s.locate(origin).pulses : 0
     const now = this.ctx.currentTime + 0.045,
       zero = now + lead * beatTime
     for (let n = 0; n < lead; n++) this.click(now + n * beatTime, !n)
@@ -181,8 +180,8 @@ export class Player {
       .map((n) => ({ ...n, at: s.time(n.t), until: s.time(n.end) }))
     const clicks = p.metro
       ? s.bars.flatMap((bar) =>
-          Array.from({ length: bar.beats }, (_, i) => ({
-            t: s.time(bar.start + (4 * i) / bar.unit),
+          Array.from({ length: bar.pulses }, (_, i) => ({
+            t: s.time(bar.start + bar.pulseLength * i),
             accent: !i,
           })),
         )

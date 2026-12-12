@@ -130,3 +130,67 @@ assert.deepEqual(
     ['e/5', 89],
   ],
 )
+
+const nuvole = read('nuvole-bianche', 102)
+assert.equal(nuvole.length, 596)
+assert.deepEqual(
+  nuvole.bars
+    .filter((b) => b.tempo)
+    .map((b) => [b.idx + 1, b.beats, b.unit, b.bpm]),
+  [
+    [1, 4, 4, 40],
+    [5, 12, 8, 78],
+    [13, 12, 8, 80],
+    [21, 12, 8, 84],
+    [43, 12, 8, 94],
+    [51, 12, 8, 96],
+    [60, 4, 4, 40],
+    [64, 12, 8, 78],
+    [72, 12, 8, 80],
+    [80, 12, 8, 90],
+    [88, 12, 8, 96],
+    [97, 12, 8, 88],
+  ],
+)
+assert.equal(nuvole.bars[4].seconds, 24)
+assert.equal(nuvole.bars[4].quarterBpm, 117)
+for (const b of nuvole.bars) {
+  assert.equal(b.pulses, 4)
+  for (let i = 0; i < b.pulses; i++) {
+    const t = b.start + i * b.pulseLength
+    assert.ok(Math.abs(nuvole.time(t) - b.seconds - (i * 60) / b.bpm) < 1e-7)
+    assert.ok(Math.abs(nuvole.beat(nuvole.time(t)) - t) < 1e-7)
+  }
+}
+const rightAt = (measure, offset = 0) =>
+  nuvole.notes.filter(
+    (n) => !n.h && n.t === nuvole.bars[measure - 1].start + offset,
+  )
+assert.deepEqual(
+  rightAt(28).map((n) => n.midi),
+  [70],
+) // the A flat is tied in
+assert.equal(rightAt(31).length, 0)
+assert.deepEqual(
+  rightAt(33).map((n) => n.midi),
+  [68],
+)
+assert.deepEqual(
+  rightAt(51).map((n) => [n.midi, n.end - n.t]),
+  [[80, 1.5]],
+)
+assert.deepEqual(
+  rightAt(53, 1.5).map((n) => n.midi),
+  [68],
+)
+assert.equal(nuvole.bars[57].dynamic.cursor, 5.5)
+assert.equal(nuvole.bars[57].wedge.end, 5.5)
+for (const number of [59, 96]) {
+  const start = nuvole.bars[number - 1].start
+  assert.equal(
+    nuvole.notes.filter((n) => n.t < start && n.end === start + 6).length,
+    2,
+  )
+  assert.ok(!nuvole.times.some((t) => t >= start && t < start + 6))
+}
+assert.equal(nuvole.notes.at(-1).end, nuvole.length)
