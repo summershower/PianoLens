@@ -169,7 +169,7 @@ export class Player {
       first = s.time(origin),
       start = s.time(a),
       end = s.time(b)
-    const beatTime = 60 / s.locate(origin).bpm / speed
+    const beatTime = 60 / s.bpmAt(origin) / speed
     const lead = countIn && p.countIn ? s.locate(origin).pulses : 0
     const now = this.ctx.currentTime + 0.045,
       zero = now + lead * beatTime

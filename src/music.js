@@ -79,8 +79,10 @@ export function parseScore(doc, id) {
     notes = [],
     attacks = []
   const open = [new Map(), new Map()]
+  const timeline = []
   for (const m of doc.querySelectorAll('part > measure')) {
     let cursor = 0
+    const changes = new Map()
     const fail = (msg) => {
       throw Error('第 ' + (bars.length + 1) + ' 小节：' + msg)
     }
@@ -171,6 +173,13 @@ export function parseScore(doc, id) {
           else bar.wedge = { type, cursor }
         }
       }
+      // Standalone sound elements are playback cues, not printed metronomes.
+      if (el.tagName === 'sound' && el.hasAttribute('tempo')) {
+        const rate = Number(el.getAttribute('tempo'))
+        if (!Number.isFinite(rate) || rate <= 0 || el.querySelector('offset'))
+          fail('请在变速位置直接标注有效的播放速度')
+        changes.set(cursor, rate)
+      }
       const len = Number(value(el, 'duration')) / division
       if (el.tagName === 'backup') cursor -= len
       if (el.tagName !== 'note') continue
@@ -184,7 +193,14 @@ export function parseScore(doc, id) {
       }
       const { list } = voice
       const grace = !!el.querySelector('grace')
-      const triplet = !!el.querySelector('time-modification')
+      const modified = el.querySelector('time-modification')
+      const tuplet = modified ? Number(value(modified, 'actual-notes')) : 0
+      if (
+        modified &&
+        (![3, 5].includes(tuplet) ||
+          Number(value(modified, 'normal-notes')) !== tuplet - 1)
+      )
+        fail('只支持三连音（3:2）及五连音（5:4）')
       const chord = !!el.querySelector('chord')
       const last = list.at(-1)
       if (
@@ -197,21 +213,16 @@ export function parseScore(doc, id) {
       if (!grace && (!Number.isFinite(len) || len <= 0)) fail('缺少有效时值')
       if (
         chord &&
-        (!last || last.writtenLength !== len || last.triplet !== triplet)
+        (!last || last.writtenLength !== len || last.tuplet !== tuplet)
       )
         fail('和弦时值不一致')
-      if (
-        triplet &&
-        (value(el, 'actual-notes') !== '3' || value(el, 'normal-notes') !== '2')
-      )
-        fail('仅支持三连音')
       const measureRest = !!el.querySelector('rest[measure="yes"]')
       if (
         measureRest &&
         (cursor !== 0 ||
           grace ||
           chord ||
-          triplet ||
+          tuplet ||
           el.querySelector('dot, tie'))
       )
         fail('整小节休止符必须从小节开头持续到结尾')
@@ -220,7 +231,7 @@ export function parseScore(doc, id) {
         ? (beats * 4) / unit
         : lengths[type] *
           (el.querySelector('dot') ? 1.5 : 1) *
-          (triplet ? 2 / 3 : 1)
+          (tuplet ? (tuplet - 1) / tuplet : 1)
       if (
         el.querySelectorAll('dot').length > 1 ||
         !lengths[type] ||
@@ -243,7 +254,8 @@ export function parseScore(doc, id) {
           voice: id,
           grace,
           ornament,
-          triplet,
+          triplet: tuplet === 3,
+          tuplet,
           measureRest,
           hiddenRest:
             !!el.querySelector('rest') &&
@@ -266,7 +278,9 @@ export function parseScore(doc, id) {
         bar.events[h].push(e)
         events.push(e)
         voice.length += e.writtenLength
-        cursor += e.writtenLength
+        // Snap to MusicXML ticks so repeated tuplets end on the same beat
+        // as the other staff, including across a backup.
+        cursor = Math.round((cursor + e.writtenLength) * division) / division
       }
       const e = list.at(-1),
         step = value(el, 'step')
@@ -310,7 +324,8 @@ export function parseScore(doc, id) {
       })
       const tieId = id + '/' + midi
       let n = open[h].get(tieId)
-      if (tied && (!n || n.end !== e.t)) fail('延音线与前一音符不匹配')
+      if (tied && (!n || Math.abs(n.end - e.t) > 1e-7))
+        fail('延音线与前一音符不匹配')
       if (tied && n) {
         n.end = e.t + e.len
       } else {
@@ -349,22 +364,23 @@ export function parseScore(doc, id) {
           fail('请核对声部时值')
         for (let j = 0; j < v.list.length; j++) {
           const e = v.list[j]
-          if (!e.triplet) continue
-          const group = v.list.slice(j, j + 3)
+          if (!e.tuplet) continue
+          const group = v.list.slice(j, j + e.tuplet)
           if (
-            group.length !== 3 ||
-            group.some((n) => !n.triplet || n.len !== e.len)
+            group.length !== e.tuplet ||
+            group.some((n) => n.tuplet !== e.tuplet || n.len !== e.len)
           )
-            fail('请核对三连音分组')
-          e.tripletStart = true
-          j += 2
+            fail('请核对连音分组')
+          e.tupletStart = true
+          j += e.tuplet - 1
         }
       }
     }
     const compound = unit === 8 && beats >= 6 && beats % 3 === 0
     const pulseLength = compound ? 1.5 : 4 / unit
+    if (bar.tempo) bar.tempo = quarterBpm / pulseLength
+    quarterBpm = changes.get(0) ?? quarterBpm
     const bpm = quarterBpm / pulseLength
-    if (bar.tempo) bar.tempo = bpm
     Object.assign(bar, {
       length,
       bpm,
@@ -388,20 +404,33 @@ export function parseScore(doc, id) {
       dyn,
     })
     bars.push(bar)
+    // A tempo change on either staff affects both hands and the metronome.
+    let position = 0
+    changes.set(0, quarterBpm)
+    for (const [at, rate] of [...changes].sort(([a], [b]) => a - b)) {
+      if (at < 0 || at >= length) fail('播放速度标记超出小节范围')
+      seconds += ((at - position) * 60) / quarterBpm
+      timeline.push({ start: start + at, seconds, quarterBpm: rate, pulseLength })
+      position = at
+      quarterBpm = rate
+    }
     start += length
-    seconds += (length * 60) / quarterBpm
+    seconds += ((length - position) * 60) / quarterBpm
   }
   if (open.some((notes) => notes.size)) throw Error('存在未结束的延音线')
   if (!bars.length) throw Error('乐谱格式有误')
   const locate = (t) => bars.find((b) => t < b.start + b.length) || bars.at(-1)
+  const segment = (t) => timeline.findLast((b) => b.start <= t) || timeline[0]
+  const bpmAt = (t) => {
+    const b = segment(t)
+    return b.quarterBpm / b.pulseLength
+  }
   const time = (t) => {
-    const b = locate(t)
+    const b = segment(t)
     return b.seconds + ((t - b.start) * 60) / b.quarterBpm
   }
   const beat = (s) => {
-    const b =
-      bars.find((b) => s < b.seconds + (b.length * 60) / b.quarterBpm) ||
-      bars.at(-1)
+    const b = timeline.findLast((item) => item.seconds <= s) || timeline[0]
     return b.start + ((s - b.seconds) * b.quarterBpm) / 60
   }
   // Two voices may share one piano key. Keep both written stems but
@@ -424,6 +453,7 @@ export function parseScore(doc, id) {
     notes: [...strikes.values()],
     times,
     locate,
+    bpmAt,
     time,
     beat,
     length: start,

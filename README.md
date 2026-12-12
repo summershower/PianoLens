@@ -22,11 +22,18 @@
 | [END THEME（秒速5厘米）](https://summershower.github.io/PianoLens/#score=end-theme) | 45 | 82（两拍引子） |
 | [Comptine d’un autre été : L’après-midi（天使爱美丽）](https://summershower.github.io/PianoLens/#score=comptine-dun-autre-ete) | 53 | 100 |
 | [Passacaglia（帕萨卡利亚变奏）](https://summershower.github.io/PianoLens/#score=passacaglia) | 74 | 130（分段听校） |
+| [For River (Ending Version)（去月球）](https://summershower.github.io/PianoLens/#score=for-river) | 118 | 45（自由速度） |
 | [空之光](https://summershower.github.io/PianoLens/#score=sky) | 60 | 130 |
 
 《月花》第 1 小节为整小节休止，半速下约 6.3 秒后进入第 2 小节。可点底部小节数跳过休止。《We are not alone》保留了末尾三个休止小节。
 
 ### 速度与校谱说明
+
+《For River (Ending Version)》对应 Kan R. Gao 的[《去月球》原声带第 27 轨](https://freebirdgames.bandcamp.com/album/to-the-moon-ost)。采用 [Quellatalo Nin](https://quellatalo.azurewebsites.net/Scores) 的 [r383 五页转写谱](https://drive.google.com/file/d/1LQhk-4PZg1WOKjhrw-WROs7FGviBgcsv/view)，对照 [PianiCast 的演奏](https://www.bilibili.com/video/BV1Sa4y1h7U1/)分段校准。原速约 5 分 11 秒，省略片头和片尾静音。谱面以 r383 为准，力度、琶音和自由速度取近似值，未模拟连续踏板。
+
+- 降 B 大调，2/4 拍起。第 71、90 小节换为 3/4 拍，第 81、100 小节回到 2/4 拍。第 7、84、88 小节右手提前释放与左手重合的降 B3、G4、C3，其余和弦音继续保持。
+- 建议半速循环第 61 小节。第二拍右手五连音均分一拍，左手后一个八分音符在第三、第四个连音之间落键。延音线接续的音只按一次。
+- 第 99、115 小节在小节内放慢，保留长停顿。第 117 小节左手弹降 B 八度，连到第 118 小节结束。
 
 《Passacaglia（帕萨卡利亚变奏）》的主题出自[亨德尔《G 小调第七键盘组曲》HWV 432 第六乐章](https://imslp.org/wiki/Suite_No.7_in_G_minor%2C_HWV_432_%28Handel%2C_George_Frideric%29)。本曲采用 [Ratmir Kuri（Pianistos）的 A 小调钢琴改编](https://www.youtube.com/watch?v=vDmw65QvlQQ)，参考 [PaperNick 转写谱](https://azmusicfest.org/app/uploads/Passacaglia-Handel-Halvorsen-Pianistos-2.pdf)，按[迷情哥斯拉的演奏](https://www.bilibili.com/video/BV1444y1x7PA/)分段校对。4/4 拍，原速约 2 分 21 秒，速度和力度为练习用近似值。
 
@@ -107,7 +114,7 @@ npm run preview
 4. 执行 `npm test`，在本地核对谱面与音响后把新文件推送到 main。GitHub Pages 自动发布。
 
 - 支持本项目示例所用的 MusicXML 子集，单个 piano part，按 staff 1、2 区分左右谱表，每个谱表允许一至两个声部。用 voice 区分声部，用 backup 返回小节开头。用实际音高填写 pitch，以 octave-shift 表示高八度或双高八度记谱。
-- 调号用 key/fifths，调式可标记 major 或 minor，实际升降音须写入 pitch/alter。音符需标注 type，支持全音符至三十二分音符和单附点。核对每个声部每小节总时值、和弦、连音、谱号和小节起点的速度。曲目含反复时先展开。支持等时值三连音、单个前倚音、重降号和小节内的高低音谱号切换。播放时前倚音占用主音开头的八分之一拍。文字提示的渐慢与延长记号保留在谱面上，播放速度按明确标出的 BPM 切换。
+- 调号用 key/fifths，调式可标记 major 或 minor，实际升降音须写入 pitch/alter。音符需标注 type，支持全音符至三十二分音符和单附点。核对每个声部每小节总时值、和弦、连音、谱号和小节起点的速度。曲目含反复时先展开。支持等时值三连音（3:2）、五连音（5:4）、单个前倚音、重降号和小节内的高低音谱号切换。播放时前倚音占用主音开头的八分之一拍。文字提示的渐慢与延长记号保留在谱面上，小节起始速度由 direction 中的节拍器或 sound 标记指定。小节内可在音符前插入独立的 `<sound tempo="60"/>`，从该位置起按四分音符每分钟 60 拍播放，直至下一次变速。两手和节拍器共用时间线。
 - 运行构建，核听左右手、逐音、循环与跨行连音，检查横屏和竖屏。只提交允许公开的转换谱和必要的代码。原 PDF、照片、录音和本地路径留在工作目录以外。
 - 第一版不连接电钢琴，也不识别实际弹奏。演奏模式按规则模拟力度和余音，不复刻录音中的自由速度和踏板动作。
 

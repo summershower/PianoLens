@@ -312,3 +312,36 @@ assert.ok(passacaglia.bars.slice(66).every((b) => {
   return bass.length === 1 && bass[0].pitches[1].midi - bass[0].pitches[0].midi === 12
 }))
 assert.deepEqual(passacaglia.bars.slice(-3).map((b) => b.bpm), [93, 63, 56])
+
+const river = read('for-river', 118)
+assert.equal(river.arranger, 'Quellatalo Nin · r383')
+assert.equal(river.length, 256)
+assert.equal(river.notes.length, 1515)
+assert.deepEqual(
+  river.bars
+    .filter((b, i, bars) => !i || b.beats !== bars[i - 1].beats)
+    .map((b) => [b.idx + 1, b.beats, b.unit]),
+  [[1, 2, 4], [71, 3, 4], [81, 2, 4], [90, 3, 4], [100, 2, 4]],
+)
+const quintuplet = river.bars[60].events[0].filter((e) => e.tuplet === 5)
+assert.equal(quintuplet.length, 5)
+assert.equal(quintuplet[0].t, river.bars[60].start + 1)
+assert.ok(quintuplet.every((e) => e.len === 0.2))
+assert.equal(quintuplet.at(-1).t + 0.2, river.bars[61].start)
+assert.equal(river.bars[78].events[0].filter((e) => e.tupletStart).length, 6)
+// Changing speed inside a bar must keep seeking and note attacks in sync.
+for (const t of river.times)
+  assert.ok(Math.abs(river.beat(river.time(t)) - t) < 1e-7)
+for (const [number, videoSeconds] of [
+  [14, 30.24], [50, 120.66], [71, 170.44], [90, 230.88], [100, 271.18],
+]) {
+  assert.ok(Math.abs(river.bars[number - 1].seconds + 9.16 - videoSeconds) < 0.2)
+}
+const hold = river.bars[114].start + 1.5
+assert.ok(Math.abs(river.time(hold + 0.5) - river.time(hold) - 3.28) < 0.01)
+assert.ok(river.bpmAt(hold) < river.bpmAt(hold - 0.25))
+assert.ok(Math.abs(river.seconds - 310.5) < 0.1)
+assert.deepEqual(
+  river.notes.filter((n) => n.end === river.length).map((n) => [n.midi, n.t]),
+  [[34, 252], [46, 252]],
+)

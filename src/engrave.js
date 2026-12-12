@@ -137,7 +137,13 @@ function prepare(bar) {
       return note
     })
     list.forEach((e, j) => {
-      if (e.tripletStart) tuplets.push(new Tuplet(tickables.slice(j, j + 3)))
+      if (e.tupletStart)
+        tuplets.push(
+          new Tuplet(tickables.slice(j, j + e.tuplet), {
+            num_notes: e.tuplet,
+            notes_occupied: e.tuplet - 1,
+          }),
+        )
     })
     beams.push(
       ...Beam.generateBeams(tickables, {
@@ -200,23 +206,42 @@ export function engrave(container, score, zoom, select) {
             : 0
       const needed = prepared[r].minimum + header
       if (group.length && used + needed > available) break
+      // Keep a final tied sustain with its attack if both fit on a new row.
+      if (group.length && r === score.bars.length - 2) {
+        const last = prepared[r + 1].minimum
+        if (
+          (group.length + 2 > count || used + needed + last > available) &&
+          30 + 58 + Math.abs(b.fifths) * 11 + prepared[r].minimum + last <= available &&
+          score.bars[r + 1].events.some((staff) => staff[0]?.tied)
+        )
+          break
+      }
       widths.push(needed)
       used += needed
       group.push(b)
       r++
     }
     const width = Math.max(available, used)
-    const gap = group.some(
+    // Both staves can place tuplet numbers in the space between them.
+    const hasTuplets = (staff) => staff.some((e) => e.tuplet)
+    const upperTuplets = group.some((b) => hasTuplets(b.events[0]))
+    const lowerTuplets = group.some((b) => hasTuplets(b.events[1]))
+    const extraSpace = group.some(
       (b) =>
         b.wedge ||
-        b.events[1].some((e) =>
-          // Ledger lines above the bass staff can run through a dynamic.
-          e.clef === 'bass' &&
-          e.pitches.some((p) => p.midi >= (b.dynamic ? 60 : 67)),
+        b.events[0].some((e) => e.pitches.some((p) => p.midi < 53)) ||
+        b.events[1].some(
+          (e) =>
+            (b.dynamic && e.fermata) ||
+            (e.clef === 'bass' &&
+              e.pitches.some((p) => p.midi >= (b.dynamic ? 60 : 67))),
         ),
     )
-      ? 143
-      : 99
+    const gap = group.some((b) => b.events.every(hasTuplets))
+      ? 166
+      : upperTuplets || lowerTuplets || extraSpace
+        ? 143
+        : 99
     const high = group.some((b) =>
       b.events[0].some((e) =>
         e.pitches.some((p) => p.midi - 12 * b.oct[0] >= 86 || b.oct[0]),
@@ -228,14 +253,17 @@ export function engrave(container, score, zoom, select) {
       (b) => b.oct[0] && b.events[0].some((e) => e.fermata),
     )
       ? 64
-      : high
-        ? 48
-        : 25
+      : upperTuplets
+        ? 55
+        : high
+          ? 48
+          : 25
     const lowBass = group.some((b) => {
       const lower = b.voices.filter((v) => v.h === 1)[1]
       return lower?.list.some((e) => e.pitches.some((p) => p.midi < 36))
     })
     const height =
+      (lowerTuplets ? 32 : 0) +
       (lowBass ? 30 : 0) +
       top -
       25 +
@@ -317,8 +345,9 @@ export function engrave(container, score, zoom, select) {
         }
       }
       voices.forEach((v) => v.draw(ctx, v.getStave()))
-      tuplets.forEach((t) => t.setContext(ctx).draw())
       beams.forEach((b) => b.setContext(ctx).draw())
+      // Beam drawing finalizes the stem heights used to place tuplet numbers.
+      tuplets.forEach((t) => t.setContext(ctx).draw())
       const points = new Map()
       bar.events.forEach((list) =>
         list.forEach((e) => {
@@ -366,8 +395,9 @@ export function engrave(container, score, zoom, select) {
         const dx = points.get(bar.start + bar.dynamic.cursor) || ax
         let baseline = top + (bar.wedge ? 138 : 121)
         for (const e of bar.events[0]) {
-          if (e.x < dx - 6 || e.x > dx + 30 || !e.vf.getBeam()) continue
-          if (e.vf.getStemDirection() < 0)
+          if (e.x < dx - 6 || e.x > dx + 30 || !e.pitches.length) continue
+          baseline = Math.max(baseline, ...e.vf.getYs().map((y) => y + 24))
+          if (e.vf.getBeam() && e.vf.getStemDirection() < 0)
             baseline = Math.max(baseline, e.vf.getStemExtents().topY + 20)
         }
         label(dx - 6, baseline, bar.dynamic.dyn, 'dyn')

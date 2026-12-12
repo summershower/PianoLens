@@ -296,13 +296,13 @@ function render() {
     save()
   }
   const beat = Math.floor((t - bar.start) / bar.pulseLength)
+  const bpm = Math.round((score.bpmAt(t) * prefs.speed) / 100) + ' BPM'
+  if ($('#speed span').textContent !== bpm) $('#speed span').textContent = bpm
   if (beat !== lastBeat) {
     lastBeat = beat
     Array.from($('#beats').children).forEach((dot, i) =>
       dot.classList.toggle('on', i === beat),
     )
-    $('#speed span').textContent =
-      Math.round((bar.bpm * prefs.speed) / 100) + ' BPM'
     $('time:last-child').textContent = clock(
       (score.seconds * 100) / prefs.speed,
     )
@@ -459,12 +459,12 @@ function speed() {
   popup(
     $('#speed'),
     '播放速度',
-    '<label class="line">相对原速 <b id="percent"></b></label><input aria-label="速度百分比" type="range" min="10" max="150" id="rate"><div class="group"></div><label class="line">当前小节 BPM<input type="number" inputmode="numeric" id="bpm"></label><p>按百分比保留原谱中的变速，音高不变。</p>',
+    '<label class="line">相对原速 <b id="percent"></b></label><input aria-label="速度百分比" type="range" min="10" max="150" id="rate"><div class="group"></div><label class="line">当前 BPM<input type="number" inputmode="numeric" id="bpm"></label><p>按百分比保留原谱中的变速，音高不变。</p>',
   )
   const refresh = () => {
     $('#rate').value = prefs.speed
     $('#percent').textContent = prefs.speed + '%'
-    $('#bpm').value = Math.round((current().bpm * prefs.speed) / 100)
+    $('#bpm').value = Math.round((score.bpmAt(player.pos) * prefs.speed) / 100)
     panel
       .querySelectorAll('.group button')
       .forEach((b) =>
@@ -485,7 +485,7 @@ function speed() {
   refresh()
   $('#rate').oninput = (e) => ($('#percent').textContent = e.target.value + '%')
   $('#rate').onchange = (e) => adjust(+e.target.value)
-  $('#bpm').onchange = (e) => adjust((+e.target.value * 100) / current().bpm)
+  $('#bpm').onchange = (e) => adjust((+e.target.value * 100) / score.bpmAt(player.pos))
 }
 function chooseBar(loop) {
   const opts = score.bars
