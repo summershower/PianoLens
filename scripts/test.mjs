@@ -11,7 +11,7 @@ const page = await browser.newPage({
   viewport: { width: 1180, height: 820 },
   hasTouch: true,
 })
-page.setDefaultTimeout(4000)
+page.setDefaultTimeout(process.env.PIANOLENS_TEST_URL ? 60000 : 6000)
 const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
 page.on('console', (m) => {
@@ -42,7 +42,7 @@ const state = () =>
     document.querySelector('#progress').value,
   ])
 try {
-  await page.goto(process.env.PIANOLENS_TEST_URL || url, {
+  await page.goto(process.env.PIANOLENS_TEST_URL || url + '/#score=sky', {
     waitUntil: 'networkidle',
   })
   await page.waitForSelector('.measure')
@@ -129,7 +129,7 @@ try {
   await tap('#mix')
   await tap('#panel h2 button')
   await tap('#library')
-  await tap('.song')
+  await tap('.song[aria-current=true]')
   const note = page
     .locator('.active')
     .locator('..')

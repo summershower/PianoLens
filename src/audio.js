@@ -12,10 +12,8 @@ const levels = {
   ff: 1,
 }
 export class Player {
-  constructor(score, prefs, render, notify) {
+  constructor(render, notify) {
     Object.assign(this, {
-      score,
-      prefs,
       render,
       notify,
       pos: 0,
@@ -24,7 +22,9 @@ export class Player {
       sources: new Set(),
       ticket: 0,
     })
-    this.raw = Promise.all(
+  }
+  loadSamples() {
+    return Promise.all(
       roots.map(async (m) => {
         try {
           const url = window.pianoSamples?.[m] || './piano/' + file(m) + '.mp3'
@@ -33,6 +33,14 @@ export class Player {
         } catch {}
       }),
     )
+  }
+  setScore(score, prefs) {
+    this.stop()
+    this.raw ??= this.loadSamples()
+    this.score = score
+    this.prefs = prefs
+    this.pos = prefs.pos
+    this.volume()
   }
   async ready() {
     if (!this.ctx) {
@@ -161,7 +169,8 @@ export class Player {
       first = s.time(origin),
       start = s.time(a),
       end = s.time(b)
-    const beatTime = 60 / s.locate(origin).bpm / speed
+    const beatTime =
+      ((60 / s.locate(origin).bpm / speed) * 4) / s.locate(origin).unit
     const lead = countIn && p.countIn ? s.locate(origin).beats : 0
     const now = this.ctx.currentTime + 0.045,
       zero = now + lead * beatTime

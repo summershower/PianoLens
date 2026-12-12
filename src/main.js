@@ -23,9 +23,18 @@ import {
   Repeat2,
   Metronome,
   X,
-  Music,
 } from 'lucide'
-import { readScore } from './music'
+import {
+  makeLibrary,
+  songKey,
+  write,
+  preferences,
+  recordSong,
+  urlEntry,
+  initialEntries,
+  loadSong,
+  credits,
+} from './library'
 import { engrave } from './engrave'
 import { Player } from './audio'
 const icons = {
@@ -49,7 +58,6 @@ const icons = {
   Repeat2,
   Metronome,
   X,
-  Music,
 }
 const $ = (s) => document.querySelector(s)
 const icon = (v) => createElement(v, { 'aria-hidden': 'true' })
@@ -58,49 +66,12 @@ document
   .forEach((i) => i.replaceWith(icon(icons[i.dataset.i])))
 for (const b of document.querySelectorAll('button[aria-label]'))
   b.title = b.ariaLabel
-const files = import.meta.glob('../scores/*.musicxml', {
-  eager: true,
-  query: '?raw',
-  import: 'default',
-})
-const library = Object.entries(files).map(([path, data]) =>
-  readScore(data, path.split('/').pop()),
-)
-const read = (k) => {
-  try {
-    return JSON.parse(localStorage.getItem(k))
-  } catch {
-    return null
-  }
-}
-const write = (k, v) => {
-  try {
-    localStorage.setItem(k, JSON.stringify(v))
-  } catch {}
-}
-const score = library.find((s) => s.id === read('lens.song')) || library[0]
-const storage = 'lens.v1.' + score.id
-const prefs = {
-  pos: 0,
-  speed: 50,
-  concert: false,
-  volume: [90, 85],
-  muted: [false, false],
-  loop: null,
-  metro: false,
-  countIn: false,
-  zoom: 100,
-  keyboard: true,
-  labels: 0,
-  follow: true,
-  ...read(storage),
-}
-if (prefs.loop?.[1] > score.bars.length) prefs.loop = null
+let score, prefs, pending
+const library = makeLibrary(switchSong)
 const main = $('main'),
   panel = $('#panel'),
   container = $('#score')
-const player = new Player(score, prefs, render, notice)
-player.pos = Math.min(prefs.pos, score.length - 0.001)
+const player = new Player(render, notice)
 const current = () => score.locate(player.pos)
 let flash,
   held = [],
@@ -117,7 +88,86 @@ function notice(text) {
   $('#notice').hidden = false
   flash = setTimeout(() => ($('#notice').hidden = true), 2100)
 }
-const save = () => write(storage, { ...prefs, pos: player.pos })
+function save() {
+  if (score)
+    write(songKey(score.id), {
+      ...prefs,
+      pos: player.pos,
+      measure: current().idx + 1,
+    })
+}
+function setBusy(busy) {
+  document.body.classList.toggle('busy', busy)
+  for (const el of [main, $('footer'), $('.modes'), $('.right')])
+    el.inert = busy || !score
+  $('#library').disabled = busy
+  $('#loading').hidden = !busy
+}
+async function switchSong(entry) {
+  pending?.abort()
+  const request = (pending = new AbortController())
+  close()
+  player.stop()
+  if (score) {
+    save()
+    render()
+  }
+  setBusy(true)
+  let success = false
+  const timeout = setTimeout(() => request.abort(), 30000)
+  try {
+    const next = await loadSong(entry, request.signal)
+    if (pending !== request) return
+    const settings = preferences(next)
+    // Engraving builds a fragment first. Keep the current piece if a new one fails.
+    $('article').hidden = false
+    engrave(container, next, settings.zoom, select)
+    score = next
+    prefs = settings
+    prefs.openedAt = Date.now()
+    player.setScore(score, prefs)
+    previewNote = loopA = lastBar = wasPlaying = null
+    main.scrollTop = 0
+    $('#empty').hidden = true
+    $('h1').textContent = score.title
+    $('#byline').textContent = credits(score)
+    $('#byline').hidden = !credits(score)
+    document.title = score.title + ' · PianoLens'
+    $('#location em').textContent = score.bars.length
+    recordSong(score.id)
+    sync()
+    scrollToBar(current(), false)
+    success = true
+  } catch (err) {
+    if (pending !== request) return
+    console.warn('曲谱加载失败', entry.id, err)
+    notice('《' + entry.title + '》加载失败，请重试')
+    if (score) recordSong(score.id)
+    else $('article').hidden = true
+  } finally {
+    clearTimeout(timeout)
+    if (pending === request) {
+      pending = null
+      setBusy(false)
+    }
+  }
+  return success
+}
+async function start() {
+  const choices = initialEntries()
+  for (const entry of choices) {
+    const ok = await switchSong(entry)
+    if (ok !== false) return
+  }
+  $('article').hidden = true
+  $('#empty').hidden = false
+  $('#empty p').textContent = choices.length
+    ? '未能加载曲谱，请检查网络后重试。'
+    : '曲谱库暂时为空。'
+  $('#retry').hidden = !choices.length
+  setBusy(false)
+}
+
 const clock = (sec) =>
   Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0')
 const clamp = (a, x, b) => Math.min(b, Math.max(a, x))
@@ -590,24 +640,12 @@ const actions = {
     )
   },
   library: () => {
-    popup($('#library'), '曲谱库', '<div id="songs"></div>')
-    library.forEach((s) => {
-      const b = document.createElement('button'),
-        detail = document.createElement('small')
-      b.className = 'song'
-      b.append(icon(Music), s.title, detail)
-      detail.textContent = s.bars.length + ' 小节'
-      b.ariaPressed = String(score === s)
-      b.onclick = () => {
-        close()
-        if (s !== score) {
-          save()
-          write('lens.song', s.id)
-          location.reload()
-        }
-      }
-      $('#songs').append(b)
-    })
+    if (score) {
+      player.stop()
+      loopA = null
+      sync()
+    }
+    library.open(score?.id)
   },
   fullscreen: async () => {
     try {
@@ -627,10 +665,12 @@ function toggleHand(h) {
   sync()
 }
 for (const [id, fn] of Object.entries(actions)) $('#' + id).onclick = fn
-$('h1').textContent = score.title
 $('h1').ondblclick = () => go(0)
-document.title = score.title + ' · PianoLens'
-$('#location em').textContent = score.bars.length
+$('#retry').onclick = start
+window.addEventListener('hashchange', () => {
+  const entry = urlEntry()
+  if (entry && entry.id !== score?.id) switchSong(entry)
+})
 document.onfullscreenchange = () =>
   $('#fullscreen').replaceChildren(
     icon(document.fullscreenElement ? Minimize : Maximize),
@@ -645,6 +685,7 @@ $('#progress').onchange = () => {
   wasPlaying = null
 }
 document.addEventListener('keydown', (e) => {
+  if (library.visible || !score || pending) return
   if (e.key === 'Escape') {
     close()
     loopA = null
@@ -672,7 +713,7 @@ document.addEventListener('keydown', (e) => {
   }
 })
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
+  if (document.hidden && score) {
     player.stop()
     sync()
   }
@@ -684,10 +725,11 @@ new ResizeObserver(() => {
   width = container.clientWidth
   clearTimeout(timer)
   timer = setTimeout(() => {
+    if (!score || pending) return
     close()
     layout()
   }, 90)
 }).observe(container)
 keyboard()
 width = container.clientWidth
-layout()
+start()

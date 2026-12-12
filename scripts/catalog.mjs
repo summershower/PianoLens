@@ -1,0 +1,54 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { JSDOM } from 'jsdom'
+import { parseScore } from '../src/music.js'
+
+export function scoreFiles(dir) {
+  return readdirSync(dir, { withFileTypes: true })
+    .filter(
+      (file) =>
+        file.isFile() &&
+        !file.name.startsWith('.') &&
+        file.name.endsWith('.musicxml'),
+    )
+    .map((file) => file.name)
+    .sort()
+}
+
+// The same checks run in development, CI and the desktop packager.
+// Keep only lightweight metadata in the web bundle.
+export function catalog(dir) {
+  const files = scoreFiles(dir)
+  const seen = new Set()
+  return files.map((id) => {
+    try {
+      const normalized = id.normalize('NFC').toLowerCase()
+      if (seen.has(normalized))
+        throw Error('文件名重复，请为版本使用不同的代号')
+      seen.add(normalized)
+      if (/[?#%\\]/.test(id)) throw Error('文件名不能包含 ? # % 或反斜杠')
+      const xml = readFileSync(join(dir, id), 'utf8')
+      const { window } = new JSDOM(xml, { contentType: 'application/xml' })
+      try {
+        const s = parseScore(window.document, id)
+        const first = s.bars[0]
+        return {
+          id,
+          title: s.title,
+          composer: s.composer,
+          arranger: s.arranger,
+          edition: s.edition,
+          measures: s.bars.length,
+          seconds: s.seconds,
+          bpm: first.bpm,
+          meter: first.beats + '/' + first.unit,
+          tonality: first.tonality,
+        }
+      } finally {
+        window.close()
+      }
+    } catch (error) {
+      throw new Error(id + ' — ' + error.message, { cause: error })
+    }
+  })
+}

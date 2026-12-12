@@ -1,0 +1,262 @@
+import {
+  createElement,
+  Library,
+  Search,
+  X,
+  Heart,
+  Music,
+  AudioLines,
+} from 'lucide'
+import catalog from 'virtual:pianolens-catalog'
+import { readScore } from './music'
+
+export const read = (key) => {
+  try {
+    return JSON.parse(localStorage.getItem(key))
+  } catch {
+    return null
+  }
+}
+export const write = (key, value) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {}
+}
+export const songKey = (id) => 'lens.v1.' + id
+export function preferences(score) {
+  const p = {
+    pos: 0,
+    speed: 50,
+    concert: false,
+    volume: [90, 85],
+    muted: [false, false],
+    loop: null,
+    metro: false,
+    countIn: false,
+    zoom: 100,
+    keyboard: true,
+    labels: 0,
+    follow: true,
+    ...read(songKey(score.id)),
+  }
+  if (!Number.isFinite(p.pos) || p.pos < 0 || p.pos >= score.length) p.pos = 0
+  if (!Number.isFinite(p.speed) || p.speed < 10 || p.speed > 150) p.speed = 50
+  if (!Number.isFinite(p.zoom) || p.zoom < 70 || p.zoom > 170) p.zoom = 100
+  if (
+    p.loop &&
+    (!Array.isArray(p.loop) ||
+      p.loop.length !== 2 ||
+      !p.loop.every(Number.isInteger) ||
+      p.loop[0] < 1 ||
+      p.loop[1] < p.loop[0] ||
+      p.loop[1] > score.bars.length)
+  )
+    p.loop = null
+  return p
+}
+export async function loadSong(entry, signal) {
+  let xml = window.pianoScores?.[entry.id]
+  if (!xml) {
+    const response = await fetch(entry.url, { signal })
+    if (!response.ok) throw Error('下载失败 (' + response.status + ')')
+    xml = await response.text()
+  }
+  return readScore(xml, entry.id)
+}
+export const urlEntry = () => {
+  const slug = new URLSearchParams(location.hash.slice(1)).get('score')
+  return catalog.find((s) => s.id === slug + '.musicxml')
+}
+export function recordSong(id) {
+  write('lens.song', id)
+  if (location.protocol === 'file:') return
+  const fragment = new URLSearchParams({ score: id.replace(/\.musicxml$/, '') })
+  try {
+    history.replaceState(null, '', '#' + fragment)
+  } catch {}
+}
+export function initialEntries() {
+  const last = urlEntry() || catalog.find((s) => s.id === read('lens.song'))
+  return last ? [last, ...catalog.filter((s) => s !== last)] : catalog
+}
+export function credits(s) {
+  return [s.composer, s.edition, s.arranger && s.arranger + ' 编曲']
+    .filter(Boolean)
+    .join(' · ')
+}
+const el = (tag, cls, label) => {
+  const node = document.createElement(tag)
+  node.className = cls
+  if (label != null) node.textContent = label
+  return node
+}
+export function makeLibrary(onSelect) {
+  const dialog = document.createElement('dialog')
+  dialog.id = 'collection'
+  dialog.setAttribute('aria-labelledby', 'collection-title')
+  dialog.innerHTML = `
+ <div class="catalog-top">
+   <h2 id="collection-title">曲谱库</h2>
+   <span class="total"></span>
+   <button aria-label="关闭曲谱库" autofocus></button>
+ </div>
+ <label class="find-song"><input type="search" placeholder="搜索曲名、作曲家或版本" aria-label="搜索乐谱"></label>
+ <div class="filters" role="group" aria-label="筛选曲谱">
+   <button data-view="all">全部</button>
+   <button data-view="recent">最近练习</button>
+   <button data-view="saved">收藏</button>
+ </div>
+ <div id="songs" aria-live="polite"></div>`
+  document.body.append(dialog)
+  const get = (s) => dialog.querySelector(s),
+    close = get('.catalog-top button'),
+    search = get('input'),
+    list = get('#songs')
+  get('h2').prepend(createElement(Library))
+  get('.total').textContent = catalog.length + ' 首'
+  get('.find-song').prepend(createElement(Search))
+  close.append(createElement(X))
+  close.onclick = () => dialog.close()
+  dialog.onclick = (e) => {
+    if (e.target !== dialog) return
+    const box = dialog.getBoundingClientRect()
+    if (
+      e.clientX < box.left ||
+      e.clientX > box.right ||
+      e.clientY < box.top ||
+      e.clientY > box.bottom
+    )
+      dialog.close()
+  }
+  const favorites = read('lens.favorites')
+  const order = new Intl.Collator('zh-CN', {
+    numeric: true,
+    sensitivity: 'base',
+  })
+  const saved = new Set(Array.isArray(favorites) ? favorites : [])
+  let view = 'all',
+    active,
+    records
+  function refresh() {
+    for (const b of dialog.querySelectorAll('[data-view]'))
+      b.setAttribute('aria-pressed', b.dataset.view === view)
+    const query = search.value.trim().toLowerCase().split(/\s+/)
+    const results = records.filter(({ song: s, p }) => {
+      if (view === 'recent' && !p.openedAt) return false
+      if (view === 'saved' && !saved.has(s.id)) return false
+      const text = [s.title, credits(s), s.id].join(' ').toLowerCase()
+      return query.every((word) => text.includes(word))
+    })
+    if (view === 'recent') results.sort((a, b) => b.p.openedAt - a.p.openedAt)
+    else results.sort((a, b) => order.compare(a.song.title, b.song.title))
+    list.replaceChildren()
+    if (!results.length) {
+      list.append(
+        el(
+          'p',
+          'empty-songs',
+          search.value.trim()
+            ? '没有找到匹配的曲谱'
+            : view === 'saved'
+              ? '点曲目右侧的爱心即可收藏'
+              : view === 'recent'
+                ? '还没有练习记录'
+                : '曲谱库暂时为空',
+        ),
+      )
+      return
+    }
+    for (const { song: s, p } of results) {
+      const row = el('div', 'song-row'),
+        current = s.id === active
+      const b = el('button', 'song')
+      b.dataset.id = s.id
+      b.setAttribute('aria-current', current ? 'true' : 'false')
+      const art = el('span', 'cover')
+      art.append(createElement(current ? AudioLines : Music))
+      const text = el('span', 'song-text')
+      const title = el('span', 'song-title')
+      title.append(el('strong', '', s.title))
+      if (current) title.append(el('small', 'playing-tag', '当前'))
+      const key = s.tonality
+      const seconds = Math.round(s.seconds)
+      const duration =
+        Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+      const details = [key, s.meter + ' 拍', '♩ = ' + s.bpm, duration]
+        .filter(Boolean)
+        .join(' · ')
+      text.append(title)
+      if (credits(s))
+        text.append(el('span', 'song-meta credit-line', credits(s)))
+      text.append(el('span', 'song-meta', details))
+      const pos = el('span', 'practice-info')
+      const bar = p.measure >= 1 && p.measure <= s.measures ? p.measure : null
+      pos.append(
+        el(
+          'span',
+          '',
+          bar
+            ? '第 ' + bar + ' / ' + s.measures + ' 小节'
+            : s.measures + ' 小节',
+        ),
+      )
+      if (bar) {
+        const track = el('span', 'practice-track'),
+          fill = el('i', '')
+        fill.style.width = (bar / s.measures) * 100 + '%'
+        track.append(fill)
+        pos.append(track)
+      }
+      b.append(art, text, pos)
+      b.onclick = () => {
+        dialog.close()
+        if (!current) onSelect(s)
+      }
+      const heart = el('button', 'favorite')
+      heart.append(createElement(Heart))
+      function paint() {
+        heart.setAttribute('aria-pressed', saved.has(s.id))
+        heart.setAttribute(
+          'aria-label',
+          (saved.has(s.id) ? '取消收藏' : '收藏') + '《' + s.title + '》',
+        )
+      }
+      paint()
+      heart.onclick = () => {
+        if (saved.has(s.id)) saved.delete(s.id)
+        else saved.add(s.id)
+        write('lens.favorites', [...saved])
+        if (view === 'saved') refresh()
+        else paint()
+      }
+      row.append(b, heart)
+      list.append(row)
+    }
+  }
+  for (const b of dialog.querySelectorAll('[data-view]'))
+    b.onclick = () => {
+      view = b.dataset.view
+      refresh()
+      list.scrollTop = 0
+    }
+  search.oninput = () => {
+    refresh()
+    list.scrollTop = 0
+  }
+  return {
+    get visible() {
+      return dialog.open
+    },
+    open(id) {
+      active = id
+      records = catalog.map((s) => ({ song: s, p: read(songKey(s.id)) || {} }))
+      view = 'all'
+      search.value = ''
+      refresh()
+      dialog.showModal()
+      list.scrollTop = 0
+      const selected = list.querySelector('[aria-current=true]')
+      if (selected) selected.scrollIntoView({ block: 'nearest' })
+    },
+  }
+}

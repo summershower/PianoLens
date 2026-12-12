@@ -8,7 +8,9 @@
     "build": "vite build --base=./",
     "preview": "vite preview",
     "offline": "npm run build && node scripts/standalone.mjs",
-    "test": "npm run build && node scripts/test.mjs"
+    "test": "npm run build && node scripts/test.mjs && npm run test:library",
+    "check": "node scripts/check.mjs",
+    "test:library": "node scripts/test-library.mjs"
   },
   "dependencies": {
     "lucide": "^1.91.0",
@@ -16,6 +18,7 @@
     "vite": "^7.3.8"
   },
   "devDependencies": {
+    "jsdom": "^26.1.0",
     "playwright": "^1.66.0"
   }
 }

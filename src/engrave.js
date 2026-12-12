@@ -95,6 +95,8 @@ export function engrave(container, score, zoom, select) {
       const staves = bar.clefs.map((clef, h) => {
         const stave = new Stave(x, 25 + h * 99, w)
         if (first || prev.clefs[h] !== clef) stave.addClef(clef)
+        if (first || prev.key !== bar.key)
+          stave.addKeySignature(bar.key, first ? undefined : prev.key)
         if (!prev || prev.beats !== bar.beats || prev.unit !== bar.unit)
           stave.addTimeSignature(bar.beats + '/' + bar.unit)
         if (bar.line)
@@ -145,7 +147,18 @@ export function engrave(container, score, zoom, select) {
           return note
         })
         beams.push(
-          ...Beam.generateBeams(tickables, { groups: [new Fraction(2, 4)] }),
+          ...Beam.generateBeams(tickables, {
+            groups: [
+              new Fraction(
+                bar.unit === 8 && bar.beats % 3 === 0
+                  ? 3
+                  : bar.unit === 4 && bar.beats === 4
+                    ? 2
+                    : 1,
+                bar.unit,
+              ),
+            ],
+          }),
         )
         return new Voice({ num_beats: bar.beats, beat_value: bar.unit })
           .addTickables(tickables)
