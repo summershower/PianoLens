@@ -260,3 +260,31 @@ assert.deepEqual(
 assert.ok(
   endTheme.notes.some((n) => n.midi === 79 && n.t === handoff && n.end === handoff + 2),
 )
+
+const comptine = read('comptine-dun-autre-ete', 53)
+assert.equal(comptine.length, 212)
+assert.equal(comptine.bars[0].bpm, 100)
+assert.ok(comptine.bars.slice(0, 4).every((b) => b.events[0][0].measureRest))
+assert.equal(comptine.notes.find((n) => n.h === 0).t, 16.5)
+const pitchesAtBar = (number, hand) =>
+  comptine.bars[number - 1].events[hand].map((e) => e.pitches.map((p) => p.midi))
+assert.deepEqual(pitchesAtBar(1, 1).slice(0, 4), [[52, 64], [59], [55, 64], [59]])
+// In the reprise only the right hand moves up an octave.
+for (let i = 5; i <= 27; i++) {
+  assert.deepEqual(pitchesAtBar(i + 24, 1), pitchesAtBar(i, 1))
+  assert.deepEqual(
+    pitchesAtBar(i + 24, 0),
+    pitchesAtBar(i, 0).map((chord) => chord.map((n) => n + 12)),
+  )
+}
+for (const number of [21, 22, 23, 24, 45, 46, 47, 48]) {
+  const [right, left] = comptine.bars[number - 1].events
+  assert.equal(right.length, 16)
+  assert.ok(right.every((e) => e.len === 0.25))
+  assert.ok(left.every((e, i) => e.t === right[2 * i].t))
+}
+assert.equal(comptine.bars[27].events[0].at(-1).len, 0.5)
+assert.deepEqual(pitchesAtBar(52, 0).slice(-2), [[93], [91]])
+assert.deepEqual(pitchesAtBar(53, 0), [[79, 83, 88]])
+assert.deepEqual(pitchesAtBar(53, 1), [[52, 59, 64]])
+assert.ok(comptine.bars.at(-1).events[0][0].fermata)

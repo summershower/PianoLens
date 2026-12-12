@@ -79,6 +79,13 @@ export function credits(s) {
     .filter(Boolean)
     .join(' · ')
 }
+// Match French titles with or without accents and typographic apostrophes.
+const searchText = (s) =>
+  s.toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f’']/g, '')
+    .replace(/[:：]/g, ' ')
+
 const el = (tag, cls, label) => {
   const node = document.createElement(tag)
   node.className = cls
@@ -135,11 +142,11 @@ export function makeLibrary(onSelect) {
   function refresh() {
     for (const b of dialog.querySelectorAll('[data-view]'))
       b.setAttribute('aria-pressed', b.dataset.view === view)
-    const query = search.value.trim().toLowerCase().split(/\s+/)
+    const query = searchText(search.value).trim().split(/\s+/)
     const results = records.filter(({ song: s, p }) => {
       if (view === 'recent' && !p.openedAt) return false
       if (view === 'saved' && !saved.has(s.id)) return false
-      const text = [s.title, credits(s), s.id].join(' ').toLowerCase()
+      const text = searchText([s.title, credits(s), s.id].join(' '))
       return query.every((word) => text.includes(word))
     })
     if (view === 'recent') results.sort((a, b) => b.p.openedAt - a.p.openedAt)

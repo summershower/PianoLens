@@ -20,11 +20,18 @@
 | [Nuvole Bianche（Islands 钢琴独奏版）](https://summershower.github.io/PianoLens/#score=nuvole-bianche) | 102 | 40 |
 | [The Truth That You Leave（你离开的真相）](https://summershower.github.io/PianoLens/#score=the-truth-that-you-leave) | 115 | 127（听校） |
 | [END THEME（秒速5厘米）](https://summershower.github.io/PianoLens/#score=end-theme) | 45 | 82（两拍引子） |
+| [Comptine d’un autre été : L’après-midi（天使爱美丽）](https://summershower.github.io/PianoLens/#score=comptine-dun-autre-ete) | 53 | 100 |
 | [空之光](https://summershower.github.io/PianoLens/#score=sky) | 60 | 130 |
 
 《月花》第 1 小节为整小节休止，半速下约 6.3 秒后进入第 2 小节。可点底部小节数跳过休止。《We are not alone》保留了末尾三个休止小节。
 
 ### 速度与校谱说明
+
+《Comptine d’un autre été : L’après-midi》是 Yann Tiersen 为《天使爱美丽》创作的钢琴曲，收于[电影原声带第 3 轨](https://music.apple.com/us/song/1575400467)。本练习版参考 [Ian Chard 的转写谱](https://ian.chard.org/stuff/comptine.pdf)，对照[作曲家演奏的电影原声](https://www.youtube.com/watch?v=znfYwABeSZ0)分段听校，未按出版谱逐音核对。
+
+- E 小调，4/4 拍。第 1–4 小节左手独奏，第 5 小节右手先休止半拍。第 29 小节起右手按高八度演奏，左手保持原音区。
+- 可先用 50% 速度循环第 21–24 小节。每拍右手弹四个十六分音符，左手与右手的第一个、第三个音对齐。右手前三拍的音型每三个音循环，仍然均分每一拍。第 45–48 小节可用相同的方法练习。
+- 第 28 和 52 小节的渐慢按小节平均速度近似。第 53 小节根据录音将末和弦扩充为左手 E3、B3、E4，右手 G5、B5、E6。内声与末音时长为听校取舍。原速约 2 分 16 秒，省略部分余响。
 
 《END THEME》是天門为动画电影《秒速5厘米》创作的[原声带第 10 轨](https://ototoy.jp/_/default/p/572870)。本版参考[人人钢琴网三页五线谱](https://www.everyonepiano.cn/Music-2180.html)，对照[原声试听](https://music.apple.com/jp/album/end-theme/1519905248?i=1519905439)与[后半段录音](https://www.youtube.com/watch?v=kWcPMBYP2og&t=1309s)分段听校。速度、力度和分手供练习参考，个别内声以五线谱为准。
 

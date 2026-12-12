@@ -53,7 +53,10 @@ try {
   )
   assert.throws(() => catalog(dir), /a.musicxml.*第 1 小节/)
   writeFileSync(first, xml('三拍练习', '入门版'))
-  writeFileSync(join(dir, 'b.musicxml'), xml('三拍练习', '中级版'))
+  writeFileSync(
+    join(dir, 'b.musicxml'),
+    xml('三拍练习', '中级版 · d’un été : L’après-midi'),
+  )
   assert.equal(catalog(dir).length, 3)
   execFileSync(
     process.execPath,
@@ -126,6 +129,8 @@ try {
   await count(3)
   await search('missing')
   await count(0)
+  await search("d'un ete: l'apres")
+  await count(1)
   await search('COMPOSER 入门')
   await count(1)
   await tap('.favorite')

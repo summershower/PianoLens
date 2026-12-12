@@ -880,6 +880,7 @@ input[type='range'] {
 }
 .heading h1 {
   text-align: center;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 .heading b {

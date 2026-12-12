@@ -210,7 +210,9 @@ export function engrave(container, score, zoom, select) {
       (b) =>
         b.wedge ||
         b.events[1].some((e) =>
-          e.pitches.some((p) => p.midi >= 67 && e.clef === 'bass'),
+          // Ledger lines above the bass staff can run through a dynamic.
+          e.clef === 'bass' &&
+          e.pitches.some((p) => p.midi >= (b.dynamic ? 60 : 67)),
         ),
     )
       ? 143
