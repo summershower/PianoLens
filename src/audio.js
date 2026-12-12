@@ -27,7 +27,7 @@ export class Player {
     return Promise.all(
       roots.map(async (m) => {
         try {
-          const url = window.pianoSamples?.[m] || './piano/' + file(m) + '.mp3'
+          const url = './piano/' + file(m) + '.mp3'
           const res = await fetch(url)
           if (res.ok) return [m, await res.arrayBuffer()]
         } catch {}

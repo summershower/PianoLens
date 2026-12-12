@@ -55,13 +55,9 @@ export function preferences(score) {
   return p
 }
 export async function loadSong(entry, signal) {
-  let xml = window.pianoScores?.[entry.id]
-  if (!xml) {
-    const response = await fetch(entry.url, { signal })
-    if (!response.ok) throw Error('下载失败 (' + response.status + ')')
-    xml = await response.text()
-  }
-  return readScore(xml, entry.id)
+  const response = await fetch(entry.url, { signal })
+  if (!response.ok) throw Error('下载失败 (' + response.status + ')')
+  return readScore(await response.text(), entry.id)
 }
 export const urlEntry = () => {
   const slug = new URLSearchParams(location.hash.slice(1)).get('score')
@@ -69,7 +65,6 @@ export const urlEntry = () => {
 }
 export function recordSong(id) {
   write('lens.song', id)
-  if (location.protocol === 'file:') return
   const fragment = new URLSearchParams({ score: id.replace(/\.musicxml$/, '') })
   try {
     history.replaceState(null, '', '#' + fragment)

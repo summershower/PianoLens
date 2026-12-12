@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { chromium, webkit } from 'playwright'
 import { preview } from 'vite'
 import { catalog } from './catalog.mjs'
@@ -67,7 +66,6 @@ try {
     ],
     { cwd: root },
   )
-  execFileSync(process.execPath, ['scripts/standalone.mjs'], { cwd: root })
   server = await preview({
     root,
     configFile: false,
@@ -190,16 +188,9 @@ try {
   await page.reload()
   await ready('三拍练习')
   assert.match(await text('#byline'), /中级版/)
-  const onlineRequests = requests.length
-  await page.goto(pathToFileURL(join(root, 'PianoLens.html')).href)
-  await ready('空之光')
-  await open()
-  await pick('b')
-  await ready('三拍练习')
-  assert.equal(requests.length, onlineRequests)
   assert.deepEqual(errors, [])
   console.log(
-    'PASS: catalog validation, lazy loading, switching, search, favorites, per-edition progress, fallback and offline',
+    'PASS: catalog validation, lazy loading, switching, search, favorites, per-edition progress and fallback',
   )
 } finally {
   await browser?.close()

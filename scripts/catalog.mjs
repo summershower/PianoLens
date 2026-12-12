@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { JSDOM } from 'jsdom'
 import { parseScore } from '../src/music.js'
 
-export function scoreFiles(dir) {
+function scoreFiles(dir) {
   return readdirSync(dir, { withFileTypes: true })
     .filter(
       (file) =>
@@ -15,7 +15,7 @@ export function scoreFiles(dir) {
     .sort()
 }
 
-// The same checks run in development, CI and the desktop packager.
+// The same checks run in development and CI.
 // Keep only lightweight metadata in the web bundle.
 export function catalog(dir) {
   const files = scoreFiles(dir)

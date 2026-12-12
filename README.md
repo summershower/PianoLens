@@ -6,7 +6,7 @@
 
 点左上角「曲谱库」，按曲名、作曲家、编曲或版本搜索。点爱心收藏，点「最近练习」按最近打开的时间排序。曲目卡片显示起始拍号、起始速度、原速时长和已练到的小节。谱面注明调式时也显示起始调性。
 
-切换曲目时会先暂停并保存当前进度。曲目间的速度、位置、循环范围、左右手音量、缩放和键盘偏好独立保存。收藏和练习记录保存在当前设备的浏览器中。网页版只按需下载当前曲谱，离线版内置全部乐谱。
+切换曲目时会先暂停并保存当前进度。曲目间的速度、位置、循环范围、左右手音量、缩放和键盘偏好独立保存。收藏和练习记录保存在当前设备的浏览器中。播放器按需加载当前曲谱。
 
 可以直接收藏当前网址，例如 [《空之光》](https://summershower.github.io/PianoLens/#score=sky)。单曲链接指定曲目，练习进度取自打开链接的设备。
 
@@ -34,18 +34,7 @@ npm run preview
 
 适合静态托管，构建目录为 `dist/`。在仓库 Settings → Pages 中选择 GitHub Actions，然后手动运行一次 PianoLens Pages 工作流。公开仓库的 main 分支后续每次推送都会自动构建和发布。公开网站上的谱面可被访客下载。
 
-`npm test` 构建并用本机 Chrome 运行触控和播放回归测试。其中 `npm run test:library` 单独生成临时曲库，覆盖同名版本、搜索、收藏、按需加载、旧进度恢复、加载失败和离线切换。临时曲目不会进入发布包。安装 Playwright WebKit 后可以执行 `WK=1 npm test`。
-
-## 离线与局域网
-
-- `npm run offline` 生成独立的 `PianoLens.html`，可在电脑上双击打开。字体、钢琴采样、播放器、谱面全部内置。
-- 在离线构建后，使用 Go 运行 `go run server.go`。Windows x64 可执行文件可在 macOS 或 Linux 上通过下方命令生成。
-
-```sh
-GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o PianoLens-Windows.exe server.go
-```
-
-在 Windows 双击启动，保留窗口，iPad 和电脑连接同一可信 Wi-Fi。用 Safari 打开窗口中列出的局域网网址。若出现防火墙提示，仅允许专用网络。程序仅提供内嵌页面，端口为 8787，无账号或访问口令。同一网络的设备均可访问。关掉窗口即可停止。
+`npm test` 构建并用本机 Chrome 运行触控和播放回归测试。其中 `npm run test:library` 单独生成临时曲库，覆盖同名版本、搜索、收藏、按需加载、旧进度恢复和加载失败处理。临时曲目不会进入发布包。安装 Playwright WebKit 后可以执行 `WK=1 npm test`。
 
 ## 后续添加曲谱
 
@@ -54,7 +43,7 @@ GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o PianoLens-Windo
 1. 将一份 UTF-8 MusicXML 保存为 `scores/曲目代号.musicxml`。文件名是进度和收藏的标识。校正原谱请保留文件名，同曲不同版本请使用独立文件名，例如 `study-easy.musicxml`、`study-full.musicxml`。曲名相同也可以独立练习。
 2. 在 `work/work-title` 填写曲名。可用 `movement-title` 区分版本，`identification/creator` 的 `type="composer"` 和 `type="arranger"` 分别标注作曲和编曲。缺少署名时留空。曲谱库在构建时自动生成，无需编辑播放器或维护第二份清单。
 3. 执行 `npm run check`。它会列出曲谱并检查 MusicXML 结构、双手时值、谱表起拍、音域和延音线。错误会阻止部署，并指出文件名及适用的小节号。自动检查无法判断音符是否忠实于原谱。
-4. 执行 `npm test`，在本地核对谱面与音响后把新文件推送到 main。GitHub Pages 自动发布。更新离线版需要重新运行 `npm run offline` 并重新编译启动程序。
+4. 执行 `npm test`，在本地核对谱面与音响后把新文件推送到 main。GitHub Pages 自动发布。
 
 - 支持本项目示例所用的 MusicXML 子集，单个 piano part，每手一个声部，按 staff 1、2 区分，用 backup 返回小节开头。用实际音高填写 pitch，以 octave-shift 表示高八度或双高八度记谱。
 - 调号用 key/fifths，调式可标记 major 或 minor，实际升降音须写入 pitch/alter。音符需标注 type，支持全音符至三十二分音符和单附点。核对每个声部每小节总时值、和弦、连音、谱号和小节起点的速度。曲目含反复时先展开。含多声部、连音组、复杂调号变化等特性的文件需要扩展渲染和解析后再导入。

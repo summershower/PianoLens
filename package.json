@@ -7,7 +7,6 @@
     "dev": "vite",
     "build": "vite build --base=./",
     "preview": "vite preview",
-    "offline": "npm run build && node scripts/standalone.mjs",
     "test": "npm run build && node scripts/test.mjs && npm run test:library",
     "check": "node scripts/check.mjs",
     "test:library": "node scripts/test-library.mjs"
