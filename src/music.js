@@ -1,4 +1,4 @@
-// PianoLens score profile: two piano staves, one voice per staff.
+// PianoLens score profile: two piano staves, up to two voices per staff.
 // Positions and durations use quarter notes. Octave lines affect engraving only.
 const value = (node, key) => node.querySelector(key)?.textContent.trim()
 const steps = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
@@ -56,8 +56,8 @@ export function parseScore(doc, id) {
     throw Error('MusicXML 格式有误')
   if (doc.querySelectorAll('score-partwise > part').length !== 1)
     throw Error('请整理为单个双谱表钢琴声部')
-  if (doc.querySelector('repeat, ending, grace, time-modification, forward'))
-    throw Error('请先展开反复、装饰音、连音组或跳过的时值')
+  if (doc.querySelector('repeat, ending, forward'))
+    throw Error('请先展开反复或跳过的时值')
   const edition = value(doc, 'movement-title') || ''
   const title =
     value(doc, 'work-title') || edition || id.replace(/\.musicxml$/, '')
@@ -90,6 +90,9 @@ export function parseScore(doc, id) {
       start,
       seconds,
       events: [[], []],
+      voices: [],
+      clefs: [...clefs],
+      changes: [[], []],
       line: value(m, 'bar-style'),
     }
     for (const el of m.children) {
@@ -119,6 +122,9 @@ export function parseScore(doc, id) {
           if (![0, 1].includes(staff) || !['F', 'G'].includes(sign))
             fail('只支持高音和低音谱号')
           clefs[staff] = sign === 'F' ? 'bass' : 'treble'
+          if (cursor === 0) bar.clefs[staff] = clefs[staff]
+          else
+            bar.changes[staff].push({ t: start + cursor, clef: clefs[staff] })
         }
       }
       if (el.tagName === 'direction') {
@@ -149,28 +155,66 @@ export function parseScore(doc, id) {
       const len = Number(value(el, 'duration')) / division
       if (el.tagName === 'backup') cursor -= len
       if (el.tagName !== 'note') continue
-      const list = bar.events[h]
-      if (!Number.isFinite(len) || len <= 0) fail('缺少有效时值')
+      const id = h + '/' + (value(el, 'voice') || '1')
+      let voice = bar.voices.find((v) => v.id === id)
+      if (!voice) {
+        voice = { id, h, list: [], length: 0 }
+        bar.voices.push(voice)
+      }
+      const { list } = voice
+      const grace = !!el.querySelector('grace')
+      const triplet = !!el.querySelector('time-modification')
+      const chord = !!el.querySelector('chord')
+      const last = list.at(-1)
       if (
-        el.querySelector('chord') &&
-        (!list.length || list.at(-1).len !== len)
+        grace &&
+        (chord ||
+          last?.grace ||
+          el.querySelector('rest, tie, time-modification'))
+      )
+        fail('只支持单个前倚音')
+      if (!grace && (!Number.isFinite(len) || len <= 0)) fail('缺少有效时值')
+      if (
+        chord &&
+        (!last || last.writtenLength !== len || last.triplet !== triplet)
       )
         fail('和弦时值不一致')
+      if (
+        triplet &&
+        (value(el, 'actual-notes') !== '3' || value(el, 'normal-notes') !== '2')
+      )
+        fail('仅支持三连音')
       const type = value(el, 'type')
+      const expected =
+        lengths[type] *
+        (el.querySelector('dot') ? 1.5 : 1) *
+        (triplet ? 2 / 3 : 1)
       if (
         el.querySelectorAll('dot').length > 1 ||
         !lengths[type] ||
-        lengths[type] * (el.querySelector('dot') ? 1.5 : 1) !== len
+        (!grace && Math.abs(expected - len) > 1e-7)
       )
         fail('音符类型与时值不符或不支持')
-      if (!el.querySelector('chord')) {
-        const last = list.at(-1)
-        if (cursor !== (last ? last.t + last.len - start : 0))
+      if (!chord) {
+        if (Math.abs(cursor - voice.length) > 1e-7)
           fail('双谱表起拍未对齐，请检查 backup 和声部')
+        // Borrow a short attack from the main note, without moving the next beat.
+        const ornament = last?.grace ? last : null
+        const offset = ornament?.len || 0
+        if (
+          ornament &&
+          (len <= offset || el.querySelector('rest, tie[type="stop"]'))
+        )
+          fail('倚音后需接时值足够的主音')
         const e = {
           h,
-          t: start + cursor,
-          len,
+          voice: id,
+          grace,
+          ornament,
+          triplet,
+          writtenLength: grace ? 0 : len,
+          t: start + cursor + offset,
+          len: grace ? 0.125 : len - offset,
           bar,
           pitches: [],
           type,
@@ -182,8 +226,10 @@ export function parseScore(doc, id) {
           dyn,
         }
         list.push(e)
+        bar.events[h].push(e)
         events.push(e)
-        cursor += len
+        voice.length += e.writtenLength
+        cursor += e.writtenLength
       }
       const e = list.at(-1),
         step = value(el, 'step')
@@ -201,7 +247,9 @@ export function parseScore(doc, id) {
         !Number.isInteger(midi) ||
         midi < 21 ||
         midi > 108 ||
-        Math.abs(alter) > 1
+        !Number.isInteger(alter) ||
+        alter < -2 ||
+        alter > 1
       )
         fail('音高不在支持范围内')
       // Track accidental state by staff and written register, including cancellations.
@@ -213,7 +261,7 @@ export function parseScore(doc, id) {
       const before =
         altered[h].get(written) ??
         (changed.includes(step) ? Math.sign(fifths) : 0)
-      const accidental = ['flat', 'natural', 'sharp'][alter + 1]
+      const accidental = ['flat-flat', 'flat', 'natural', 'sharp'][alter + 2]
       const explicit = value(el, 'accidental')
       if (explicit && explicit !== accidental) fail('临时记号与音高不符')
       altered[h].set(written, alter)
@@ -222,34 +270,59 @@ export function parseScore(doc, id) {
         key: step.toLowerCase() + '/' + (octave - oct[h]),
         acc: explicit || (before !== alter && !e.tied ? accidental : null),
       })
-      let n = open[h].get(midi)
+      const tieId = id + '/' + midi
+      let n = open[h].get(tieId)
       if (e.tied && (!n || n.end !== e.t)) fail('延音线与前一音符不匹配')
       if (e.tied && n) {
-        n.end = e.t + len
+        n.end = e.t + e.len
       } else {
         if (n) fail('延音线缺少终点')
         n = {
           t: e.t,
           h,
           midi,
-          end: e.t + len,
+          end: e.t + e.len,
           roll: e.arp ? e.pitches.length - 1 : 0,
           dyn,
         }
         notes.push(n)
         attacks.push(e.t)
       }
-      if (e.tie) open[h].set(midi, n)
-      else open[h].delete(midi)
+      if (e.tie) open[h].set(tieId, n)
+      else open[h].delete(tieId)
     }
     const length = (beats * 4) / unit
-    if (
-      bar.events.some(
-        (list) =>
-          Math.abs(list.reduce((v, e) => v + e.len, 0) - length) > 0.00001,
-      )
-    )
-      throw Error('请核对第 ' + (bar.idx + 1) + ' 小节的时值')
+    for (const h of [0, 1]) {
+      for (const change of bar.changes[h]) {
+        const note = bar.events[h].find(
+          (e) => e.t === change.t && e.pitches.length,
+        )
+        if (!note) fail('小节内的谱号需放在音符前')
+        note.newClef = change.clef
+      }
+      for (const e of bar.events[h]) {
+        e.clef =
+          bar.changes[h].findLast((c) => c.t <= e.t)?.clef || bar.clefs[h]
+      }
+      const staff = bar.voices.filter((v) => v.h === h)
+      if (!staff.length || staff.length > 2) fail('每个谱表需要一至两个声部')
+      for (const v of staff) {
+        if (Math.abs(v.length - length) > 1e-7 || v.list.at(-1)?.grace)
+          fail('请核对声部时值')
+        for (let j = 0; j < v.list.length; j++) {
+          const e = v.list[j]
+          if (!e.triplet) continue
+          const group = v.list.slice(j, j + 3)
+          if (
+            group.length !== 3 ||
+            group.some((n) => !n.triplet || n.len !== e.len)
+          )
+            fail('请核对三连音分组')
+          e.tripletStart = true
+          j += 2
+        }
+      }
+    }
     Object.assign(bar, {
       length,
       bpm,
@@ -262,7 +335,8 @@ export function parseScore(doc, id) {
           : mode === 'major'
             ? signatures[fifths + 7] + ' 大调'
             : '',
-      clefs: [...clefs],
+      fifths,
+      endClefs: [...clefs],
       oct: [...oct],
       dyn,
     })

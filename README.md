@@ -10,6 +10,16 @@
 
 可以直接收藏当前网址，例如 [《空之光》](https://summershower.github.io/PianoLens/#score=sky)。单曲链接指定曲目，练习进度取自打开链接的设备。
 
+| 曲目 | 小节 | 起始速度（BPM） |
+| --- | ---: | ---: |
+| [花火](https://summershower.github.io/PianoLens/#score=hanabi) | 55 | 74 |
+| [月花（Acoustic Ver.）](https://summershower.github.io/PianoLens/#score=gekka) | 33 | 80（暂定） |
+| [弟みたいな存在（四月是你的谎言）](https://summershower.github.io/PianoLens/#score=otouto) | 25 | 80（暂定） |
+| [We are not alone](https://summershower.github.io/PianoLens/#score=we-are-not-alone) | 60 | 75 |
+| [空之光](https://summershower.github.io/PianoLens/#score=sky) | 60 | 130 |
+
+《月花》和《弟みたいな存在》的谱面没有指定速度。两首暂以 80 BPM 为基准，可以在速度面板中调整。《月花》第 1 小节为整小节休止，半速下约 6 秒后进入第 2 小节。可点底部小节数跳过休止。《We are not alone》保留了末尾三个休止小节。
+
 ## 用《空之光》开始练习
 
 1. 点底部的小节数，跳到第 9 小节。点「循环」，把终点设为第 12 小节。
@@ -38,15 +48,15 @@ npm run preview
 
 ## 后续添加曲谱
 
-把 PDF 或图片交给 Codex 校对和转换。当前示例由生成谱面的 LilyPond 记谱数据转换而来，共 60 小节。与对应 MIDI 比对了两手共 634 次发音的音高、起拍、时值。此核对仅代表与源谱一致。
+把 PDF 或图片交给 Codex 校对和转换。《空之光》由生成谱面的 LilyPond 记谱数据转换而来，共 60 小节。与对应 MIDI 比对了两手共 634 次发音的音高、起拍、时值。此核对仅代表与源谱一致。
 
 1. 将一份 UTF-8 MusicXML 保存为 `scores/曲目代号.musicxml`。文件名是进度和收藏的标识。校正原谱请保留文件名，同曲不同版本请使用独立文件名，例如 `study-easy.musicxml`、`study-full.musicxml`。曲名相同也可以独立练习。
 2. 在 `work/work-title` 填写曲名。可用 `movement-title` 区分版本，`identification/creator` 的 `type="composer"` 和 `type="arranger"` 分别标注作曲和编曲。缺少署名时留空。曲谱库在构建时自动生成，无需编辑播放器或维护第二份清单。
 3. 执行 `npm run check`。它会列出曲谱并检查 MusicXML 结构、双手时值、谱表起拍、音域和延音线。错误会阻止部署，并指出文件名及适用的小节号。自动检查无法判断音符是否忠实于原谱。
 4. 执行 `npm test`，在本地核对谱面与音响后把新文件推送到 main。GitHub Pages 自动发布。
 
-- 支持本项目示例所用的 MusicXML 子集，单个 piano part，每手一个声部，按 staff 1、2 区分，用 backup 返回小节开头。用实际音高填写 pitch，以 octave-shift 表示高八度或双高八度记谱。
-- 调号用 key/fifths，调式可标记 major 或 minor，实际升降音须写入 pitch/alter。音符需标注 type，支持全音符至三十二分音符和单附点。核对每个声部每小节总时值、和弦、连音、谱号和小节起点的速度。曲目含反复时先展开。含多声部、连音组、复杂调号变化等特性的文件需要扩展渲染和解析后再导入。
+- 支持本项目示例所用的 MusicXML 子集，单个 piano part，按 staff 1、2 区分左右谱表，每个谱表允许一至两个声部。用 voice 区分声部，用 backup 返回小节开头。用实际音高填写 pitch，以 octave-shift 表示高八度或双高八度记谱。
+- 调号用 key/fifths，调式可标记 major 或 minor，实际升降音须写入 pitch/alter。音符需标注 type，支持全音符至三十二分音符和单附点。核对每个声部每小节总时值、和弦、连音、谱号和小节起点的速度。曲目含反复时先展开。支持等时值三连音、单个前倚音、重降号和小节内的高低音谱号切换。播放时前倚音占用主音开头的八分之一拍。文字提示的渐慢与延长记号保留在谱面上，播放速度按明确标出的 BPM 切换。
 - 运行构建，核听左右手、逐音、循环与跨行连音，检查横屏和竖屏。只提交允许公开的转换谱和必要的代码。原 PDF、照片、录音和本地路径留在工作目录以外。
 - 第一版不连接电钢琴，也不识别实际弹奏。演奏模式按规则模拟力度和余音，不复刻录音中的自由速度和踏板动作。
 

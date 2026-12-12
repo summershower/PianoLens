@@ -2,6 +2,11 @@ import {
   Renderer,
   Stave,
   StaveNote,
+  Tuplet,
+  GraceNote,
+  ClefNote,
+  NoteSubGroup,
+  GraceNoteGroup,
   StaveConnector,
   StaveTie,
   Formatter,
@@ -23,7 +28,7 @@ const types = {
   '16th': '16',
   '32nd': '32',
 }
-const alter = { flat: 'b', sharp: '#', natural: 'n' }
+const alter = { 'flat-flat': 'bb', flat: 'b', sharp: '#', natural: 'n' }
 function link(a, b, ctx) {
   const indices = (a || b).pitches.map((_, i) => i)
   new StaveTie({
@@ -42,9 +47,112 @@ function mark(svg, tag, attrs, text = '') {
   svg.append(el)
   return el
 }
+function prepare(bar) {
+  const beams = []
+  const tuplets = []
+  const voices = bar.voices.map((voice) => {
+    const { h } = voice
+    const list = voice.list.filter((e) => !e.grace)
+    const staff = bar.voices.filter((v) => v.h === h)
+    const stem = staff.length === 1 ? 0 : staff[0] === voice ? 1 : -1
+
+    const tickables = list.map((e) => {
+      const clef = e.clef
+      const rest = !e.pitches.length
+      const keys = rest
+        ? [
+            clef === 'bass'
+              ? stem > 0
+                ? 'a/3'
+                : stem < 0
+                  ? 'f/2'
+                  : 'd/3'
+              : stem > 0
+                ? 'f/5'
+                : stem < 0
+                  ? 'd/4'
+                  : 'b/4',
+          ]
+        : e.pitches.map((p) => p.key)
+      const note = (e.vf = new StaveNote({
+        keys,
+        clef,
+        auto_stem: !stem,
+        stem_direction: stem || 1,
+        duration: types[e.type] + (e.dot ? 'd' : '') + (rest ? 'r' : ''),
+      }))
+      e.pitches.forEach((p, j) => {
+        if (alter[p.acc]) note.addModifier(new Accidental(alter[p.acc]), j)
+      })
+      if (e.newClef)
+        note.addModifier(
+          new NoteSubGroup([new ClefNote(e.newClef, 'small')]),
+          0,
+        )
+      if (e.ornament) {
+        const small = e.ornament
+        small.vf = new GraceNote({
+          clef,
+          keys: small.pitches.map((p) => p.key),
+          duration: types[small.type],
+          slash: false,
+        })
+        small.pitches.forEach((p, j) => {
+          if (alter[p.acc])
+            small.vf.addModifier(new Accidental(alter[p.acc]), j)
+        })
+        note.addModifier(new GraceNoteGroup([small.vf]), 0)
+      }
+      if (e.dot) Dot.buildAndAttach([note], { all: true })
+      if (e.arp)
+        note.addModifier(
+          new Stroke(Stroke.Type.ARPEGGIO_DIRECTIONLESS, {
+            all_voices: false,
+          }),
+          0,
+        )
+      if (e.fermata)
+        note.addModifier(
+          new Articulation('a@a').setPosition(Modifier.Position.ABOVE),
+          0,
+        )
+      return note
+    })
+    list.forEach((e, j) => {
+      if (e.tripletStart) tuplets.push(new Tuplet(tickables.slice(j, j + 3)))
+    })
+    beams.push(
+      ...Beam.generateBeams(tickables, {
+        maintain_stem_directions: !!stem,
+        groups: [
+          new Fraction(
+            bar.unit === 8 && bar.beats % 3 === 0
+              ? 3
+              : bar.unit === 4 &&
+                  bar.beats === 4 &&
+                  !list.some((e) => e.writtenLength < 0.5)
+                ? 2
+                : 1,
+            bar.unit,
+          ),
+        ],
+      }),
+    )
+    return new Voice({
+      num_beats: bar.beats,
+      beat_value: bar.unit,
+    }).addTickables(tickables)
+  })
+  const fmt = new Formatter()
+  for (const h of [0, 1])
+    fmt.joinVoices(voices.filter((_, j) => bar.voices[j].h === h))
+  const minimum = Math.max(125, fmt.preCalculateMinTotalWidth(voices) + 30)
+  return { voices, beams, tuplets, fmt, minimum }
+}
+
 export function engrave(container, score, zoom, select) {
   const viewWidth = container.clientWidth
-  const width = Math.max(
+  const available = Math.max(
     390,
     viewWidth /
       ((zoom / 100) *
@@ -52,24 +160,65 @@ export function engrave(container, score, zoom, select) {
           ? Math.max(0.82, Math.min(0.96, (innerHeight - 422) / 470))
           : 0.97)),
   )
-  const count = Math.max(1, Math.min(4, Math.floor((width - 80) / 212)))
+  const count = Math.max(1, Math.min(4, Math.floor((available - 80) / 212)))
   const rows = document.createDocumentFragment(),
-    ties = [null, null]
+    ties = new Map()
 
-  for (let r = 0; r < score.bars.length; r += count) {
-    const group = score.bars.slice(r, r + count)
-    const height = group.some((b) =>
+  // Reserve space for signatures and modifiers before sharing spare room.
+  const prepared = score.bars.map(prepare)
+  for (let r = 0; r < score.bars.length;) {
+    const group = [],
+      widths = []
+    let used = 30
+    while (group.length < count && r < score.bars.length) {
+      const b = score.bars[r],
+        prev = score.bars[r - 1]
+      const clefChange = prev && b.clefs.some((c, h) => prev.endClefs[h] !== c)
+      const header =
+        group.length === 0
+          ? 58 + Math.abs(b.fifths) * 11 + (!prev ? 30 : 0)
+          : clefChange
+            ? 38
+            : 0
+      const needed = prepared[r].minimum + header
+      if (group.length && used + needed > available) break
+      widths.push(needed)
+      used += needed
+      group.push(b)
+      r++
+    }
+    const width = Math.max(available, used)
+    const gap = group.some((b) =>
       b.events[1].some((e) =>
-        e.pitches.some(
-          (p) =>
-            (p.midi < 60 && b.clefs[1] === 'treble') ||
-            (p.midi < 47 && b.clefs[1] === 'bass') ||
-            b.oct[1],
-        ),
+        e.pitches.some((p) => p.midi >= 67 && e.clef === 'bass'),
       ),
     )
-      ? 260
-      : 235
+      ? 143
+      : 99
+    const top = group.some((b) =>
+      b.events[0].some((e) =>
+        e.pitches.some((p) => p.midi - 12 * b.oct[0] >= 86 || b.oct[0]),
+      ),
+    )
+      ? 48
+      : 25
+    const height =
+      top -
+      25 +
+      gap -
+      99 +
+      (group.some((b) =>
+        b.events[1].some((e) =>
+          e.pitches.some(
+            (p) =>
+              (p.midi < 60 && e.clef === 'treble') ||
+              (p.midi < 47 && e.clef === 'bass') ||
+              b.oct[1],
+          ),
+        ),
+      )
+        ? 260
+        : 235)
     const row = document.createElement('div')
     row.className = 'system'
     const renderer = new Renderer(row, Renderer.Backends.SVG)
@@ -91,10 +240,10 @@ export function engrave(container, score, zoom, select) {
     group.forEach((bar, i) => {
       const first = i === 0,
         prev = score.bars[bar.idx - 1]
-      const w = ((width - 98) * weights[i]) / total + (first ? 68 : 0)
+      const w = widths[i] + ((width - used) * weights[i]) / total
       const staves = bar.clefs.map((clef, h) => {
-        const stave = new Stave(x, 25 + h * 99, w)
-        if (first || prev.clefs[h] !== clef) stave.addClef(clef)
+        const stave = new Stave(x, top + h * gap, w)
+        if (first || prev.endClefs[h] !== clef) stave.addClef(clef)
         if (first || prev.key !== bar.key)
           stave.addKeySignature(bar.key, first ? undefined : prev.key)
         if (!prev || prev.beats !== bar.beats || prev.unit !== bar.unit)
@@ -114,73 +263,26 @@ export function engrave(container, score, zoom, select) {
         .setType('singleRight')
         .setContext(ctx)
         .draw()
-      const beams = []
-      const voices = bar.events.map((list, h) => {
-        const clef = bar.clefs[h]
-        const tickables = list.map((e) => {
-          const rest = !e.pitches.length
-          const keys = rest
-            ? [clef === 'bass' ? 'd/3' : 'b/4']
-            : e.pitches.map((p) => p.key)
-          const note = (e.vf = new StaveNote({
-            keys,
-            clef,
-            auto_stem: true,
-            duration: types[e.type] + (e.dot ? 'd' : '') + (rest ? 'r' : ''),
-          }))
-          e.pitches.forEach((p, j) => {
-            if (alter[p.acc]) note.addModifier(new Accidental(alter[p.acc]), j)
-          })
-          if (e.dot) Dot.buildAndAttach([note], { all: true })
-          if (e.arp)
-            note.addModifier(
-              new Stroke(Stroke.Type.ARPEGGIO_DIRECTIONLESS, {
-                all_voices: false,
-              }),
-              0,
-            )
-          if (e.fermata)
-            note.addModifier(
-              new Articulation('a@a').setPosition(Modifier.Position.ABOVE),
-              0,
-            )
-          return note
-        })
-        beams.push(
-          ...Beam.generateBeams(tickables, {
-            groups: [
-              new Fraction(
-                bar.unit === 8 && bar.beats % 3 === 0
-                  ? 3
-                  : bar.unit === 4 && bar.beats === 4
-                    ? 2
-                    : 1,
-                bar.unit,
-              ),
-            ],
-          }),
-        )
-        return new Voice({ num_beats: bar.beats, beat_value: bar.unit })
-          .addTickables(tickables)
-          .setStave(staves[h])
-      })
-      const fmt = new Formatter()
-      voices.forEach((v) => fmt.joinVoices([v]))
+      const { voices, beams, tuplets, fmt } = prepared[bar.idx]
+      voices.forEach((v, j) => v.setStave(staves[bar.voices[j].h]))
       fmt.format(voices, x + w - sx - 13)
-      voices.forEach((v, h) => v.draw(ctx, staves[h]))
+      voices.forEach((v) => v.draw(ctx, v.getStave()))
+      tuplets.forEach((t) => t.setContext(ctx).draw())
       beams.forEach((b) => b.setContext(ctx).draw())
       const points = new Map()
-      bar.events.forEach((list, h) =>
+      bar.events.forEach((list) =>
         list.forEach((e) => {
           e.x = e.vf.getAbsoluteX() + 6
-          points.set(e.t, e.x)
+          if (!e.grace || !points.has(e.t)) points.set(e.t, e.x)
           e.el = svg.querySelector('#vf-' + e.vf.getAttribute('id'))
+          const prevTie = ties.get(e.voice)
           if (e.tied) {
-            if (ties[h]?.bar.row === row || ties[h]?.bar === bar)
-              link(ties[h], e, ctx)
+            if (prevTie?.bar.row === row || prevTie?.bar === bar)
+              link(prevTie, e, ctx)
             else link(null, e, ctx)
           }
-          ties[h] = e.tie ? e : null
+          if (e.tie) ties.set(e.voice, e)
+          else ties.delete(e.voice)
         }),
       )
       const coords = [
@@ -200,7 +302,7 @@ export function engrave(container, score, zoom, select) {
       if (bar.dynamic)
         label(
           (points.get(bar.start + bar.dynamic.cursor) || ax) - 6,
-          141,
+          top + 116,
           bar.dynamic.dyn,
           'dyn',
         )
@@ -208,7 +310,18 @@ export function engrave(container, score, zoom, select) {
         const start = points.get(bar.start + bar.wedge.cursor) || ax
         mark(svg, 'path', {
           d:
-            'M ' + start + ' 125 L ' + (x + w - 3) + ' 130 L ' + start + ' 135',
+            'M ' +
+            start +
+            ' ' +
+            (top + 100) +
+            ' L ' +
+            (x + w - 3) +
+            ' ' +
+            (top + 105) +
+            ' L ' +
+            start +
+            ' ' +
+            (top + 110),
           stroke: '#212132',
           fill: 'none',
         })
@@ -216,7 +329,7 @@ export function engrave(container, score, zoom, select) {
       bar.oct.forEach((v, h) => {
         if (!v) return
         const ox = ax + (h && bar.dynamic ? 38 : 0),
-          y = h ? 136 : 36,
+          y = h ? top + gap + 12 : 36,
           show = first || prev.oct[h] !== v
         const end = score.bars[bar.idx + 1]?.oct[h] !== v
         if (show) label(ox - 5, y + 5, Math.abs(v) === 2 ? '15' : '8', 'octave')
@@ -242,22 +355,26 @@ export function engrave(container, score, zoom, select) {
       Object.assign(hit.style, {
         left: (x / width) * 100 + '%',
         width: (w / width) * 100 + '%',
-        top: (48 / height) * 100 + '%',
-        height: ((height - 62) / height) * 100 + '%',
+        top: (24 / height) * 100 + '%',
+        height: ((height - 32) / height) * 100 + '%',
       })
       hit.onclick = (ev) => {
         const bounds = row.getBoundingClientRect()
         const px = ((ev.clientX - bounds.left) * width) / bounds.width,
           py = ((ev.clientY - bounds.top) * height) / bounds.height
-        const near = bar.events[py < 137 ? 0 : 1]
-          .slice()
-          .sort((a, b) => Math.abs(px - a.x) - Math.abs(px - b.x))
-          .find(
-            (e) =>
-              Math.abs(px - e.x) < 14 &&
-              e.pitches.length &&
-              Math.min(...e.vf.getYs().map((y) => Math.abs(y - py))) < 24,
-          )
+        // Voices can start at the same x, and ledger lines can cross the midpoint.
+        let near,
+          distance = Infinity
+        for (const e of bar.events.flat()) {
+          const dx = Math.abs(px - e.x)
+          if (dx >= 14 || !e.pitches.length) continue
+          const dy = Math.min(...e.vf.getYs().map((y) => Math.abs(y - py)))
+          const d = Math.hypot(dx, dy)
+          if (dy < 24 && d < distance) {
+            near = e
+            distance = d
+          }
+        }
         select(bar, near)
       }
       bar.hit = hit

@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build --base=./",
     "preview": "vite preview",
-    "test": "npm run build && node scripts/test.mjs && npm run test:library",
+    "test": "npm run build && node scripts/test-scores.mjs && node scripts/test.mjs && npm run test:library",
     "check": "node scripts/check.mjs",
     "test:library": "node scripts/test-library.mjs"
   },
