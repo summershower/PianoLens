@@ -102,19 +102,23 @@ function prepare(bar) {
           new NoteSubGroup([new ClefNote(e.newClef, 'small')]),
           0,
         )
-      if (e.ornament) {
-        const small = e.ornament
-        small.vf = new GraceNote({
-          clef,
-          keys: small.pitches.map((p) => p.key),
-          duration: types[small.type],
-          slash: false,
+      if (e.ornaments.length) {
+        const smallNotes = e.ornaments.map((small) => {
+          small.vf = new GraceNote({
+            clef,
+            keys: small.pitches.map((p) => p.key),
+            duration: types[small.type],
+            slash: false,
+          })
+          small.pitches.forEach((p, j) => {
+            if (alter[p.acc])
+              small.vf.addModifier(new Accidental(alter[p.acc]), j)
+          })
+          return small.vf
         })
-        small.pitches.forEach((p, j) => {
-          if (alter[p.acc])
-            small.vf.addModifier(new Accidental(alter[p.acc]), j)
-        })
-        note.addModifier(new GraceNoteGroup([small.vf]), 0)
+        const group = new GraceNoteGroup(smallNotes)
+        if (smallNotes.length > 1) group.beamNotes()
+        note.addModifier(group, 0)
       }
       if (e.dot) Dot.buildAndAttach([note], { all: true })
       if (e.arp)
@@ -163,7 +167,7 @@ function prepare(bar) {
       }),
     )
     return new Voice({
-      num_beats: bar.beats,
+      num_beats: (bar.length * bar.unit) / 4,
       beat_value: bar.unit,
     }).addTickables(tickables)
   })
@@ -211,7 +215,8 @@ export function engrave(container, score, zoom, select) {
         const last = prepared[r + 1].minimum
         if (
           (group.length + 2 > count || used + needed + last > available) &&
-          30 + 58 + Math.abs(b.fifths) * 11 + prepared[r].minimum + last <= available &&
+          30 + 58 + Math.abs(b.fifths) * 11 + prepared[r].minimum + last <=
+            available &&
           score.bars[r + 1].events.some((staff) => staff[0]?.tied)
         )
           break
@@ -273,7 +278,7 @@ export function engrave(container, score, zoom, select) {
         b.events[1].some((e) =>
           e.pitches.some(
             (p) =>
-              (p.midi < 60 && e.clef === 'treble') ||
+              (p.midi <= 64 && e.clef === 'treble') ||
               (p.midi < 47 && e.clef === 'bass') ||
               b.oct[1],
           ),

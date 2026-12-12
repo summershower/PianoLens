@@ -345,3 +345,52 @@ assert.deepEqual(
   river.notes.filter((n) => n.end === river.length).map((n) => [n.midi, n.t]),
   [[34, 252], [46, 252]],
 )
+
+// The five Yiruma arrangements use shared keys, pickup notes and ornaments.
+const love = read('love-me', 70)
+const doYou = read('do-you', 60)
+const kiss = read('kiss-the-rain', 68)
+const flows = read('river-flows-in-you', 46)
+const may = read('may-be', 98)
+for (const score of [love, doYou, kiss, flows, may]) {
+  assert.match(score.composer, /Yiruma/)
+  const releases = new Map()
+  for (const n of [...score.notes].sort((a, b) => a.t - b.t)) {
+    assert.ok((releases.get(n.midi) ?? 0) <= n.t + 1e-7,
+      score.title + ' — overlapping key ' + n.midi + ' at ' + n.t)
+    releases.set(n.midi, n.end)
+    assert.ok(Math.abs(score.beat(score.time(n.t)) - n.t) < 1e-7)
+  }
+}
+assert.deepEqual(love.bars.filter((b) => b.beats === 3).map((b) => b.idx + 1), [9, 42])
+assert.deepEqual(
+  love.bars[12].events[0].filter((e) => e.triplet).map((e) => e.len),
+  [2 / 3, 1, 1 / 3],
+)
+const turn = love.bars[28]
+assert.deepEqual(
+  turn.events[0].slice(0, 5).map((e) => e.t - turn.start),
+  [0, 1 / 16, 2 / 16, 3 / 16, 4 / 16],
+)
+assert.equal(turn.events[0][5].t, turn.start + 1.5)
+assert.equal(doYou.bars[8].endClefs[1], 'treble')
+assert.equal(doYou.bars[9].clefs[1], 'bass')
+assert.equal(doYou.bars[18].events[0].filter((e) => e.triplet).length, 3)
+assert.equal(kiss.bars[0].beats, 4)
+assert.equal(kiss.bars[0].length, 1)
+assert.equal(kiss.times[0], 0.25)
+assert.equal(kiss.bars[1].start, 1)
+assert.equal(kiss.notes[0].midi, 75)
+assert.equal(kiss.bars[55].key, 'Ab')
+assert.equal(kiss.bars[56].key, 'A')
+assert.deepEqual(kiss.bars.slice(-2).map((b) => b.beats), [3, 4])
+assert.equal(flows.bars[0].bpm, 75)
+assert.ok(flows.bars[9].events[0].some((e) => e.grace && e.pitches.length === 2))
+const flowsRun = flows.bars[30].events[0]
+assert.equal(flowsRun[8].ornaments.length, 2)
+assert.equal(flowsRun[9].t, flows.bars[30].start + 1.75)
+const mayTheme = (i) => may.bars[i - 1].events[0].map((e) => e.pitches.map((p) => p.midi))
+assert.deepEqual(mayTheme(2), mayTheme(20))
+assert.deepEqual(mayTheme(2), mayTheme(55))
+assert.ok(may.bars[69].events[1][0].measureRest)
+assert.equal(may.bars[97].events[0][0].pitches[0].midi, 97)

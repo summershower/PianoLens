@@ -23,9 +23,24 @@
 | [Comptine d’un autre été : L’après-midi（天使爱美丽）](https://summershower.github.io/PianoLens/#score=comptine-dun-autre-ete) | 53 | 100 |
 | [Passacaglia（帕萨卡利亚变奏）](https://summershower.github.io/PianoLens/#score=passacaglia) | 74 | 130（分段听校） |
 | [For River (Ending Version)（去月球）](https://summershower.github.io/PianoLens/#score=for-river) | 118 | 45（自由速度） |
+| [Love Me（Yiruma）](https://summershower.github.io/PianoLens/#score=love-me) | 70 | 68 |
+| [Do You?（Yiruma）](https://summershower.github.io/PianoLens/#score=do-you) | 60 | 60 |
+| [Kiss the Rain（Yiruma）](https://summershower.github.io/PianoLens/#score=kiss-the-rain) | 68 | 65 |
+| [River Flows in You（Yiruma）](https://summershower.github.io/PianoLens/#score=river-flows-in-you) | 46 | 75 |
+| [May Be（Yiruma）](https://summershower.github.io/PianoLens/#score=may-be) | 98 | 110 |
 | [空之光](https://summershower.github.io/PianoLens/#score=sky) | 60 | 130 |
 
 《月花》第 1 小节为整小节休止，半速下约 6.3 秒后进入第 2 小节。可点底部小节数跳过休止。《We are not alone》保留了末尾三个休止小节。
+
+### Yiruma 练习版
+
+前三首依据第三方合集的实际页序录入。五首都按谱检查了音高、时值、调号、八度和双手同键，结合下列专辑的公开试听片段估计分段速度。播放器的原速指练习谱标记的速度。力度、分手、延长和装饰音时长为练习用近似值，未逐音比对作曲家出版谱，也未模拟连续踏板。
+
+- [Love Me](https://music.apple.com/us/album/love-me/1436677753?i=1436677760) 取自第 78–81 页，编曲 김현영。F 大调，约 3 分 57 秒。第 9、42 小节只有三拍，下一小节回到四拍。第 13 小节右手后三连音长短不同，左手用延音线标明保持的音。第 29、62 小节开头四个小音符依次弹出。
+- [Do You?](https://music.apple.com/us/album/do-you/1437494598?i=1437494610) 取自第 57–59 页，沿用谱上署名 Oasis & Yiruma，编曲 임미진。G 大调，约 4 分 05 秒。保留前八小节。第 9 小节左手从低音谱号转为高音谱号，第 10 小节恢复低音谱号。第 19 小节最后一拍右手三连音与左手一起起拍。
+- [Kiss the Rain](https://music.apple.com/us/album/kiss-the-rain/1437481261?i=1437481268) 取自第 102–105 页，约 4 分 14 秒。第 1 小节是弱起，一拍内先休止一个十六分音符，再弹三个音。第 57 小节从降 A 大调转为 A 大调。第 67 小节为 3/4 拍，最后一小节回到 4/4 拍。高八度标记已计入实际音高。
+- [River Flows in You](https://music.apple.com/us/album/river-flows-in-you/1436677753?i=1436677761) 采用 [Harfentreffen 收录的两页钢琴谱](https://harfentreffen.de/wp-content/uploads/2016/09/Yiruma_-_River_Flows_in_You_original_score.pdf)。A 大调，按谱从 75 BPM 开始，约 2 分 47 秒。保留第 17–19 小节附点十六分音符与三十二分音符的长短变化。第 31、33 小节第二拍有两个连续倚音。该谱的段落与自由速度和专辑录音有差异。
+- [May Be](https://music.apple.com/us/album/may-be/1436677753?i=1436677759) 采用 [Everyone Piano 五页谱](https://www.everyonepiano.cn/Music-2242.html)。降 D 大调，约 3 分 55 秒。原谱 66 小节依次播放第 1–19、2–18、20–37、2–16、38–66 小节。展开后第 20、55 小节回到主题，第 37 小节进第二结尾，第 70 小节进入尾声。可从第 39 小节练习右手高八度音型。
 
 ### 速度与校谱说明
 
@@ -114,7 +129,7 @@ npm run preview
 4. 执行 `npm test`，在本地核对谱面与音响后把新文件推送到 main。GitHub Pages 自动发布。
 
 - 支持本项目示例所用的 MusicXML 子集，单个 piano part，按 staff 1、2 区分左右谱表，每个谱表允许一至两个声部。用 voice 区分声部，用 backup 返回小节开头。用实际音高填写 pitch，以 octave-shift 表示高八度或双高八度记谱。
-- 调号用 key/fifths，调式可标记 major 或 minor，实际升降音须写入 pitch/alter。音符需标注 type，支持全音符至三十二分音符和单附点。核对每个声部每小节总时值、和弦、连音、谱号和小节起点的速度。曲目含反复时先展开。支持等时值三连音（3:2）、五连音（5:4）、单个前倚音、重降号和小节内的高低音谱号切换。播放时前倚音占用主音开头的八分之一拍。文字提示的渐慢与延长记号保留在谱面上，小节起始速度由 direction 中的节拍器或 sound 标记指定。小节内可在音符前插入独立的 `<sound tempo="60"/>`，从该位置起按四分音符每分钟 60 拍播放，直至下一次变速。两手和节拍器共用时间线。
+- 调号用 key/fifths，调式可标记 major 或 minor，实际升降音须写入 pitch/alter。音符需标注 type，支持全音符至三十二分音符和单附点。核对每个声部每小节总时值、和弦、连音、谱号和小节起点的速度。曲目含反复时先展开。支持三连音（3:2）、五连音（5:4）、连续前倚音和倚音和弦、重降号和小节内的高低音谱号切换。前倚音依次占用主音开头的一小段时间，每个按所写时值的四分之一播放。弱起首小节可标记 `implicit="yes"`，保留全曲拍号，两手按实际时值填写，当前支持整数个四分音符的弱起小节。文字提示的渐慢与延长记号保留在谱面上，小节起始速度由 direction 中的节拍器或 sound 标记指定。小节内可在音符前插入独立的 `<sound tempo="60"/>`，从该位置起按四分音符每分钟 60 拍播放，直至下一次变速。两手和节拍器共用时间线。
 - 运行构建，核听左右手、逐音、循环与跨行连音，检查横屏和竖屏。只提交允许公开的转换谱和必要的代码。原 PDF、照片、录音和本地路径留在工作目录以外。
 - 第一版不连接电钢琴，也不识别实际弹奏。演奏模式按规则模拟力度和余音，不复刻录音中的自由速度和踏板动作。
 

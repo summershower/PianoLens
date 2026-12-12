@@ -188,7 +188,7 @@ export function parseScore(doc, id) {
       const id = h + '/' + (value(el, 'voice') || '1')
       let voice = bar.voices.find((v) => v.id === id)
       if (!voice) {
-        voice = { id, h, list: [], length: 0 }
+        voice = { id, h, list: [], length: 0, graces: [] }
         bar.voices.push(voice)
       }
       const { list } = voice
@@ -203,17 +203,15 @@ export function parseScore(doc, id) {
         fail('只支持三连音（3:2）及五连音（5:4）')
       const chord = !!el.querySelector('chord')
       const last = list.at(-1)
-      if (
-        grace &&
-        (chord ||
-          last?.grace ||
-          el.querySelector('rest, tie, time-modification'))
-      )
-        fail('只支持单个前倚音')
+      if (grace && el.querySelector('rest, tie, time-modification'))
+        fail('倚音不能包含休止、延音线或连音组')
       if (!grace && (!Number.isFinite(len) || len <= 0)) fail('缺少有效时值')
       if (
         chord &&
-        (!last || last.writtenLength !== len || last.tuplet !== tuplet)
+        (!last ||
+          last.grace !== grace ||
+          last.writtenLength !== (grace ? 0 : len) ||
+          last.tuplet !== tuplet)
       )
         fail('和弦时值不一致')
       const measureRest = !!el.querySelector('rest[measure="yes"]')
@@ -241,11 +239,11 @@ export function parseScore(doc, id) {
       if (!chord) {
         if (Math.abs(cursor - voice.length) > 1e-7)
           fail('双谱表起拍未对齐，请检查 backup 和声部')
-        // Borrow a short attack from the main note, without moving the next beat.
-        const ornament = last?.grace ? last : null
-        const offset = ornament?.len || 0
+        // Grace notes share the start of the main note within this voice.
+        const ornaments = grace ? [] : voice.graces
+        const offset = voice.graces.reduce((sum, n) => sum + n.len, 0)
         if (
-          ornament &&
+          ornaments.length &&
           (len <= offset || el.querySelector('rest, tie[type="stop"]'))
         )
           fail('倚音后需接时值足够的主音')
@@ -253,7 +251,7 @@ export function parseScore(doc, id) {
           h,
           voice: id,
           grace,
-          ornament,
+          ornaments,
           triplet: tuplet === 3,
           tuplet,
           measureRest,
@@ -263,7 +261,7 @@ export function parseScore(doc, id) {
           tenuto: !!el.querySelector('tenuto'),
           writtenLength: grace ? 0 : len,
           t: start + cursor + offset,
-          len: grace ? 0.125 : len - offset,
+          len: grace ? lengths[type] / 4 : len - offset,
           bar,
           pitches: [],
           type,
@@ -274,6 +272,8 @@ export function parseScore(doc, id) {
           tied: false,
           dyn,
         }
+        if (grace) voice.graces.push(e)
+        else voice.graces = []
         list.push(e)
         bar.events[h].push(e)
         events.push(e)
@@ -344,7 +344,14 @@ export function parseScore(doc, id) {
       if (tie) open[h].set(tieId, n)
       else open[h].delete(tieId)
     }
-    const length = (beats * 4) / unit
+    const fullLength = (beats * 4) / unit
+    const pickup = !bars.length && m.getAttribute('implicit') === 'yes'
+    const length = pickup ? bar.voices[0]?.length : fullLength
+    if (
+      pickup &&
+      (!(length > 0) || length > fullLength || !Number.isInteger(length))
+    )
+      fail('弱起小节应在拍号范围内，按完整四分音符计时')
     for (const h of [0, 1]) {
       for (const change of bar.changes[h]) {
         const note = bar.events[h].find(
@@ -368,7 +375,7 @@ export function parseScore(doc, id) {
           const group = v.list.slice(j, j + e.tuplet)
           if (
             group.length !== e.tuplet ||
-            group.some((n) => n.tuplet !== e.tuplet || n.len !== e.len)
+            group.some((n) => n.tuplet !== e.tuplet)
           )
             fail('请核对连音分组')
           e.tupletStart = true
@@ -410,7 +417,12 @@ export function parseScore(doc, id) {
     for (const [at, rate] of [...changes].sort(([a], [b]) => a - b)) {
       if (at < 0 || at >= length) fail('播放速度标记超出小节范围')
       seconds += ((at - position) * 60) / quarterBpm
-      timeline.push({ start: start + at, seconds, quarterBpm: rate, pulseLength })
+      timeline.push({
+        start: start + at,
+        seconds,
+        quarterBpm: rate,
+        pulseLength,
+      })
       position = at
       quarterBpm = rate
     }
