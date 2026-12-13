@@ -160,7 +160,9 @@ function prepare(bar) {
               ? 3
               : bar.unit === 4 &&
                   bar.beats === 4 &&
-                  !list.some((e) => e.writtenLength < 0.5)
+                  // Mixed quarters and eighths need beat-sized groups so a
+                  // quarter doesn't prevent its neighboring pair from beaming.
+                  list.every((e) => e.writtenLength === 0.5)
                 ? 2
                 : 1,
             bar.unit,

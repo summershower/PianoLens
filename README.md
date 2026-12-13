@@ -35,7 +35,11 @@
 
 ### 卡农 · George Winston 版
 
-《Variations on the Kanon by Pachelbel》收录于 [George Winston 的《December》](https://georgewinston.com/recordings/december-1982-11/)。练习版以七页谱（弹琴吧 20809）为底本，参照寒风制谱的八页谱（20812）和[专辑录音](https://www.bilibili.com/video/BV1q44y1R7Tt/)校对。未使用[官方授权谱集](https://georgewinston.com/about/faq/)。C 大调，4/4 拍，原速约 5 分 14 秒。分段速度根据录音估算，力度为练习建议。
+《Variations on the Kanon by Pachelbel》收录于 [George Winston 的《December》](https://georgewinston.com/recordings/december-1982-11/)。C 大调，4/4 拍，原速约 5 分 14 秒。练习版以七页谱（弹琴吧 20809）为底本，参照寒风制谱的八页谱（20812）和[专辑录音](https://www.bilibili.com/video/BV1q44y1R7Tt/)整理。
+
+第 1–16 小节已按 [Hal Leonard《December》（HL 1894894）](https://www.halleonard.com/product/1894894/george-winston-december)的[第 31 页样谱](https://s3.amazonaws.com/halleonard-closerlook/01894894/01894894_Page-7z.jpg)核对音高、时值和分手。开头标有 Moderate tempo 和 mp，谱面未指定 BPM，72 BPM 及后续变速为录音估算。第 17–93 小节尚未与出版谱核对，后续力度为练习建议。
+
+前四小节右手只在第 3 小节第 3 拍弹中央 C。左手有十度和弦，跨度不够时可请右手帮忙弹最高音。出版谱提示开头每两拍换一次踏板，播放器未模拟逐次换踏板。第 9–13 小节右手第 3 拍的上声部保持到小节末，下声部在第 4 拍换音。第 15 小节右手上声部的 F5 和 E5 各持续两拍。
 
 第 46 小节两手同一时刻的中央 C 交给右手弹一次。第 78、82 小节第四拍按录音都用降 B。第 85–92 小节右手为同音轮指，谱面保留三道斜线的震音记号，播放按三十二分音符均分。可先用 50% 速度循环第 85 小节，右手先弹 E5，再换 D5，每弹四下对齐一个左手八分音符。第 92 小节后半段进一步渐慢。
 

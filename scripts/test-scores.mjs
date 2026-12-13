@@ -399,6 +399,21 @@ const canon = read('canon', 93)
 assert.equal(canon.arranger, 'George Winston')
 assert.equal(canon.bars[0].bpm, 72)
 assert.equal(canon.bars[0].tonality, 'C 大调')
+// Hal Leonard, December, p. 31. The first four bars have only one
+// right-hand attack, middle C on the third beat of measure 3.
+const opening = canon.notes.filter((n) => n.t < 16)
+assert.deepEqual(opening.filter((n) => !n.h).map((n) => [n.t, n.midi]), [[10, 60]])
+assert.deepEqual(opening.filter((n) => !n.t).map((n) => n.midi), [48, 55, 64])
+assert.equal(canon.bars[0].dyn, 'mp')
+for (const i of [9, 10, 11, 12, 13]) {
+  const bar = canon.bars[i - 1]
+  const thirdBeat = canon.notes.filter((n) => !n.h && n.t === bar.start + 2)
+  assert.ok(thirdBeat.some((n) => n.end === bar.start + 4))
+  assert.ok(thirdBeat.some((n) => n.end === bar.start + 3))
+}
+const sustained = canon.notes.filter((n) => n.h === 0 && n.t >= 56 && n.t < 60 && n.end - n.t === 2)
+assert.deepEqual(sustained.map((n) => n.midi), [77, 76])
+assert.deepEqual(canon.notes.filter((n) => n.t === 63 && !n.h).map((n) => n.midi), [65, 72])
 for (const i of [78, 82]) {
   const bar = canon.bars[i - 1]
   assert.ok(bar.events[0].some((e) =>
