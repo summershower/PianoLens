@@ -8,6 +8,10 @@
     <creator type="composer">Johann Pachelbel</creator>
     <creator type="arranger">George Winston</creator>
     <source>December · Variations on the Kanon by Pachelbel · Tan8 20809 / 20812 · mm. 1–16 checked against Hal Leonard HL 1894894, p. 31 · mm. 17–93 reviewed with Wenwubei, Henry and the December recording</source>
+    <miscellaneous>
+      <miscellaneous-field name="pianolens-review:original"></miscellaneous-field>
+      <miscellaneous-field name="pianolens-review:sample">第 1–16 小节</miscellaneous-field>
+    </miscellaneous>
   </identification>
   <part-list>
     <score-part id="P1">

@@ -53,10 +53,19 @@ try {
   )
   assert.throws(() => catalog(dir), /a.musicxml.*第 1 小节/)
   writeFileSync(first, xml('三拍练习', '入门版'))
-  writeFileSync(
-    join(dir, 'b.musicxml'),
-    xml('三拍练习', '中级版 · d’un été : L’après-midi'),
+  const second = join(dir, 'b.musicxml')
+  const reviewed = xml('三拍练习', '中级版 · d’un été : L’après-midi').replace(
+    '</identification>',
+    `<miscellaneous>
+      <miscellaneous-field name="pianolens-review:original"/>
+      <miscellaneous-field name="pianolens-review:sample">第 1 小节</miscellaneous-field>
+    </miscellaneous></identification>`,
   )
+  writeFileSync(second, reviewed.replace('review:original', 'review:typo'))
+  assert.throws(() => catalog(dir), /b.musicxml.*未知校准状态/)
+  writeFileSync(second, reviewed.replace('第 1 小节', ''))
+  assert.throws(() => catalog(dir), /b.musicxml.*校对范围/)
+  writeFileSync(second, reviewed)
   assert.equal(catalog(dir).length, 3)
   execFileSync(
     process.execPath,
@@ -127,6 +136,19 @@ try {
   await tap('#play')
   await open()
   await count(3)
+  const filter = page.locator('.review-filter select')
+  await filter.selectOption('original')
+  await count(1)
+  assert.match(await text('.song-reviews'), /原版音频校准.*官方样谱校对.*第 1 小节/)
+  await search('入门')
+  await count(0)
+  await search('')
+  await filter.selectOption('unknown')
+  await count(1)
+  assert.equal(await text('.review-badge'), '未标注')
+  await filter.selectOption('')
+  await search('官方样谱')
+  await count(1)
   await search('missing')
   await count(0)
   await search("d'un ete: l'apres")

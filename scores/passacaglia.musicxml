@@ -8,6 +8,9 @@
     <creator type="composer">George Frideric Handel（亨德尔）</creator>
     <creator type="arranger">Ratmir Kuri（Pianistos）</creator>
     <source>亨德尔 HWV 432 第六乐章主题。参考 Pianistos 改编、PaperNick 转写及迷情哥斯拉的演奏（BV1444y1x7PA）整理的练习版。</source>
+    <miscellaneous>
+      <miscellaneous-field name="pianolens-review:performance">迷情哥斯拉</miscellaneous-field>
+    </miscellaneous>
   </identification>
   <part-list>
     <score-part id="P1">

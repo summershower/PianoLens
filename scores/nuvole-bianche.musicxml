@@ -8,6 +8,9 @@
     <creator type="composer">Ludovico Einaudi</creator>
     <rights>© 2004 Chester Music Limited</rights>
     <source>Nuvole Bianche, piano solo. Checked against Islands – Essential Einaudi (ISBN 9781780382357), pp. 48–55.</source>
+    <miscellaneous>
+      <miscellaneous-field name="pianolens-review:published"></miscellaneous-field>
+    </miscellaneous>
   </identification>
   <part-list>
     <score-part id="P1">

@@ -2,6 +2,28 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { JSDOM } from 'jsdom'
 import { parseScore } from '../src/music.js'
+import { reviewLabels } from '../src/reviews.js'
+
+function readReviews(doc) {
+  const prefix = 'pianolens-review:'
+  const fields = doc.querySelectorAll(
+    'score-partwise > identification > miscellaneous > miscellaneous-field',
+  )
+  const reviews = []
+  for (const field of fields) {
+    const name = field.getAttribute('name') || ''
+    if (!name.startsWith(prefix)) continue
+    const type = name.slice(prefix.length)
+    if (!Object.hasOwn(reviewLabels, type) || type === 'unknown')
+      throw Error('未知校准状态 ' + type)
+    if (reviews.some((r) => r.type === type || r.type === 'score' || type === 'score'))
+      throw Error('校准状态重复或与仅谱面校对冲突')
+    const detail = field.textContent.trim()
+    if (type === 'sample' && !detail) throw Error('请注明官方样谱的校对范围')
+    reviews.push({ type, detail })
+  }
+  return reviews.length ? reviews : [{ type: 'unknown', detail: '' }]
+}
 
 function scoreFiles(dir) {
   return readdirSync(dir, { withFileTypes: true })
@@ -35,6 +57,7 @@ export function catalog(dir) {
         return {
           id,
           title: s.title,
+          reviews: readReviews(window.document),
           composer: s.composer,
           arranger: s.arranger,
           edition: s.edition,

@@ -4,7 +4,11 @@
     <work-title>We are not alone</work-title>
   </work>
   <movement-title>黎明前的琉璃色 · Prelude</movement-title>
-  <identification />
+  <identification>
+    <miscellaneous>
+      <miscellaneous-field name="pianolens-review:score"></miscellaneous-field>
+    </miscellaneous>
+  </identification>
   <part-list>
     <score-part id="P1">
       <part-name>Piano</part-name>

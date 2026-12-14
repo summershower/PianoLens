@@ -7,6 +7,9 @@
   <identification>
     <creator type="composer">Yann Tiersen</creator>
     <source>《天使爱美丽》2001 年原声带第 3 轨。参考 Ian Chard 的钢琴转写及 Yann Tiersen 的录音整理。</source>
+    <miscellaneous>
+      <miscellaneous-field name="pianolens-review:segments"></miscellaneous-field>
+    </miscellaneous>
   </identification>
   <part-list>
     <score-part id="P1">

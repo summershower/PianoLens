@@ -5,6 +5,9 @@
   </work>
   <identification>
     <creator type="arranger">冰岛的雨季</creator>
+    <miscellaneous>
+      <miscellaneous-field name="pianolens-review:score"></miscellaneous-field>
+    </miscellaneous>
   </identification>
   <part-list>
     <score-part id="P1">

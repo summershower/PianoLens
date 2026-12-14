@@ -7,6 +7,9 @@
   <identification>
     <creator type="composer">天門</creator>
     <source>动画电影《秒速5厘米》原声带第 10 轨。参考人人钢琴网 2180 号五线谱与天門原声录音整理。</source>
+    <miscellaneous>
+      <miscellaneous-field name="pianolens-review:segments"></miscellaneous-field>
+    </miscellaneous>
   </identification>
   <part-list>
     <score-part id="P1">

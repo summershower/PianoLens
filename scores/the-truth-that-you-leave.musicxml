@@ -6,6 +6,9 @@
   <movement-title>你离开的真相 · 人人钢琴网 · 听校版</movement-title>
   <identification>
     <creator type="composer">Pianoboy 高至豪</creator>
+    <miscellaneous>
+      <miscellaneous-field name="pianolens-review:segments"></miscellaneous-field>
+    </miscellaneous>
   </identification>
   <part-list>
     <score-part id="P1">

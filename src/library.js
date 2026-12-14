@@ -6,9 +6,26 @@ import {
   Heart,
   Music,
   AudioLines,
+  BookOpen,
+  FileMusic,
+  Headphones,
+  ListFilter,
 } from 'lucide'
 import catalog from 'virtual:pianolens-catalog'
 import { readScore } from './music'
+import { reviewLabels } from './reviews.js'
+
+const reviewIcons = {
+  original: AudioLines,
+  segments: AudioLines,
+  preview: Headphones,
+  performance: Headphones,
+  published: BookOpen,
+  sample: BookOpen,
+  score: FileMusic,
+}
+const reviewText = ({ type, detail }) =>
+  [reviewLabels[type], detail].filter(Boolean).join(' · ')
 
 export const read = (key) => {
   try {
@@ -103,20 +120,28 @@ export function makeLibrary(onSelect) {
    <span class="total"></span>
    <button aria-label="关闭曲谱库" autofocus></button>
  </div>
- <label class="find-song"><input type="search" placeholder="搜索曲名、作曲家或版本" aria-label="搜索乐谱"></label>
+ <label class="find-song"><input type="search" placeholder="搜索曲名、作者、版本或校准状态" aria-label="搜索乐谱"></label>
  <div class="filters" role="group" aria-label="筛选曲谱">
    <button data-view="all">全部</button>
    <button data-view="recent">最近练习</button>
    <button data-view="saved">收藏</button>
+   <label class="review-filter">
+     <select aria-label="按校准状态筛选"><option value="">校准状态</option></select>
+   </label>
  </div>
  <div id="songs" aria-live="polite"></div>`
   document.body.append(dialog)
   const get = (s) => dialog.querySelector(s),
     close = get('.catalog-top button'),
     search = get('input'),
+    filter = get('.review-filter select'),
     list = get('#songs')
   get('h2').prepend(createElement(Library))
-  get('.total').textContent = catalog.length + ' 首'
+  get('.review-filter').prepend(createElement(ListFilter, { 'aria-hidden': 'true' }))
+  const types = new Set(catalog.flatMap((s) => s.reviews.map((r) => r.type)))
+  for (const [type, label] of Object.entries(reviewLabels)) {
+    if (types.has(type)) filter.add(new Option(label, type))
+  }
   get('.find-song').prepend(createElement(Search))
   close.append(createElement(X))
   close.onclick = () => dialog.close()
@@ -147,18 +172,23 @@ export function makeLibrary(onSelect) {
     const results = records.filter(({ song: s, p }) => {
       if (view === 'recent' && !p.openedAt) return false
       if (view === 'saved' && !saved.has(s.id)) return false
-      const text = searchText([s.title, credits(s), s.id].join(' '))
+      if (filter.value && !s.reviews.some((r) => r.type === filter.value)) return false
+      const text = searchText(
+        [s.title, credits(s), s.id, ...s.reviews.map(reviewText)].join(' '),
+      )
       return query.every((word) => text.includes(word))
     })
     if (view === 'recent') results.sort((a, b) => b.p.openedAt - a.p.openedAt)
     else results.sort((a, b) => order.compare(a.song.title, b.song.title))
+    get('.total').textContent = results.length + ' 首'
+    filter.parentElement.classList.toggle('filtered', !!filter.value)
     list.replaceChildren()
     if (!results.length) {
       list.append(
         el(
           'p',
           'empty-songs',
-          search.value.trim()
+          search.value.trim() || filter.value
             ? '没有找到匹配的曲谱'
             : view === 'saved'
               ? '点曲目右侧的爱心即可收藏'
@@ -197,6 +227,15 @@ export function makeLibrary(onSelect) {
       if (credits(s))
         text.append(el('span', 'song-meta credit-line', credits(s)))
       text.append(el('span', 'song-meta', details))
+      const reviews = el('span', 'song-reviews')
+      for (const review of s.reviews) {
+        const badge = el('span', 'review-badge', reviewText(review))
+        badge.dataset.review = review.type
+        const icon = reviewIcons[review.type]
+        if (icon) badge.prepend(createElement(icon, { 'aria-hidden': 'true' }))
+        reviews.append(badge)
+      }
+      text.append(reviews)
       const pos = el('span', 'practice-info')
       const bar = p.measure >= 1 && p.measure <= s.measures ? p.measure : null
       pos.append(
@@ -247,7 +286,7 @@ export function makeLibrary(onSelect) {
       refresh()
       list.scrollTop = 0
     }
-  search.oninput = () => {
+  search.oninput = filter.onchange = () => {
     refresh()
     list.scrollTop = 0
   }
@@ -259,6 +298,7 @@ export function makeLibrary(onSelect) {
       active = id
       records = catalog.map((s) => ({ song: s, p: read(songKey(s.id)) || {} }))
       view = 'all'
+      filter.value = ''
       search.value = ''
       refresh()
       dialog.showModal()

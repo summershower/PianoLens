@@ -1048,6 +1048,100 @@ footer[inert] {
   background: currentColor;
   border-radius: 4px;
 }
+.review-filter {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  color: #5a5872;
+  position: relative;
+  height: 42px;
+}
+.review-filter svg {
+  position: absolute;
+  left: 9px;
+  width: 16px;
+  pointer-events: none;
+}
+.review-filter select {
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  background: #f5f5fa;
+  padding: 0 10px 0 32px;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+  height: 36px;
+}
+.review-filter.filtered {
+  color: var(--purple);
+}
+.review-filter.filtered select {
+  background: var(--soft);
+}
+.song-reviews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.review-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 550;
+  border-radius: 6px;
+  background: #f0f1f6;
+  color: #575971;
+  overflow-wrap: anywhere;
+}
+.review-badge svg {
+  width: 14px;
+  height: 14px;
+}
+.review-badge[data-review='original'] {
+  background: #def6ec;
+  color: #11654f;
+}
+.review-badge[data-review='segments'],
+.review-badge[data-review='preview'] {
+  background: #fff2d9;
+  color: #89500c;
+}
+.review-badge[data-review='performance'] {
+  background: #e5f0ff;
+  color: #255d9e;
+}
+.review-badge[data-review='published'],
+.review-badge[data-review='sample'] {
+  background: #ede7ff;
+  color: #5d43aa;
+}
+@media (max-width: 455px) {
+  .filters {
+    gap: 2px;
+  }
+  .filters button[data-view] {
+    padding: 0 7px;
+  }
+  .review-filter svg {
+    display: none;
+  }
+  .review-filter select {
+    font-size: 12px;
+    padding: 0 4px;
+  }
+}
+@media (max-width: 355px) {
+  .filters {
+    flex-wrap: wrap;
+  }
+  .review-filter {
+    margin: 0 0 4px;
+  }
+}
 #songs {
   min-height: 0;
   overflow: auto;

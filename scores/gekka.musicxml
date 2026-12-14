@@ -6,6 +6,9 @@
   <movement-title>打工吧！魔王大人 · Acoustic Ver. · unplug</movement-title>
   <identification>
     <creator type="composer">佐々木淳</creator>
+    <miscellaneous>
+      <miscellaneous-field name="pianolens-review:preview">速度</miscellaneous-field>
+    </miscellaneous>
   </identification>
   <part-list>
     <score-part id="P1">

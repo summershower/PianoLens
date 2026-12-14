@@ -7,6 +7,9 @@
   <identification>
     <creator type="composer">柏大輔</creator>
     <source>《言叶之庭》原声带第 1 轨。参照 St.Frank 与 風の漩涡 两份钢琴听写谱校订。</source>
+    <miscellaneous>
+      <miscellaneous-field name="pianolens-review:segments"></miscellaneous-field>
+    </miscellaneous>
   </identification>
   <part-list>
     <score-part id="P1">

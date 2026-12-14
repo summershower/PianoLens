@@ -7,6 +7,9 @@
   <identification>
     <creator type="composer">横山克</creator>
     <creator type="arranger">弹坏钢琴的友人A</creator>
+    <miscellaneous>
+      <miscellaneous-field name="pianolens-review:preview">第 14–21 小节</miscellaneous-field>
+    </miscellaneous>
   </identification>
   <part-list>
     <score-part id="P1">

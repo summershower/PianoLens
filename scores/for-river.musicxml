@@ -8,6 +8,9 @@
     <creator type="composer">Kan R. Gao</creator>
     <creator type="arranger">Quellatalo Nin · r383</creator>
     <source>To the Moon OST 27 · To the Moon - Piano (Ending Version) / Quellatalo Nin r383 · 参照 PianiCast 演奏（BV1Sa4y1h7U1）听校</source>
+    <miscellaneous>
+      <miscellaneous-field name="pianolens-review:performance">PianiCast</miscellaneous-field>
+    </miscellaneous>
   </identification>
   <part-list>
     <score-part id="P1">
