@@ -18,7 +18,7 @@
 | [月花（Acoustic Ver.）](https://summershower.github.io/PianoLens/#score=gekka) | 33 | 76（听校） |
 | [弟みたいな存在（四月是你的谎言）](https://summershower.github.io/PianoLens/#score=otouto) | 25 | 65（听校） |
 | [We are not alone](https://summershower.github.io/PianoLens/#score=we-are-not-alone) | 60 | 75 |
-| [A Rainy Morning ～Main Title～（言叶之庭）](https://summershower.github.io/PianoLens/#score=rainy-morning) | 19 | 80（听校） |
+| [A Rainy Morning ～Main Title～（言叶之庭）](https://summershower.github.io/PianoLens/#score=rainy-morning) | 19 | 44（起首半拍） |
 | [Nuvole Bianche（Islands 钢琴独奏版）](https://summershower.github.io/PianoLens/#score=nuvole-bianche) | 102 | 40 |
 | [The Truth That You Leave（你离开的真相）](https://summershower.github.io/PianoLens/#score=the-truth-that-you-leave) | 115 | 127（听校） |
 | [END THEME（秒速5厘米）](https://summershower.github.io/PianoLens/#score=end-theme) | 45 | 82（两拍引子） |
@@ -79,21 +79,23 @@
 - 第 19–34 小节右手高八度。第 43–44 小节右手高两个八度，最高到 C8，第 45–46 小节高一个八度，第 47 小节回到谱面音高。播放器已处理八度移动。
 - 第 42、50 小节右手的 A4 弹两拍，第三拍交给左手。第 48 小节第四拍两手重合的 A3 只用左手弹，右手随后接 A4。第 67 小节起左手改为持续八度，第 72 小节开始渐慢。
 
-《Comptine d’un autre été : L’après-midi》是 Yann Tiersen 为《天使爱美丽》创作的钢琴曲，收于[电影原声带第 3 轨](https://music.apple.com/us/song/1575400467)。本练习版参考 [Ian Chard 的转写谱](https://ian.chard.org/stuff/comptine.pdf)，对照[作曲家演奏的电影原声](https://www.youtube.com/watch?v=znfYwABeSZ0)分段听校，未按出版谱逐音核对。
+《Comptine d’un autre été : L’après-midi》是 Yann Tiersen 为《天使爱美丽》创作的钢琴曲，收于[电影原声带第 3 轨](https://music.apple.com/us/song/1575400467)。本练习版参考 [Ian Chard 的转写谱](https://ian.chard.org/stuff/comptine.pdf)，对照[作曲家演奏的电影原声](https://www.youtube.com/watch?v=znfYwABeSZ0)校准全曲 53 小节，未按出版谱逐音核对。
 
 - E 小调，4/4 拍。第 1–4 小节左手独奏，第 5 小节右手先休止半拍。第 29 小节起右手按高八度演奏，左手保持原音区。
 - 可先用 50% 速度循环第 21–24 小节。每拍右手弹四个十六分音符，左手与右手的第一个、第三个音对齐。右手前三拍的音型每三个音循环，仍然均分每一拍。第 45–48 小节可用相同的方法练习。
-- 第 28 和 52 小节的渐慢按小节平均速度近似。第 53 小节根据录音将末和弦扩充为左手 E3、B3、E4，右手 G5、B5、E6。内声与末音时长为听校取舍。原速约 2 分 16 秒，省略部分余响。
+- 第 28 和 52 小节按录音在小节内逐步放慢。第 29 小节起逐渐恢复速度。第 52 小节最后两个十六分音符间隔约 1.18 秒，之后再过约 1.46 秒落到末和弦。第 53 小节根据录音将末和弦扩充为左手 E3、B3、E4，右手 G5、B5、E6。内声与末音时长为听校取舍。原速约 2 分 16 秒，省略部分余响。
 
-《END THEME》是天門为动画电影《秒速5厘米》创作的[原声带第 10 轨](https://ototoy.jp/_/default/p/572870)。本版参考[人人钢琴网三页五线谱](https://www.everyonepiano.cn/Music-2180.html)，对照[原声试听](https://music.apple.com/jp/album/end-theme/1519905248?i=1519905439)与[后半段录音](https://www.youtube.com/watch?v=kWcPMBYP2og&t=1309s)分段听校。速度、力度和分手供练习参考，个别内声以五线谱为准。
+《END THEME》是天門为动画电影《秒速5厘米》创作的[原声带第 10 轨](https://ototoy.jp/_/default/p/572870)。本版参考[人人钢琴网三页五线谱](https://www.everyonepiano.cn/Music-2180.html)，按[原声带合辑第 10 轨](https://www.youtube.com/watch?v=kWcPMBYP2og&t=1221s)校准全曲 45 小节，并用[专辑试听](https://music.apple.com/jp/album/end-theme/1519905248?i=1519905439)核对录音版本。速度、力度和分手供练习参考，个别内声以五线谱为准。
 
-- 第 1 小节为 2/4 拍，右手 B5 保持约 1.46 秒，按 82 BPM 计。第 2 小节转入 4/4 拍，速度降到 53 BPM。第 10 小节为 2/4 拍，第 11–31 小节为 3/4 拍，第 32 小节起回到 4/4 拍。原速约 2 分 44 秒，省略录音首尾的静音和部分余响。
+- 第 1 小节为 2/4 拍，右手 B5 保持约 1.46 秒，按 82 BPM 计。第 2 小节转入 4/4 拍，起拍约 55 BPM，后两拍稍慢。第 10 小节为 2/4 拍，第 11–31 小节为 3/4 拍，第 32 小节起回到 4/4 拍。原速约 2 分 44 秒，省略录音首尾的静音和部分余响。
+- 第 3、33 小节第二拍的右手琶音按两处相似乐句的起音改为 D5、G5、D6。第 29 小节第一拍重新弹 F5，A5 和 C6 继续保持。第 9、35 和 44 小节细分了句尾的减速。
 - 第 11–22 小节及末小节右手按高八度弹奏。第 23 小节右手保持 G5，第二拍让左手接弹 B4。第 26、29、39 小节也调整了同一琴键的分手与延音。
 - 可循环第 4 小节练习左手的十六分音符和附点节奏，再对照第 34 小节，听右手第二个音从 G4 换成 C5。
 
-《The Truth That You Leave》为 Pianoboy 高至豪的作品。练习版参考[人人钢琴网五页谱](https://www.everyonepiano.cn/Music-9266-The-Truth-That-You-Leave-%E5%8E%9F%E8%B0%B1.html)，结合[高至豪发布的演奏](https://www.youtube.com/watch?v=u6FcPuCs57o)和[专辑试听](https://music.apple.com/tw/album/the-truth-that-you-leave/1863892844?i=1863892846)分段听校。未用作曲家出版谱逐音核对。
+《The Truth That You Leave》为 Pianoboy 高至豪的作品。练习版参考[人人钢琴网五页谱](https://www.everyonepiano.cn/Music-9266-The-Truth-That-You-Leave-%E5%8E%9F%E8%B0%B1.html)，按[高至豪发布的录音](https://www.youtube.com/watch?v=u6FcPuCs57o)校准全曲 115 小节，并与[专辑试听](https://music.apple.com/tw/album/the-truth-that-you-leave/1863892844?i=1863892846)比对。未用作曲家出版谱逐音核对。
 
-- 第 25 至 33 小节起拍相隔约 15.1 秒，32 拍折合约 127 BPM。按这个速度练习，最后三小节分段渐慢，原速约 3 分 39 秒。
+- 第 25 至 33 小节起拍相隔约 15.1 秒，32 拍折合约 127 BPM。主体保持 127 BPM，第 113 小节起放慢，末小节按最后三个高音的起音间隔调整速度。原速约 3 分 39 秒。
+- 第 56 小节后两拍右手按单音 D5、C5、降 B4、A4 下行。原谱叠加的两处内声和第 59 小节末尾的 D4 在录音中未辨明独立起音，练习版省略这三处触键。
 - 将反复展开，第 73–87 小节重奏第 41–55 小节。第 88 小节转入 A 小调，把录音中的快速上行近似写成八个十六分音符。第 89 小节简化了伴奏，便于双手分开练习。
 - 第 55、87 小节右手先放开 D4，交给左手接弹。第 115 小节两行都是高音谱号，右手按高八度演奏，最后三个音为 A6、B6、C7。力度、分手和渐慢幅度供练习参考。
 
@@ -103,10 +105,10 @@
 - 第 31、33 小节按出版谱去掉九页谱中额外的高音降 A。第 51–58、88–95 小节的双符干表示两个声部共用琴键，同一时刻只弹一次。第 59、96 小节从上一小节延音。
 - 第 60 和 64 小节换拍时分别恢复前段的 40 和 78 BPM。按标记的分段速度播放约 5 分 11 秒。渐慢、渐快和延长记号供演奏参考，播放器不额外拉伸或压缩这些位置的时间。
 
-《A Rainy Morning ～Main Title～》对应[《言叶之庭》原声带第 1 轨](https://ototoy.jp/_/default/p/572871)。本版以 St.Frank 和 風の漩涡 的两份钢琴听写谱为底稿，结合[原声试听](https://music.apple.com/jp/album/a-rainy-morning-main-title/1519905104?i=1519905117)和[尾段录音](https://www.youtube.com/watch?v=3RCQWnhkdMY&t=29s)校订。未查到可核实的作曲家原谱。3/4 拍，按小节近似原声的自由速度，力度与分手供练习参考。播放时长约 43 秒，省略录音开头的静音和末尾的长余响。
+《A Rainy Morning ～Main Title～》对应[《言叶之庭》原声带第 1 轨](https://ototoy.jp/_/default/p/572871)。本版以 St.Frank 和 風の漩涡 的两份钢琴听写谱为底稿，按[主标题曲录音](https://www.youtube.com/watch?v=3RCQWnhkdMY)校准全曲 19 小节，并用[专辑试听](https://music.apple.com/jp/album/a-rainy-morning-main-title/1519905104?i=1519905117)核对录音版本。未查到可核实的作曲家原谱。3/4 拍，按乐句和拍内起音近似原声的自由速度，力度与分手供练习参考。播放时长约 43 秒，省略录音开头的静音和末尾的长余响。
 
-- 第 1 小节从琶音开始。第 5 小节相似乐句的最低音改为升 A。第 9 小节第一拍是八分音符三连音，第 10 小节第二拍是两个均分的八分音符。
-- 第 12 小节前两拍各弹一组三连音，第二组从还原 A 开始。第三拍休止，接第 13 小节的 96 BPM。
+- 第 1 小节的琶音留出约 0.68 秒，44 BPM 只用于起首半拍，接着回到约 79 BPM。第 5 小节相似乐句的最低音改为升 A。第 9 小节第一拍是八分音符三连音，第 10 小节第二拍是两个均分的八分音符。
+- 第 12 小节前两拍各弹一组三连音，第二组从还原 A 开始。第三拍休止，第 13 小节以 90 BPM 进入，第 14 小节回到约 96 BPM。
 - 第 13–18 小节每小节第一拍的左手低音用踏板延续三拍，手随即移到高音区。每小节换踏板。第 19 小节放慢并延长末和弦。
 
 两份未标速度的乐谱都按四分音符计拍。将谱面起音与对应原声的公开试听片段对齐后，取便于练习的固定速度。数值为估计，原声中的自由速度会有变化。可对照[初次录入的谱面](https://github.com/summershower/PianoLens/tree/9dcc6205e57ea1e7e2102700b257dfe8f09bd4b5/scores)。

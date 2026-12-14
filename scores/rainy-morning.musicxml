@@ -6,9 +6,9 @@
   <movement-title>言叶之庭 · 听校版</movement-title>
   <identification>
     <creator type="composer">柏大輔</creator>
-    <source>《言叶之庭》原声带第 1 轨。参照 St.Frank 与 風の漩涡 两份钢琴听写谱校订。</source>
+    <source>《言叶之庭》原声带第 1 轨。参照 St.Frank 与 風の漩涡 两份钢琴听写谱校订。全曲录音校准 · 柏大輔 Main Title https://www.youtube.com/watch?v=3RCQWnhkdMY</source>
     <miscellaneous>
-      <miscellaneous-field name="pianolens-review:segments"></miscellaneous-field>
+      <miscellaneous-field name="pianolens-review:original" />
     </miscellaneous>
   </identification>
   <part-list>
@@ -42,11 +42,11 @@
         <direction-type>
           <metronome>
             <beat-unit>quarter</beat-unit>
-            <per-minute>80</per-minute>
+            <per-minute>44</per-minute>
           </metronome>
         </direction-type>
         <staff>1</staff>
-        <sound tempo="80" />
+        <sound tempo="44" />
       </direction>
       <direction placement="below">
         <direction-type>
@@ -106,6 +106,7 @@
           <arpeggiate />
         </notations>
       </note>
+      <sound tempo="79" />
       <note>
         <pitch>
           <step>D</step>
@@ -150,6 +151,7 @@
         <type>eighth</type>
         <staff>1</staff>
       </note>
+      <sound tempo="84" />
       <note>
         <pitch>
           <step>E</step>
@@ -203,6 +205,7 @@
       </note>
     </measure>
     <measure number="3">
+      <sound tempo="79.7" />
       <note>
         <pitch>
           <step>B</step>
@@ -265,11 +268,11 @@
         <direction-type>
           <metronome>
             <beat-unit>quarter</beat-unit>
-            <per-minute>56</per-minute>
+            <per-minute>55</per-minute>
           </metronome>
         </direction-type>
         <staff>1</staff>
-        <sound tempo="56" />
+        <sound tempo="55" />
       </direction>
       <note>
         <pitch>
@@ -334,11 +337,11 @@
         <direction-type>
           <metronome>
             <beat-unit>quarter</beat-unit>
-            <per-minute>84</per-minute>
+            <per-minute>89</per-minute>
           </metronome>
         </direction-type>
         <staff>1</staff>
-        <sound tempo="84" />
+        <sound tempo="89" />
       </direction>
       <direction placement="below">
         <direction-type>
@@ -436,6 +439,7 @@
         <type>eighth</type>
         <staff>1</staff>
       </note>
+      <sound tempo="82.3" />
       <note>
         <pitch>
           <step>E</step>
@@ -503,11 +507,11 @@
         <direction-type>
           <metronome>
             <beat-unit>quarter</beat-unit>
-            <per-minute>80</per-minute>
+            <per-minute>81</per-minute>
           </metronome>
         </direction-type>
         <staff>1</staff>
-        <sound tempo="80" />
+        <sound tempo="81" />
       </direction>
       <note>
         <pitch>
@@ -571,11 +575,11 @@
         <direction-type>
           <metronome>
             <beat-unit>quarter</beat-unit>
-            <per-minute>63</per-minute>
+            <per-minute>77</per-minute>
           </metronome>
         </direction-type>
         <staff>1</staff>
-        <sound tempo="63" />
+        <sound tempo="77" />
       </direction>
       <note>
         <pitch>
@@ -621,6 +625,7 @@
           <arpeggiate />
         </notations>
       </note>
+      <sound tempo="44.4" />
       <note>
         <pitch>
           <step>D</step>
@@ -650,11 +655,11 @@
         <direction-type>
           <metronome>
             <beat-unit>quarter</beat-unit>
-            <per-minute>96</per-minute>
+            <per-minute>100</per-minute>
           </metronome>
         </direction-type>
         <staff>1</staff>
-        <sound tempo="96" />
+        <sound tempo="100" />
       </direction>
       <note>
         <pitch>
@@ -718,6 +723,7 @@
         <type>quarter</type>
         <staff>1</staff>
       </note>
+      <sound tempo="107.3" />
       <note>
         <pitch>
           <step>A</step>
@@ -779,6 +785,7 @@
       </note>
     </measure>
     <measure number="10">
+      <sound tempo="96.8" />
       <note>
         <pitch>
           <step>B</step>
@@ -856,11 +863,11 @@
         <direction-type>
           <metronome>
             <beat-unit>quarter</beat-unit>
-            <per-minute>74</per-minute>
+            <per-minute>76</per-minute>
           </metronome>
         </direction-type>
         <staff>1</staff>
-        <sound tempo="74" />
+        <sound tempo="76" />
       </direction>
       <direction placement="below">
         <direction-type>
@@ -980,11 +987,11 @@
         <direction-type>
           <metronome>
             <beat-unit>quarter</beat-unit>
-            <per-minute>72</per-minute>
+            <per-minute>71</per-minute>
           </metronome>
         </direction-type>
         <staff>1</staff>
-        <sound tempo="72" />
+        <sound tempo="71" />
       </direction>
       <note>
         <pitch>
@@ -1119,11 +1126,11 @@
         <direction-type>
           <metronome>
             <beat-unit>quarter</beat-unit>
-            <per-minute>96</per-minute>
+            <per-minute>90</per-minute>
           </metronome>
         </direction-type>
         <staff>1</staff>
-        <sound tempo="96" />
+        <sound tempo="90" />
       </direction>
       <direction placement="below">
         <direction-type>
@@ -1311,6 +1318,7 @@
           <line>4</line>
         </clef>
       </attributes>
+      <sound tempo="95.9" />
       <note>
         <pitch>
           <step>C</step>
@@ -1637,6 +1645,7 @@
           <line>4</line>
         </clef>
       </attributes>
+      <sound tempo="99.8" />
       <note>
         <pitch>
           <step>G</step>
@@ -1788,6 +1797,7 @@
           <line>4</line>
         </clef>
       </attributes>
+      <sound tempo="94.8" />
       <note>
         <pitch>
           <step>G</step>
@@ -2084,6 +2094,7 @@
         <type>eighth</type>
         <staff>2</staff>
       </note>
+      <sound tempo="73.7" />
       <note>
         <pitch>
           <step>B</step>

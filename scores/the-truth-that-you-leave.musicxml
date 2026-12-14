@@ -6,8 +6,9 @@
   <movement-title>你离开的真相 · 人人钢琴网 · 听校版</movement-title>
   <identification>
     <creator type="composer">Pianoboy 高至豪</creator>
+    <source>全曲录音校准 · Pianoboy 高至豪 https://www.youtube.com/watch?v=u6FcPuCs57o</source>
     <miscellaneous>
-      <miscellaneous-field name="pianolens-review:segments"></miscellaneous-field>
+      <miscellaneous-field name="pianolens-review:original" />
     </miscellaneous>
   </identification>
   <part-list>
@@ -8955,17 +8956,6 @@
       </note>
       <note>
         <pitch>
-          <step>F</step>
-          <octave>4</octave>
-        </pitch>
-        <duration>12</duration>
-        <voice>1</voice>
-        <type>eighth</type>
-        <staff>1</staff>
-      </note>
-      <note>
-        <chord />
-        <pitch>
           <step>D</step>
           <octave>5</octave>
         </pitch>
@@ -8985,17 +8975,6 @@
         <staff>1</staff>
       </note>
       <note>
-        <pitch>
-          <step>D</step>
-          <octave>4</octave>
-        </pitch>
-        <duration>12</duration>
-        <voice>1</voice>
-        <type>eighth</type>
-        <staff>1</staff>
-      </note>
-      <note>
-        <chord />
         <pitch>
           <step>B</step>
           <alter>-1</alter>
@@ -9403,10 +9382,7 @@
         <staff>1</staff>
       </note>
       <note>
-        <pitch>
-          <step>D</step>
-          <octave>4</octave>
-        </pitch>
+        <rest />
         <duration>12</duration>
         <voice>1</voice>
         <type>eighth</type>
@@ -19141,11 +19117,11 @@
         <direction-type>
           <metronome>
             <beat-unit>quarter</beat-unit>
-            <per-minute>82</per-minute>
+            <per-minute>77</per-minute>
           </metronome>
         </direction-type>
         <staff>1</staff>
-        <sound tempo="82" />
+        <sound tempo="77" />
       </direction>
       <direction placement="above">
         <direction-type>
@@ -19223,6 +19199,7 @@
         <type>eighth</type>
         <staff>1</staff>
       </note>
+      <sound tempo="101.5" />
       <note>
         <pitch>
           <step>B</step>
@@ -19233,6 +19210,7 @@
         <type>quarter</type>
         <staff>1</staff>
       </note>
+      <sound tempo="76.9" />
       <note>
         <pitch>
           <step>C</step>

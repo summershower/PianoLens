@@ -6,9 +6,9 @@
   <movement-title>天使爱美丽 · Amélie · 原声听校版</movement-title>
   <identification>
     <creator type="composer">Yann Tiersen</creator>
-    <source>《天使爱美丽》2001 年原声带第 3 轨。参考 Ian Chard 的钢琴转写及 Yann Tiersen 的录音整理。</source>
+    <source>《天使爱美丽》2001 年原声带第 3 轨。参考 Ian Chard 的钢琴转写及 Yann Tiersen 的录音整理。全曲录音校准 · Yann Tiersen https://www.youtube.com/watch?v=znfYwABeSZ0</source>
     <miscellaneous>
-      <miscellaneous-field name="pianolens-review:segments"></miscellaneous-field>
+      <miscellaneous-field name="pianolens-review:original" />
     </miscellaneous>
   </identification>
   <part-list>
@@ -600,6 +600,7 @@
       </note>
     </measure>
     <measure number="5">
+      <sound tempo="98.77" />
       <note>
         <rest />
         <duration>12</duration>
@@ -1366,6 +1367,7 @@
       </note>
     </measure>
     <measure number="9">
+      <sound tempo="100" />
       <note>
         <rest />
         <duration>12</duration>
@@ -1961,6 +1963,7 @@
       </note>
     </measure>
     <measure number="12">
+      <sound tempo="96.8" />
       <note>
         <rest />
         <duration>12</duration>
@@ -2098,6 +2101,7 @@
         <type>eighth</type>
         <staff>2</staff>
       </note>
+      <sound tempo="78.8" />
       <note>
         <pitch>
           <step>F</step>
@@ -2140,6 +2144,7 @@
         </direction-type>
         <staff>1</staff>
       </direction>
+      <sound tempo="99.5" />
       <note>
         <pitch>
           <step>E</step>
@@ -3684,6 +3689,7 @@
         </direction-type>
         <staff>1</staff>
       </direction>
+      <sound tempo="100.6" />
       <note>
         <pitch>
           <step>B</step>
@@ -5738,11 +5744,11 @@
         <direction-type>
           <metronome>
             <beat-unit>quarter</beat-unit>
-            <per-minute>79</per-minute>
+            <per-minute>90</per-minute>
           </metronome>
         </direction-type>
         <staff>1</staff>
-        <sound tempo="79" />
+        <sound tempo="90" />
       </direction>
       <note>
         <pitch>
@@ -5844,6 +5850,7 @@
         <type>16th</type>
         <staff>1</staff>
       </note>
+      <sound tempo="70" />
       <note>
         <pitch>
           <step>D</step>
@@ -5884,6 +5891,7 @@
         <type>16th</type>
         <staff>1</staff>
       </note>
+      <sound tempo="55.6" />
       <note>
         <pitch>
           <step>A</step>
@@ -6030,16 +6038,16 @@
     <measure number="29">
       <direction placement="above">
         <direction-type>
-          <words>a tempo</words>
+          <words>poco accel.</words>
         </direction-type>
         <direction-type>
           <metronome>
             <beat-unit>quarter</beat-unit>
-            <per-minute>97</per-minute>
+            <per-minute>56</per-minute>
           </metronome>
         </direction-type>
         <staff>1</staff>
-        <sound tempo="97" />
+        <sound tempo="56" />
       </direction>
       <direction placement="above">
         <direction-type>
@@ -6062,6 +6070,7 @@
         <type>eighth</type>
         <staff>1</staff>
       </note>
+      <sound tempo="88.8" />
       <note>
         <pitch>
           <step>G</step>
@@ -6252,6 +6261,7 @@
       </note>
     </measure>
     <measure number="30">
+      <sound tempo="94.1" />
       <note>
         <rest />
         <duration>12</duration>
@@ -6650,6 +6660,7 @@
       </note>
     </measure>
     <measure number="32">
+      <sound tempo="95.3" />
       <note>
         <rest />
         <duration>12</duration>
@@ -7018,6 +7029,7 @@
       </note>
     </measure>
     <measure number="34">
+      <sound tempo="98.7" />
       <note>
         <rest />
         <duration>12</duration>
@@ -7416,6 +7428,7 @@
       </note>
     </measure>
     <measure number="36">
+      <sound tempo="95.8" />
       <note>
         <rest />
         <duration>12</duration>
@@ -7553,6 +7566,7 @@
         <type>eighth</type>
         <staff>2</staff>
       </note>
+      <sound tempo="83.4" />
       <note>
         <pitch>
           <step>F</step>
@@ -7587,6 +7601,7 @@
       </note>
     </measure>
     <measure number="37">
+      <sound tempo="99.38" />
       <note>
         <pitch>
           <step>E</step>
@@ -8273,6 +8288,7 @@
         </direction-type>
         <staff>1</staff>
       </direction>
+      <sound tempo="100" />
       <note>
         <pitch>
           <step>B</step>
@@ -10313,6 +10329,7 @@
       </note>
     </measure>
     <measure number="49">
+      <sound tempo="101.5" />
       <note>
         <pitch>
           <step>B</step>
@@ -11198,11 +11215,11 @@
         <direction-type>
           <metronome>
             <beat-unit>quarter</beat-unit>
-            <per-minute>36</per-minute>
+            <per-minute>77</per-minute>
           </metronome>
         </direction-type>
         <staff>1</staff>
-        <sound tempo="36" />
+        <sound tempo="77" />
       </direction>
       <direction placement="below">
         <direction-type>
@@ -11270,6 +11287,7 @@
         <type>16th</type>
         <staff>1</staff>
       </note>
+      <sound tempo="59.2" />
       <note>
         <pitch>
           <step>A</step>
@@ -11310,6 +11328,7 @@
         <type>16th</type>
         <staff>1</staff>
       </note>
+      <sound tempo="39.5" />
       <note>
         <pitch>
           <step>D</step>
@@ -11330,6 +11349,7 @@
         <type>16th</type>
         <staff>1</staff>
       </note>
+      <sound tempo="27.8" />
       <note>
         <pitch>
           <step>A</step>
@@ -11350,6 +11370,7 @@
         <type>16th</type>
         <staff>1</staff>
       </note>
+      <sound tempo="12.7" />
       <note>
         <pitch>
           <step>A</step>
@@ -11360,6 +11381,7 @@
         <type>16th</type>
         <staff>1</staff>
       </note>
+      <sound tempo="10.3" />
       <note>
         <pitch>
           <step>G</step>

@@ -101,7 +101,8 @@ assert.equal(prelude.notes.at(-1).end, 171)
 
 const rainy = read('rainy-morning', 19)
 assert.equal(rainy.length, 57)
-assert.equal(rainy.bars[0].bpm, 80)
+assert.equal(rainy.bars[0].bpm, 44)
+assert.equal(rainy.bpmAt(0.5), 79)
 assert.equal(rainy.notes.find((n) => n.t === 2.5).end, 6)
 assert.equal(rainy.bars[8].events[0].filter((e) => e.triplet).length, 3)
 const run = rainy.bars[11].events[0]
@@ -112,7 +113,7 @@ assert.deepEqual(
 assert.equal(run[3].pitches[0].acc, 'natural')
 assert.equal(run[6].pitches.length, 0)
 assert.equal(run[6].len, 1)
-assert.equal(rainy.bars[12].bpm, 96)
+assert.equal(rainy.bars[12].bpm, 90)
 assert.deepEqual(
   rainy.notes
     .filter((n) => n.h === 1 && n.t >= 36 && n.t % 3 === 0)
@@ -199,8 +200,13 @@ const truth = read('the-truth-that-you-leave', 115)
 assert.equal(truth.length, 460)
 assert.deepEqual(
   truth.bars.filter((b) => b.tempo).map((b) => [b.idx + 1, b.bpm]),
-  [[1, 127], [113, 119], [114, 96], [115, 82]],
+  [[1, 127], [113, 119], [114, 96], [115, 77]],
 )
+assert.deepEqual(
+  truth.bars[55].events[0].flatMap((e) => e.pitches.map((p) => p.midi)),
+  [74, 72, 70, 69],
+)
+assert.equal(truth.bars[58].events[0].at(-1).pitches.length, 0)
 // The second pass through the segno ends after bar 55.
 const passage = (start) =>
   truth.notes
@@ -249,6 +255,21 @@ assert.deepEqual(
 )
 assert.ok(Math.abs(endTheme.bars[31].seconds - 104.5) < 0.2)
 assert.ok(Math.abs(endTheme.seconds - 164) < 1)
+for (const bar of [3, 33]) {
+  const secondBeat = endTheme.bars[bar - 1].start + 1
+  assert.deepEqual(
+    endTheme.notes.filter((n) => n.h === 0 && n.t === secondBeat).map((n) => n.midi),
+    [74, 79, 86],
+  )
+}
+// In bar 29 F5 strikes again while A5 and C6 continue ringing.
+const restrike = endTheme.bars[28].start
+assert.deepEqual(
+  endTheme.notes.filter((n) => n.t === restrike).map((n) => n.midi),
+  [77],
+)
+for (const key of [81, 84])
+  assert.ok(endTheme.notes.some((n) => n.midi === key && n.t < restrike && n.end === restrike + 2))
 // At the handoff, the right hand sustains G5 but releases B4 for the left.
 const handoff = endTheme.bars[22].start
 assert.deepEqual(
@@ -288,6 +309,20 @@ assert.deepEqual(pitchesAtBar(52, 0).slice(-2), [[93], [91]])
 assert.deepEqual(pitchesAtBar(53, 0), [[79, 83, 88]])
 assert.deepEqual(pitchesAtBar(53, 1), [[52, 59, 64]])
 assert.ok(comptine.bars.at(-1).events[0][0].fermata)
+
+// Elapsed seconds from the opening attack, including changes inside a bar.
+for (const [score, anchors] of [
+  [rainy, [[1, 0.5, 0.68], [9, 0, 19.6], [13, 0, 28.14], [19, 0, 39.66]]],
+  [truth, [[25, 0, 45.35], [88, 0, 164.44], [115, 1.5, 217.34], [115, 3, 218.32]]],
+  [endTheme, [[9, 2, 33.86], [29, 0, 93.18], [35, 1.5, 117.3], [45, 0, 158.56]]],
+  [comptine, [[29, 0, 68.2], [37, 0, 88.7], [52, 3, 127.5], [52, 3.75, 129.76], [53, 0, 131.22]]],
+]) {
+  for (const [bar, offset, seconds] of anchors) {
+    const t = score.bars[bar - 1].start + offset
+    assert.ok(Math.abs(score.time(t) - seconds) < 0.1, score.title + ' bar ' + bar)
+    assert.ok(Math.abs(score.beat(score.time(t)) - t) < 1e-7)
+  }
+}
 
 const passacaglia = read('passacaglia', 74)
 assert.equal(passacaglia.bars[0].bpm, 130)
