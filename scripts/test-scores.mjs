@@ -78,6 +78,30 @@ assert.equal(otouto.notes.find((n) => n.h === 1 && n.t === 71.5).end, 74)
 assert.equal(otouto.bars[7].clefs[0], 'bass')
 assert.equal(otouto.bars[9].clefs[0], 'treble')
 assert.equal(otouto.notes.find((n) => n.h === 0 && n.t === 82.5).end, 85.5)
+const otoutoKeys = (t, h) =>
+  otouto.notes.filter((n) => n.t === t && n.h === h).map((n) => n.midi)
+assert.deepEqual(otoutoKeys(9, 1), [46])
+// The upper-register pickups last an eighth, twice as long as the opening one.
+assert.equal(otouto.times[0], 0.75)
+for (const start of [36, 44]) {
+  const pickup = otouto.notes.find((n) => n.h === 0 && n.t === start + 0.5)
+  assert.equal(pickup.midi, 70)
+  assert.equal(pickup.end, start + 1)
+  assert.deepEqual(otoutoKeys(start + 1, 0), [82])
+}
+assert.deepEqual(otoutoKeys(47, 1), [55])
+assert.deepEqual(otoutoKeys(47.5, 1), [60])
+assert.deepEqual(otoutoKeys(82.5, 1), [46, 58])
+assert.deepEqual(otoutoKeys(91, 0), [67, 79])
+// Piano Solo, Disc 1 track 21. Times are relative to the first audible note.
+for (const [t, seconds] of [
+  [9, 7.82], [36.5, 33.3], [44.5, 40.74], [48.75, 44.64],
+  [52, 47.68], [71.5, 65.72], [74, 67.54], [82.5, 75.48],
+  [85.5, 77.7], [91, 82.94], [96, 87.92],
+]) {
+  assert.ok(Math.abs(otouto.time(t) - otouto.time(0.75) - seconds) < 0.1)
+  assert.ok(Math.abs(otouto.beat(otouto.time(t)) - t) < 1e-7)
+}
 
 const prelude = read('we-are-not-alone', 60)
 assert.equal(prelude.length, 180)
