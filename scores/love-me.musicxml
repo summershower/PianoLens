@@ -7,7 +7,7 @@
   <identification>
     <creator type="composer">Yiruma</creator>
     <creator type="arranger">김현영</creator>
-    <source>LOVE ME · pp. 78–81</source>
+    <source>LOVE ME · pp. 78–81 · Checked against STOMP MUSIC, The Very Best of Yiruma, CD 1, track 5 · https://www.youtube.com/watch?v=t7OuiLCrp-Y</source>
   </identification>
   <part-list>
     <score-part id="P1">
@@ -40,11 +40,11 @@
         <direction-type>
           <metronome>
             <beat-unit>quarter</beat-unit>
-            <per-minute>68</per-minute>
+            <per-minute>64</per-minute>
           </metronome>
         </direction-type>
         <staff>1</staff>
-        <sound tempo="68" />
+        <sound tempo="64" />
       </direction>
       <direction placement="below">
         <direction-type>
@@ -193,6 +193,7 @@
       </note>
     </measure>
     <measure number="2">
+      <sound tempo="70.4" />
       <note>
         <pitch>
           <step>E</step>
@@ -595,6 +596,7 @@
       </note>
     </measure>
     <measure number="5">
+      <sound tempo="71.4" />
       <note>
         <pitch>
           <step>B</step>
@@ -711,6 +713,7 @@
       </note>
     </measure>
     <measure number="6">
+      <sound tempo="68.2" />
       <note>
         <pitch>
           <step>G</step>
@@ -824,6 +827,7 @@
       </note>
     </measure>
     <measure number="7">
+      <sound tempo="72.7" />
       <attributes>
         <clef number="2">
           <sign>F</sign>
@@ -967,6 +971,7 @@
       </note>
     </measure>
     <measure number="8">
+      <sound tempo="63.3" />
       <note>
         <pitch>
           <step>G</step>
@@ -991,6 +996,7 @@
         <type>eighth</type>
         <staff>1</staff>
       </note>
+      <sound tempo="46.9" />
       <note>
         <pitch>
           <step>G</step>
@@ -1001,6 +1007,7 @@
         <type>eighth</type>
         <staff>1</staff>
       </note>
+      <sound tempo="71.4" />
       <note>
         <pitch>
           <step>F</step>
@@ -1055,16 +1062,6 @@
           <beat-type>4</beat-type>
         </time>
       </attributes>
-      <direction placement="above">
-        <direction-type>
-          <metronome>
-            <beat-unit>quarter</beat-unit>
-            <per-minute>57</per-minute>
-          </metronome>
-        </direction-type>
-        <staff>1</staff>
-        <sound tempo="57" />
-      </direction>
       <note>
         <pitch>
           <step>A</step>
@@ -1075,6 +1072,7 @@
         <type>quarter</type>
         <staff>1</staff>
       </note>
+      <sound tempo="55.6" />
       <note>
         <pitch>
           <step>B</step>
@@ -1107,22 +1105,13 @@
       </note>
     </measure>
     <measure number="10">
+      <sound tempo="75.5" />
       <attributes>
         <time>
           <beats>4</beats>
           <beat-type>4</beat-type>
         </time>
       </attributes>
-      <direction placement="above">
-        <direction-type>
-          <metronome>
-            <beat-unit>quarter</beat-unit>
-            <per-minute>76</per-minute>
-          </metronome>
-        </direction-type>
-        <staff>1</staff>
-        <sound tempo="76" />
-      </direction>
       <direction placement="below">
         <direction-type>
           <dynamics>
@@ -1654,6 +1643,7 @@
       </note>
     </measure>
     <measure number="13">
+      <sound tempo="68" />
       <attributes>
         <clef number="2">
           <sign>F</sign>
@@ -1691,6 +1681,7 @@
         <type>eighth</type>
         <staff>1</staff>
       </note>
+      <sound tempo="56.6" />
       <note>
         <pitch>
           <step>A</step>
@@ -1887,6 +1878,7 @@
       </note>
     </measure>
     <measure number="14">
+      <sound tempo="74.6" />
       <note>
         <pitch>
           <step>A</step>
@@ -2046,6 +2038,7 @@
       </note>
     </measure>
     <measure number="15">
+      <sound tempo="75.9" />
       <note>
         <pitch>
           <step>A</step>
@@ -2437,16 +2430,7 @@
       </note>
     </measure>
     <measure number="17">
-      <direction placement="above">
-        <direction-type>
-          <metronome>
-            <beat-unit>quarter</beat-unit>
-            <per-minute>61</per-minute>
-          </metronome>
-        </direction-type>
-        <staff>1</staff>
-        <sound tempo="61" />
-      </direction>
+      <sound tempo="71.6" />
       <note>
         <pitch>
           <step>C</step>
@@ -2536,6 +2520,7 @@
         <type>eighth</type>
         <staff>2</staff>
       </note>
+      <sound tempo="54.3" />
       <note>
         <pitch>
           <step>D</step>
@@ -2569,16 +2554,7 @@
       </note>
     </measure>
     <measure number="18">
-      <direction placement="above">
-        <direction-type>
-          <metronome>
-            <beat-unit>quarter</beat-unit>
-            <per-minute>76</per-minute>
-          </metronome>
-        </direction-type>
-        <staff>1</staff>
-        <sound tempo="76" />
-      </direction>
+      <sound tempo="75.5" />
       <note>
         <pitch>
           <step>F</step>
@@ -2775,6 +2751,7 @@
       </note>
     </measure>
     <measure number="19">
+      <sound tempo="77.9" />
       <note>
         <pitch>
           <step>A</step>
@@ -2976,8 +2953,8 @@
       </note>
       <note>
         <pitch>
-          <step>F</step>
-          <octave>3</octave>
+          <step>A</step>
+          <octave>2</octave>
         </pitch>
         <duration>12</duration>
         <voice>3</voice>
@@ -3177,6 +3154,7 @@
       </note>
     </measure>
     <measure number="21">
+      <sound tempo="77" />
       <direction placement="below">
         <direction-type>
           <dynamics>
@@ -3371,6 +3349,7 @@
       </note>
     </measure>
     <measure number="22">
+      <sound tempo="78.4" />
       <note>
         <pitch>
           <step>A</step>
@@ -3548,6 +3527,7 @@
       </note>
     </measure>
     <measure number="23">
+      <sound tempo="79.5" />
       <note>
         <pitch>
           <step>C</step>
@@ -3734,6 +3714,7 @@
       </note>
     </measure>
     <measure number="24">
+      <sound tempo="77.4" />
       <note>
         <pitch>
           <step>D</step>
@@ -3915,6 +3896,7 @@
       </note>
     </measure>
     <measure number="25">
+      <sound tempo="74.1" />
       <direction placement="below">
         <direction-type>
           <dynamics>
@@ -4100,6 +4082,7 @@
       </note>
     </measure>
     <measure number="26">
+      <sound tempo="78.9" />
       <note>
         <pitch>
           <step>A</step>
@@ -4341,6 +4324,7 @@
       </note>
     </measure>
     <measure number="27">
+      <sound tempo="76.9" />
       <note>
         <pitch>
           <step>A</step>
@@ -4912,7 +4896,7 @@
       </note>
       <note>
         <pitch>
-          <step>D</step>
+          <step>E</step>
           <octave>5</octave>
         </pitch>
         <duration>12</duration>
@@ -5098,6 +5082,7 @@
       </note>
     </measure>
     <measure number="30">
+      <sound tempo="78.5" />
       <direction placement="below">
         <direction-type>
           <dynamics>
@@ -5272,6 +5257,7 @@
       </note>
     </measure>
     <measure number="31">
+      <sound tempo="77.4" />
       <note>
         <pitch>
           <step>C</step>
@@ -5467,16 +5453,6 @@
       </note>
     </measure>
     <measure number="32">
-      <direction placement="above">
-        <direction-type>
-          <metronome>
-            <beat-unit>quarter</beat-unit>
-            <per-minute>63</per-minute>
-          </metronome>
-        </direction-type>
-        <staff>1</staff>
-        <sound tempo="63" />
-      </direction>
       <direction placement="below">
         <direction-type>
           <dynamics>
@@ -5558,6 +5534,7 @@
         <type>quarter</type>
         <staff>1</staff>
       </note>
+      <sound tempo="60" />
       <note>
         <pitch>
           <step>F</step>
@@ -5617,6 +5594,7 @@
       </note>
     </measure>
     <measure number="33">
+      <sound tempo="75" />
       <note>
         <pitch>
           <step>C</step>
@@ -5637,6 +5615,7 @@
         <type>eighth</type>
         <staff>1</staff>
       </note>
+      <sound tempo="58.4" />
       <note>
         <pitch>
           <step>A</step>
@@ -5668,6 +5647,7 @@
         <type>eighth</type>
         <staff>1</staff>
       </note>
+      <sound tempo="38.8" />
       <note>
         <pitch>
           <step>F</step>
@@ -5743,22 +5723,13 @@
       </note>
     </measure>
     <measure number="34">
+      <sound tempo="69.4" />
       <attributes>
         <clef number="2">
           <sign>G</sign>
           <line>2</line>
         </clef>
       </attributes>
-      <direction placement="above">
-        <direction-type>
-          <metronome>
-            <beat-unit>quarter</beat-unit>
-            <per-minute>68</per-minute>
-          </metronome>
-        </direction-type>
-        <staff>1</staff>
-        <sound tempo="68" />
-      </direction>
       <direction placement="below">
         <direction-type>
           <dynamics>
@@ -5929,6 +5900,7 @@
       </note>
     </measure>
     <measure number="35">
+      <sound tempo="78.9" />
       <note>
         <pitch>
           <step>G</step>
@@ -6011,6 +5983,7 @@
         <type>eighth</type>
         <staff>1</staff>
       </note>
+      <sound tempo="57.7" />
       <note>
         <pitch>
           <step>E</step>
@@ -6100,6 +6073,7 @@
       </note>
     </measure>
     <measure number="36">
+      <sound tempo="74.5" />
       <note>
         <pitch>
           <step>E</step>
@@ -6377,6 +6351,7 @@
       </note>
     </measure>
     <measure number="38">
+      <sound tempo="72.4" />
       <note>
         <pitch>
           <step>B</step>
@@ -6624,6 +6599,7 @@
       </note>
     </measure>
     <measure number="40">
+      <sound tempo="76.7" />
       <attributes>
         <clef number="2">
           <sign>F</sign>
@@ -6767,6 +6743,7 @@
       </note>
     </measure>
     <measure number="41">
+      <sound tempo="71.6" />
       <note>
         <pitch>
           <step>G</step>
@@ -6781,6 +6758,7 @@
           <tied type="stop" />
         </notations>
       </note>
+      <sound tempo="52.6" />
       <note>
         <pitch>
           <step>D</step>
@@ -6801,6 +6779,7 @@
         <type>eighth</type>
         <staff>1</staff>
       </note>
+      <sound tempo="115.4" />
       <note>
         <pitch>
           <step>F</step>
@@ -6849,22 +6828,13 @@
       </note>
     </measure>
     <measure number="42">
+      <sound tempo="68.2" />
       <attributes>
         <time>
           <beats>3</beats>
           <beat-type>4</beat-type>
         </time>
       </attributes>
-      <direction placement="above">
-        <direction-type>
-          <metronome>
-            <beat-unit>quarter</beat-unit>
-            <per-minute>57</per-minute>
-          </metronome>
-        </direction-type>
-        <staff>1</staff>
-        <sound tempo="57" />
-      </direction>
       <note>
         <pitch>
           <step>A</step>
@@ -6875,6 +6845,7 @@
         <type>quarter</type>
         <staff>1</staff>
       </note>
+      <sound tempo="55" />
       <note>
         <pitch>
           <step>B</step>
@@ -6907,22 +6878,13 @@
       </note>
     </measure>
     <measure number="43">
+      <sound tempo="77.5" />
       <attributes>
         <time>
           <beats>4</beats>
           <beat-type>4</beat-type>
         </time>
       </attributes>
-      <direction placement="above">
-        <direction-type>
-          <metronome>
-            <beat-unit>quarter</beat-unit>
-            <per-minute>76</per-minute>
-          </metronome>
-        </direction-type>
-        <staff>1</staff>
-        <sound tempo="76" />
-      </direction>
       <direction placement="below">
         <direction-type>
           <dynamics>
@@ -7257,6 +7219,7 @@
       </note>
     </measure>
     <measure number="45">
+      <sound tempo="75.8" />
       <note>
         <grace />
         <pitch>
@@ -7447,6 +7410,7 @@
       </note>
     </measure>
     <measure number="46">
+      <sound tempo="73.7" />
       <note>
         <grace />
         <pitch>
@@ -7615,6 +7579,7 @@
       </note>
     </measure>
     <measure number="47">
+      <sound tempo="76.4" />
       <note>
         <pitch>
           <step>A</step>
@@ -7774,6 +7739,7 @@
       </note>
     </measure>
     <measure number="48">
+      <sound tempo="78.4" />
       <note>
         <pitch>
           <step>A</step>
@@ -7932,6 +7898,7 @@
       </note>
     </measure>
     <measure number="49">
+      <sound tempo="77.4" />
       <direction placement="below">
         <direction-type>
           <dynamics>
@@ -8165,16 +8132,7 @@
       </note>
     </measure>
     <measure number="50">
-      <direction placement="above">
-        <direction-type>
-          <metronome>
-            <beat-unit>quarter</beat-unit>
-            <per-minute>61</per-minute>
-          </metronome>
-        </direction-type>
-        <staff>1</staff>
-        <sound tempo="61" />
-      </direction>
+      <sound tempo="72.7" />
       <note>
         <pitch>
           <step>C</step>
@@ -8189,6 +8147,7 @@
           <tied type="stop" />
         </notations>
       </note>
+      <sound tempo="31.3" />
       <note>
         <rest />
         <duration>12</duration>
@@ -8196,6 +8155,7 @@
         <type>eighth</type>
         <staff>1</staff>
       </note>
+      <sound tempo="87.9" />
       <note>
         <pitch>
           <step>C</step>
@@ -8206,6 +8166,7 @@
         <type>eighth</type>
         <staff>1</staff>
       </note>
+      <sound tempo="53.6" />
       <note>
         <pitch>
           <step>E</step>
@@ -8264,6 +8225,7 @@
         <type>eighth</type>
         <staff>2</staff>
       </note>
+      <sound tempo="53.5" />
       <note>
         <pitch>
           <step>D</step>
@@ -8297,16 +8259,7 @@
       </note>
     </measure>
     <measure number="51">
-      <direction placement="above">
-        <direction-type>
-          <metronome>
-            <beat-unit>quarter</beat-unit>
-            <per-minute>76</per-minute>
-          </metronome>
-        </direction-type>
-        <staff>1</staff>
-        <sound tempo="76" />
-      </direction>
+      <sound tempo="76.9" />
       <note>
         <pitch>
           <step>F</step>
@@ -8533,6 +8486,7 @@
       </note>
     </measure>
     <measure number="52">
+      <sound tempo="96.8" />
       <note>
         <pitch>
           <step>A</step>
@@ -8611,6 +8565,7 @@
           <tied type="start" />
         </notations>
       </note>
+      <sound tempo="66.7" />
       <note>
         <pitch>
           <step>A</step>
@@ -8764,8 +8719,8 @@
       </note>
       <note>
         <pitch>
-          <step>F</step>
-          <octave>3</octave>
+          <step>A</step>
+          <octave>2</octave>
         </pitch>
         <duration>12</duration>
         <voice>3</voice>
@@ -8774,6 +8729,7 @@
       </note>
     </measure>
     <measure number="53">
+      <sound tempo="80" />
       <note>
         <pitch>
           <step>A</step>
@@ -8965,6 +8921,7 @@
       </note>
     </measure>
     <measure number="54">
+      <sound tempo="76.9" />
       <direction placement="below">
         <direction-type>
           <dynamics>
@@ -9159,6 +9116,7 @@
       </note>
     </measure>
     <measure number="55">
+      <sound tempo="84" />
       <note>
         <pitch>
           <step>A</step>
@@ -9248,6 +9206,7 @@
         <type>eighth</type>
         <staff>1</staff>
       </note>
+      <sound tempo="60" />
       <note>
         <pitch>
           <step>C</step>
@@ -9335,6 +9294,7 @@
       </note>
     </measure>
     <measure number="56">
+      <sound tempo="80" />
       <note>
         <pitch>
           <step>C</step>
@@ -9531,6 +9491,7 @@
       </note>
     </measure>
     <measure number="57">
+      <sound tempo="78.9" />
       <note>
         <pitch>
           <step>D</step>
@@ -9712,6 +9673,7 @@
       </note>
     </measure>
     <measure number="58">
+      <sound tempo="80.4" />
       <direction placement="below">
         <direction-type>
           <dynamics>
@@ -9790,6 +9752,7 @@
         <type>eighth</type>
         <staff>1</staff>
       </note>
+      <sound tempo="60" />
       <note>
         <pitch>
           <step>E</step>
@@ -9906,6 +9869,7 @@
       </note>
     </measure>
     <measure number="59">
+      <sound tempo="80" />
       <note>
         <pitch>
           <step>A</step>
@@ -10147,6 +10111,7 @@
       </note>
     </measure>
     <measure number="60">
+      <sound tempo="78.4" />
       <note>
         <pitch>
           <step>A</step>
@@ -10399,6 +10364,7 @@
       </note>
     </measure>
     <measure number="61">
+      <sound tempo="83.4" />
       <direction placement="below">
         <direction-type>
           <dynamics>
@@ -10546,6 +10512,7 @@
         <type>eighth</type>
         <staff>1</staff>
       </note>
+      <sound tempo="66.7" />
       <note>
         <pitch>
           <step>A</step>
@@ -10655,6 +10622,7 @@
       </note>
     </measure>
     <measure number="62">
+      <sound tempo="78.4" />
       <note>
         <grace />
         <pitch>
@@ -10718,7 +10686,7 @@
       </note>
       <note>
         <pitch>
-          <step>D</step>
+          <step>E</step>
           <octave>5</octave>
         </pitch>
         <duration>12</duration>
@@ -11273,16 +11241,7 @@
       </note>
     </measure>
     <measure number="65">
-      <direction placement="above">
-        <direction-type>
-          <metronome>
-            <beat-unit>quarter</beat-unit>
-            <per-minute>63</per-minute>
-          </metronome>
-        </direction-type>
-        <staff>1</staff>
-        <sound tempo="63" />
-      </direction>
+      <sound tempo="113" />
       <direction placement="below">
         <direction-type>
           <dynamics>
@@ -11342,6 +11301,7 @@
         <type>quarter</type>
         <staff>1</staff>
       </note>
+      <sound tempo="49.2" />
       <note>
         <pitch>
           <step>B</step>
@@ -11364,6 +11324,7 @@
         <type>quarter</type>
         <staff>1</staff>
       </note>
+      <sound tempo="60.8" />
       <note>
         <pitch>
           <step>F</step>
@@ -11419,6 +11380,7 @@
       </note>
     </measure>
     <measure number="66">
+      <sound tempo="73.1" />
       <note>
         <pitch>
           <step>C</step>
@@ -11439,6 +11401,7 @@
         <type>eighth</type>
         <staff>1</staff>
       </note>
+      <sound tempo="53" />
       <note>
         <pitch>
           <step>A</step>
@@ -11470,6 +11433,7 @@
         <type>eighth</type>
         <staff>1</staff>
       </note>
+      <sound tempo="40.5" />
       <note>
         <pitch>
           <step>F</step>
@@ -11545,16 +11509,7 @@
       </note>
     </measure>
     <measure number="67">
-      <direction placement="above">
-        <direction-type>
-          <metronome>
-            <beat-unit>quarter</beat-unit>
-            <per-minute>60</per-minute>
-          </metronome>
-        </direction-type>
-        <staff>1</staff>
-        <sound tempo="60" />
-      </direction>
+      <sound tempo="54.1" />
       <direction placement="below">
         <direction-type>
           <dynamics>
@@ -11620,6 +11575,7 @@
       </note>
     </measure>
     <measure number="68">
+      <sound tempo="55" />
       <note>
         <pitch>
           <step>B</step>
@@ -11641,6 +11597,7 @@
         <type>quarter</type>
         <staff>1</staff>
       </note>
+      <sound tempo="36.13" />
       <note>
         <pitch>
           <step>G</step>
@@ -11677,16 +11634,7 @@
       </note>
     </measure>
     <measure number="69">
-      <direction placement="above">
-        <direction-type>
-          <metronome>
-            <beat-unit>quarter</beat-unit>
-            <per-minute>53</per-minute>
-          </metronome>
-        </direction-type>
-        <staff>1</staff>
-        <sound tempo="53" />
-      </direction>
+      <sound tempo="45.5" />
       <note>
         <pitch>
           <step>C</step>
@@ -11736,6 +11684,7 @@
         <type>eighth</type>
         <staff>1</staff>
       </note>
+      <sound tempo="37.5" />
       <note>
         <pitch>
           <step>A</step>
@@ -11773,6 +11722,7 @@
         <type>eighth</type>
         <staff>2</staff>
       </note>
+      <sound tempo="67.6" />
       <note>
         <pitch>
           <step>C</step>
@@ -11815,16 +11765,7 @@
       </note>
     </measure>
     <measure number="70">
-      <direction placement="above">
-        <direction-type>
-          <metronome>
-            <beat-unit>quarter</beat-unit>
-            <per-minute>43</per-minute>
-          </metronome>
-        </direction-type>
-        <staff>1</staff>
-        <sound tempo="43" />
-      </direction>
+      <sound tempo="26.4" />
       <direction placement="below">
         <direction-type>
           <dynamics>

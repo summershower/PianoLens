@@ -23,11 +23,11 @@
 | [Comptine d’un autre été : L’après-midi（天使爱美丽）](https://summershower.github.io/PianoLens/#score=comptine-dun-autre-ete) | 53 | 100 |
 | [Passacaglia（帕萨卡利亚变奏）](https://summershower.github.io/PianoLens/#score=passacaglia) | 74 | 130（分段听校） |
 | [For River (Ending Version)（去月球）](https://summershower.github.io/PianoLens/#score=for-river) | 118 | 45（自由速度） |
-| [Love Me（Yiruma）](https://summershower.github.io/PianoLens/#score=love-me) | 70 | 68 |
-| [Do You?（Yiruma）](https://summershower.github.io/PianoLens/#score=do-you) | 60 | 60 |
-| [Kiss the Rain（Yiruma）](https://summershower.github.io/PianoLens/#score=kiss-the-rain) | 68 | 65 |
-| [River Flows in You（Yiruma）](https://summershower.github.io/PianoLens/#score=river-flows-in-you) | 46 | 75 |
-| [May Be（Yiruma）](https://summershower.github.io/PianoLens/#score=may-be) | 98 | 110 |
+| [Love Me（Yiruma）](https://summershower.github.io/PianoLens/#score=love-me) | 70 | 64 |
+| [Do You?（Yiruma）](https://summershower.github.io/PianoLens/#score=do-you) | 60 | 57 |
+| [Kiss the Rain（Yiruma）](https://summershower.github.io/PianoLens/#score=kiss-the-rain) | 68 | 58 |
+| [River Flows in You（Yiruma）](https://summershower.github.io/PianoLens/#score=river-flows-in-you) | 46 | 64 |
+| [May Be（Yiruma）](https://summershower.github.io/PianoLens/#score=may-be) | 98 | 75 |
 | [卡农（George Winston 版）](https://summershower.github.io/PianoLens/#score=canon) | 93 | 72 |
 | [空之光](https://summershower.github.io/PianoLens/#score=sky) | 60 | 130 |
 
@@ -53,13 +53,15 @@
 
 ### Yiruma 练习版
 
-前三首依据第三方合集的实际页序录入。五首都按谱检查了音高、时值、调号、八度和双手同键，结合下列专辑的公开试听片段估计分段速度。播放器的原速指练习谱标记的速度。力度、分手、延长和装饰音时长为练习用近似值，未逐音比对作曲家出版谱，也未模拟连续踏板。
+五首都对照 [STOMP MUSIC 发布的《The Very Best of Yiruma》原始录音合集](https://www.youtube.com/watch?v=t7OuiLCrp-Y)第一张唱片校准。按下方曲目顺序，分别对应第 5、10、17、6、4 轨。前三首以第三方合集为底谱，另两首来源见下方。保留练习谱的小节编号，在整首录音中对齐触键时间，复核了有明显差异的音高、和弦和八度。
 
-- [Love Me](https://music.apple.com/us/album/love-me/1436677753?i=1436677760) 取自第 78–81 页，编曲 김현영。F 大调，约 3 分 57 秒。第 9、42 小节只有三拍，下一小节回到四拍。第 13 小节右手后三连音长短不同，左手用延音线标明保持的音。第 29、62 小节开头四个小音符依次弹出。
-- [Do You?](https://music.apple.com/us/album/do-you/1437494598?i=1437494610) 取自第 57–59 页，沿用谱上署名 Oasis & Yiruma，编曲 임미진。G 大调，约 4 分 05 秒。保留前八小节。第 9 小节左手从低音谱号转为高音谱号，第 10 小节恢复低音谱号。第 19 小节最后一拍右手三连音与左手一起起拍。
-- [Kiss the Rain](https://music.apple.com/us/album/kiss-the-rain/1437481261?i=1437481268) 取自第 102–105 页，约 4 分 14 秒。第 1 小节是弱起，一拍内先休止一个十六分音符，再弹三个音。第 57 小节从降 A 大调转为 A 大调。第 67 小节为 3/4 拍，最后一小节回到 4/4 拍。高八度标记已计入实际音高。
-- [River Flows in You](https://music.apple.com/us/album/river-flows-in-you/1436677753?i=1436677761) 采用 [Harfentreffen 收录的两页钢琴谱](https://harfentreffen.de/wp-content/uploads/2016/09/Yiruma_-_River_Flows_in_You_original_score.pdf)。A 大调，按谱从 75 BPM 开始，约 2 分 47 秒。保留第 17–19 小节附点十六分音符与三十二分音符的长短变化。第 31、33 小节第二拍有两个连续倚音。该谱的段落与自由速度和专辑录音有差异。
-- [May Be](https://music.apple.com/us/album/may-be/1436677753?i=1436677759) 采用 [Everyone Piano 五页谱](https://www.everyonepiano.cn/Music-2242.html)。降 D 大调，约 3 分 55 秒。原谱 66 小节依次播放第 1–19、2–18、20–37、2–16、38–66 小节。展开后第 20、55 小节回到主题，第 37 小节进第二结尾，第 70 小节进入尾声。可从第 39 小节练习右手高八度音型。
+曲谱库的 BPM 是开头的速度。播放设为 100% 时跟随录音的分段速度，慢放时同比例拉长。谱面只印起始速度，其余变速写入 MusicXML 的播放标记。原速时长包含谱首休止和估算的尾音，不含专辑曲间静音。踏板、力度、装饰音和自由速度仍有近似，内声部与低音可能受泛音影响。未逐音核验官方出版谱，项目不包含专辑音频。
+
+- [Love Me](https://music.apple.com/us/album/love-me/1436677753?i=1436677760) 取自第 78–81 页，编曲 김현영。F 大调，约 3 分 59 秒。第 9、42 小节只有三拍，下一小节回到四拍。第 13 小节右手后三连音长短不同，左手用延音线标明保持的音。第 29、62 小节开头四个小音符依次弹出，第 3 拍右手为 E5 与 C6。
+- [Do You?](https://music.apple.com/us/album/do-you/1437494598?i=1437494610) 取自第 57–59 页，沿用谱上署名 Oasis & Yiruma，编曲 임미진。G 大调，约 4 分 04 秒。保留前八小节。第 57 小节开头右手为 C5、E5、C6，末尾放慢后再进入下一小节。第 9 小节左手从低音谱号转为高音谱号，第 10 小节恢复低音谱号。第 19 小节最后一拍右手三连音与左手一起起拍。
+- [Kiss the Rain](https://music.apple.com/us/album/kiss-the-rain/1437481261?i=1437481268) 取自第 102–105 页，约 4 分 14 秒。第 1 小节是弱起，一拍内先休止一个十六分音符，再弹三个音。第 49 小节第 4 拍右手为 G4 与降 A5，第 57 小节从降 A 大调转为 A 大调。第 67 小节为 3/4 拍，最后一小节回到 4/4 拍。高八度标记已计入实际音高。
+- [River Flows in You](https://music.apple.com/us/album/river-flows-in-you/1436677753?i=1436677761) 采用 [Harfentreffen 收录的两页钢琴谱](https://harfentreffen.de/wp-content/uploads/2016/09/Yiruma_-_River_Flows_in_You_original_score.pdf)。A 大调，约 3 分 03 秒。保留第 17–19 小节附点十六分音符与三十二分音符的长短变化。第 31、33 小节第二拍有两个连续倚音。第 40 小节右手琶音由 A3 起，第 45 小节第 4 拍和第 46 小节的收束按录音留足时值。
+- [May Be](https://music.apple.com/us/album/may-be/1436677753?i=1436677759) 采用 [Everyone Piano 五页谱](https://www.everyonepiano.cn/Music-2242.html)。降 D 大调，约 3 分 52 秒。原谱 66 小节依次播放第 1–19、2–18、20–37、2–16、38–66 小节。展开后第 20、55 小节回到主题，第 37 小节进第二结尾，第 70 小节进入尾声。第 54 小节右手降 E4 延长后回到主题。第 82–89 小节左手音区上移，第 87–88 小节按录音延续前面的音型。第 97 小节末尾的降 A6 接第 98 小节降 D7。
 
 ### 速度与校谱说明
 

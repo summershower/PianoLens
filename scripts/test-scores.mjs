@@ -384,7 +384,42 @@ assert.equal(kiss.notes[0].midi, 75)
 assert.equal(kiss.bars[55].key, 'Ab')
 assert.equal(kiss.bars[56].key, 'A')
 assert.deepEqual(kiss.bars.slice(-2).map((b) => b.beats), [3, 4])
-assert.equal(flows.bars[0].bpm, 75)
+// CD 1 of STOMP MUSIC's original-recording compilation. Times are relative
+// to the first attack, excluding any leading written rest in the score.
+for (const [score, initial, anchors] of [
+  [love, 64, [[10, 30.9], [29, 92.02], [62, 198.16], [70, 230]]],
+  [doYou, 57, [[9, 31.42], [42, 162.12], [58, 226.6], [60, 237.88]]],
+  [kiss, 58, [[2, 0.78], [10, 32.28], [49, 174.16], [57, 203.1], [68, 247.76]]],
+  [flows, 64, [[5, 15.06], [30, 102.74], [38, 129.48], [46, 167.5]]],
+  [may, 75, [[2, 1.2], [55, 120.24], [82, 182.96], [88, 195.52], [90, 199.84], [98, 224.87]]],
+]) {
+  assert.equal(score.bars[0].bpm, initial)
+  const first = score.time(score.times[0])
+  for (const [measure, seconds] of anchors) {
+    const when = score.bars[measure - 1].seconds - first
+    assert.ok(Math.abs(when - seconds) < 0.12, score.title + ' bar ' + measure)
+  }
+}
+const atBeat = (score, bar, beat, hand) =>
+  score.notes
+    .filter((n) => n.t === score.bars[bar - 1].start + beat && n.h === hand)
+    .map((n) => n.midi)
+    .sort((a, b) => a - b)
+for (const i of [29, 62]) assert.deepEqual(atBeat(love, i, 2, 0), [76, 84])
+assert.deepEqual(atBeat(doYou, 57, 0, 0), [72, 76, 84])
+assert.deepEqual(atBeat(kiss, 49, 3, 0), [67, 80])
+assert.deepEqual(atBeat(flows, 40, 0, 0), [57, 61, 69])
+assert.deepEqual(atBeat(may, 88, 0, 1), [49])
+assert.deepEqual(atBeat(may, 97, 3.5, 0), [92])
+for (const [score, measure, beat, length] of [
+  [may, 54, 1.5, 3.16],
+  [doYou, 57, 3.5, 1.98],
+  [flows, 45, 3, 3.6],
+]) {
+  const t = score.bars[measure - 1].start + beat
+  const next = score.times.find((v) => v > t)
+  assert.ok(Math.abs(score.time(next) - score.time(t) - length) < 0.06)
+}
 assert.ok(flows.bars[9].events[0].some((e) => e.grace && e.pitches.length === 2))
 const flowsRun = flows.bars[30].events[0]
 assert.equal(flowsRun[8].ornaments.length, 2)
