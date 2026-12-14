@@ -330,7 +330,11 @@ export function parseScore(doc, id) {
       const explicit = value(el, 'accidental')
       if (explicit && explicit !== accidental) fail('临时记号与音高不符')
       altered[h].set(written, alter)
+      const finger = value(el, 'notations > technical > fingering')
+      if (finger && !/^[1-5](-[1-5])*$/.test(finger))
+        fail('指法使用 1–5，轮指顺序用短横线连接')
       e.pitches.push({
+        finger,
         midi,
         tie,
         tied,
@@ -486,6 +490,7 @@ export function parseScore(doc, id) {
     edition: edition !== title ? edition : '',
     bars,
     events,
+    hasFingering: events.some((e) => e.pitches.some((p) => p.finger)),
     notes: [...strikes.values()],
     times,
     locate,

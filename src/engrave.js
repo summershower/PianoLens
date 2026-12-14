@@ -182,7 +182,60 @@ function prepare(bar) {
   return { voices, beams, tuplets, fmt, minimum }
 }
 
-export function engrave(container, score, zoom, select) {
+// One vertical stack per attack, including simultaneous notes in different voices.
+function fingerLabels(svg, bar, top, gap, bounds) {
+  bar.events.forEach((staff, hand) => {
+    const stacks = new Map()
+    let baseline = hand ? top + gap + 96 : top + 30
+    for (const e of staff) {
+      if (!e.pitches.length) continue
+      const ys = [...e.vf.getYs()]
+      if (e.vf.hasStem()) ys.push(e.vf.getStemExtents().topY)
+      baseline = hand
+        ? Math.max(baseline, Math.max(...ys) + 20)
+        : Math.min(baseline, Math.min(...ys) - (e.fermata ? 36 : 10))
+      for (const p of e.pitches) {
+        if (!p.finger) continue
+        if (!stacks.has(e.t)) stacks.set(e.t, { x: e.x, pitches: [] })
+        stacks.get(e.t).pitches.push(p)
+      }
+    }
+    for (const { x, pitches } of stacks.values()) {
+      pitches.sort((a, b) => b.midi - a.midi)
+      pitches.forEach((p, i) => {
+        const y = baseline + (hand ? i : i + 1 - pitches.length) * 14
+        // Move a long repeated-note pattern right of the left barline.
+        const cx = Math.max(x, bar.x + 5 + p.finger.length * 4)
+        mark(
+          svg,
+          'text',
+          { x: cx, y, class: hand ? 'finger left-hand' : 'finger' },
+          p.finger,
+        )
+        bounds.top = Math.min(bounds.top, y - 40)
+        bounds.bottom = Math.max(bounds.bottom, y + 12)
+      })
+    }
+  })
+}
+
+// Reuse the formatted VexFlow systems so toggling never interrupts playback.
+export function showFingering(container, visible) {
+  container.classList.toggle('show-fingers', visible)
+  for (const svg of container.querySelectorAll('svg[data-top]')) {
+    const box = svg.viewBox.baseVal
+    box.y = visible ? +svg.dataset.top : 0
+    box.height = (visible ? +svg.dataset.bottom : +svg.dataset.height) - box.y
+    for (const header of svg.querySelectorAll('.measure-number, .tempo'))
+      header.setAttribute('transform', 'translate(0 ' + box.y + ')')
+    for (const hit of svg.parentNode.querySelectorAll('.measure')) {
+      hit.style.top = (24 / box.height) * 100 + '%'
+      hit.style.height = ((box.height - 32) / box.height) * 100 + '%'
+    }
+  }
+}
+
+export function engrave(container, score, zoom, select, fingers) {
   const viewWidth = container.clientWidth
   const available = Math.max(
     390,
@@ -290,6 +343,7 @@ export function engrave(container, score, zoom, select) {
       )
         ? 260
         : 235)
+    const bounds = { top: 0, bottom: height }
     const row = document.createElement('div')
     row.className = 'system'
     const renderer = new Renderer(row, Renderer.Backends.SVG)
@@ -381,6 +435,7 @@ export function engrave(container, score, zoom, select) {
         [bar.start + bar.length, x + w],
       ].sort(([t], [u]) => t - u)
       Object.assign(bar, { x, w, row, coords, width })
+      if (score.hasFingering) fingerLabels(svg, bar, top, gap, bounds)
       const ax = coords[0][1]
       label(x + 3, 20, bar.idx + 1, 'measure-number')
       if (bar.words || bar.tempo)
@@ -468,7 +523,8 @@ export function engrave(container, score, zoom, select) {
       hit.onclick = (ev) => {
         const bounds = row.getBoundingClientRect()
         const px = ((ev.clientX - bounds.left) * width) / bounds.width,
-          py = ((ev.clientY - bounds.top) * height) / bounds.height
+          box = svg.viewBox.baseVal,
+          py = box.y + ((ev.clientY - bounds.top) * box.height) / bounds.height
         // Voices can start at the same x, and ledger lines can cross the midpoint.
         let near,
           distance = Infinity
@@ -491,7 +547,9 @@ export function engrave(container, score, zoom, select) {
     ties.forEach((e) => {
       if (e) link(e, null, ctx)
     })
+    if (score.hasFingering) Object.assign(svg.dataset, { ...bounds, height })
     rows.append(row)
   }
   container.replaceChildren(rows)
+  if (score.hasFingering) showFingering(container, fingers)
 }

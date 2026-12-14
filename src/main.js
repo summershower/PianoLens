@@ -12,6 +12,7 @@ import {
   Minimize,
   SlidersVertical,
   KeyboardMusic,
+  Hand,
   Gauge,
   ChevronUp,
   SkipBack,
@@ -35,7 +36,7 @@ import {
   loadSong,
   credits,
 } from './library'
-import { engrave } from './engrave'
+import { engrave, showFingering } from './engrave'
 import { Player } from './audio'
 const icons = {
   Library,
@@ -48,6 +49,7 @@ const icons = {
   Maximize,
   SlidersVertical,
   KeyboardMusic,
+  Hand,
   Gauge,
   ChevronUp,
   SkipBack,
@@ -121,7 +123,7 @@ async function switchSong(entry) {
     const settings = preferences(next)
     // Engraving builds a fragment first. Keep the current piece if a new one fails.
     $('article').hidden = false
-    engrave(container, next, settings.zoom, select)
+    engrave(container, next, settings.zoom, select, settings.fingering)
     score = next
     prefs = settings
     prefs.openedAt = Date.now()
@@ -230,8 +232,10 @@ function sync() {
     loop: !!prefs.loop || !!loopA,
     metro: prefs.metro,
     keyboard: prefs.keyboard,
+    fingering: prefs.fingering,
   }))
     pressed(k, v)
+  $('#fingering').hidden = !score.hasFingering
   $('#zoom').textContent = prefs.zoom + '%'
   $('#minus').disabled = prefs.zoom <= 70
   $('#plus').disabled = prefs.zoom >= 170
@@ -352,7 +356,7 @@ function render() {
 }
 function layout() {
   const bar = current()
-  engrave(container, score, prefs.zoom, select)
+  engrave(container, score, prefs.zoom, select, prefs.fingering)
   sync()
   scrollToBar(bar, false)
 }
@@ -388,7 +392,10 @@ function select(bar, note) {
   notice(
     (note.h ? '左手' : '右手') +
       ' · ' +
-      note.pitches.map((p) => keys[p.midi].ariaLabel).join('  '),
+      note.pitches.map((p) => {
+        const finger = prefs.fingering && p.finger
+        return keys[p.midi].ariaLabel + (finger ? '（' + finger + ' 指）' : '')
+      }).join('  '),
   )
 }
 function step(direction) {
@@ -587,6 +594,18 @@ const actions = {
     if (player.playing) player.play(false)
     sync()
     notice('节拍器已' + (prefs.metro ? '开启' : '关闭'))
+  },
+  fingering: () => {
+    // Preserve the line being read, even when it is not the playing measure.
+    const top = main.getBoundingClientRect().top
+    const anchor = [...container.children].find(
+      (r) => r.getBoundingClientRect().bottom > top,
+    )
+    const before = anchor?.getBoundingClientRect().top
+    prefs.fingering = !prefs.fingering
+    showFingering(container, prefs.fingering)
+    if (anchor) main.scrollTop += anchor.getBoundingClientRect().top - before
+    sync()
   },
   keyboard: () => {
     prefs.keyboard = !prefs.keyboard

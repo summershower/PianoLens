@@ -257,6 +257,21 @@ h1 {
 .system > svg .dyn {
   font-size: 21px;
 }
+.system > svg .finger {
+  font: 600 14px -apple-system, Arial, sans-serif;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: white;
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  fill: #a34c12;
+}
+.system > svg .finger.left-hand {
+  fill: #245fae;
+}
+#score:not(.show-fingers) .finger {
+  display: none;
+}
 .system > svg .measure-number {
   font:
     500 14px -apple-system,
@@ -708,6 +723,15 @@ input[type='range'] {
   }
   .right > button {
     padding: 0 7px;
+  }
+  .keysTools {
+    gap: 2px;
+  }
+  .keysTools button {
+    padding: 0 7px;
+  }
+  #fingering svg {
+    display: none;
   }
 }
 @media (max-width: 700px) {

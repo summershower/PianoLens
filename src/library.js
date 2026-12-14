@@ -35,6 +35,7 @@ export function preferences(score) {
     countIn: false,
     zoom: 100,
     keyboard: true,
+    fingering: true,
     labels: 0,
     follow: true,
     ...read(songKey(score.id)),

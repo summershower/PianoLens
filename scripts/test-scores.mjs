@@ -397,6 +397,33 @@ assert.equal(may.bars[97].events[0][0].pitches[0].midi, 97)
 
 const canon = read('canon', 93)
 assert.equal(canon.arranger, 'George Winston')
+assert.equal(hanabi.hasFingering, false)
+assert.equal(canon.hasFingering, true)
+for (const bar of canon.bars) {
+  for (const staff of bar.events) {
+    // Check a chord across voices, skipping notes which are still ringing.
+    const attacks = new Map()
+    for (const e of staff) {
+      for (const pitch of e.pitches) {
+        if (pitch.tied) {
+          assert.equal(pitch.finger, undefined)
+          continue
+        }
+        if (e.tremolo) {
+          assert.equal(pitch.finger, '4-3-2-1')
+          continue
+        }
+        assert.match(pitch.finger, /^[1-5]$/)
+        if (!attacks.has(e.t)) attacks.set(e.t, new Set())
+        const fingers = attacks.get(e.t)
+        assert.ok(!fingers.has(pitch.finger), '指法冲突，第 ' + (bar.idx + 1) + ' 小节')
+        fingers.add(pitch.finger)
+      }
+    }
+  }
+}
+assert.deepEqual(canon.bars[0].events[1][0].pitches.map((p) => p.finger), ['5', '2', '1'])
+assert.deepEqual(canon.bars[4].events[0][0].pitches.map((p) => p.finger), ['1', '3', '5'])
 assert.equal(canon.bars[0].bpm, 72)
 assert.equal(canon.bars[0].tonality, 'C 大调')
 // Hal Leonard, December, p. 31. The first four bars have only one
