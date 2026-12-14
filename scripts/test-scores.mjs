@@ -420,12 +420,29 @@ for (const i of [78, 82]) {
     e.t === bar.start + 3 && e.pitches.some((p) => p.midi === 70 && p.acc === 'flat'),
   ))
 }
+const canonNotes = (measure, hand) => {
+  const { start } = canon.bars[measure - 1]
+  return canon.notes.filter((n) => n.h === hand && n.t >= start && n.t < start + 4)
+}
+assert.deepEqual(
+  canonNotes(19, 0).filter((n) => n.end - n.t === 2).map((n) => n.midi),
+  [69, 67],
+)
+for (const i of [49, 50, 51, 52]) {
+  const bass = canonNotes(i, 1).filter((n) => n.end - n.t === 2)
+  assert.equal(bass.length, 4)
+  for (const [low, high] of [bass.slice(0, 2), bass.slice(2)]) {
+    assert.equal(high.midi - low.midi, 12)
+    assert.equal(high.t, low.t)
+  }
+}
 for (const bar of canon.bars.slice(84, 92)) {
-  assert.equal(bar.events[0].length, 2)
-  for (const e of bar.events[0]) {
+  const tremolos = bar.events[0].filter((e) => e.tremolo)
+  assert.equal(tremolos.length, 2)
+  for (const e of tremolos) {
     assert.equal(e.tremolo, 3)
-    const hits = canon.notes.filter((n) => !n.h && n.t >= e.t && n.t < e.t + 2)
-    assert.equal(hits.length, 16)
+    const hits = canon.notes.filter((n) => !n.h && n.t >= e.t && n.t < e.t + e.len)
+    assert.equal(hits.length, e.len * 8)
     hits.forEach((n, i) => {
       assert.equal(n.midi, e.pitches[0].midi)
       assert.equal(n.t, e.t + i / 8)
@@ -435,5 +452,15 @@ for (const bar of canon.bars.slice(84, 92)) {
   }
 }
 assert.deepEqual(canon.bars[84].events[0].map((e) => e.pitches[0].midi), [76, 74])
+for (const [measure, from, to] of [[88, 71, 76], [91, 67, 69]]) {
+  const hits = canonNotes(measure, 0)
+  assert.equal(hits.length, 32)
+  assert.deepEqual(hits.slice(-4).map((n) => n.midi), [from, from, to, to])
+  assert.equal(hits.at(-2).t, canon.bars[measure].start - 0.25)
+}
+const ending = canonNotes(92, 0)
+assert.equal(ending.length, 29)
+assert.equal(ending.at(-1).midi, 71)
+assert.equal(ending.at(-1).end - ending.at(-1).t, 0.5)
 assert.equal(canon.bpmAt(canon.bars[91].start + 2), 34)
 assert.equal(canon.notes.filter((n) => n.t >= canon.bars[92].start).length, 4)

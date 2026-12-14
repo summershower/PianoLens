@@ -235,9 +235,10 @@ export function parseScore(doc, id) {
             chord ||
             grace ||
             voice.graces.length ||
-            el.querySelector('rest, dot, tie, time-modification')))
+            (type === 'half' && el.querySelector('dot')) ||
+            el.querySelector('rest, tie, time-modification')))
       )
-        fail('仅支持无附点、无延音线的二分或四分单音震音（1–3 道斜线）')
+        fail('仅支持不带延音线的二分、四分或附点四分单音震音（1–3 道斜线）')
       const expected = measureRest
         ? (beats * 4) / unit
         : lengths[type] *
