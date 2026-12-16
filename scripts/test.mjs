@@ -19,6 +19,12 @@ page.on('console', (m) => {
 })
 await page.addInitScript(() => {
   window.sounds = []
+  window.clicks = []
+  const oscillatorStart = OscillatorNode.prototype.start
+  OscillatorNode.prototype.start = function (...args) {
+    window.clicks.push([args[0], this.frequency.value])
+    return oscillatorStart.apply(this, args)
+  }
   const start = AudioBufferSourceNode.prototype.start
   AudioBufferSourceNode.prototype.start = function (...args) {
     window.sounds.push([
@@ -210,6 +216,50 @@ try {
   assert.equal((await state())[5], pos)
   await tap('#forward')
   assert.equal(await currentChord.textContent(), 'Am')
+  // Reading labels and rhythm practice are independent per-score settings.
+  await tap('#reading')
+  await tap('#notation [value="name"]')
+  assert.ok((await page.locator('.reading-label').count()) > 100)
+  await tap('#scope [value="tap"]')
+  assert.equal(await page.locator('.reading-label').count(), 0)
+  await tap('#scope [value="all"]')
+  await tap('#notation [value="number"]')
+  await tap('#reading-done')
+  assert.ok((await page.locator('.reading-dot').count()) > 0)
+  await tap('#rhythm')
+  assert.match(await page.locator('.rhythm-title').textContent(), /第 2 小节/)
+  await page.selectOption('#division', '4')
+  assert.equal(await page.locator('.rhythm-grid span').count(), 16)
+  await page.selectOption('#rhythm-click', 'grid')
+  await tap('#one-bar')
+  assert.equal(await page.locator('#loop span').textContent(), '2–2')
+  await page.reload({ waitUntil: 'networkidle' })
+  assert.ok(await page.locator('#rhythm-panel').isVisible())
+  assert.equal(await page.locator('#division').inputValue(), '4')
+  assert.equal(await page.locator('#rhythm-click').inputValue(), 'grid')
+  assert.ok((await page.locator('.reading-dot').count()) > 0)
+  await tap('#play')
+  await page.waitForFunction(() => window.clicks.length >= 3)
+  await tap('#play')
+  const clicks = await page.evaluate(() => window.clicks)
+  assert.ok(clicks[0][1] > clicks[1][1])
+  assert.ok(Math.abs(clicks[1][0] - clicks[0][0] - 60 / 72 / 2) < 1e-4)
+  await tap('#one-bar')
+  await tap('#rhythm-close')
+  assert.ok(await page.locator('#rhythm-panel').isHidden())
+  await tap('#library')
+  await tap('.song[data-id="for-river.musicxml"]')
+  await page.waitForSelector('#chords')
+  assert.equal(
+    await page.locator('#reading').getAttribute('aria-pressed'),
+    'false',
+  )
+  await tap('#location')
+  await page.selectOption('#start', '61')
+  await tap('#apply')
+  await tap('#rhythm')
+  assert.match(await page.locator('.tuplet-hint').textContent(), /右手五连音/)
+  assert.equal(await page.locator('.rhythm-grid span').count(), 14)
   console.log('PASS')
 } finally {
   console.log(errors)

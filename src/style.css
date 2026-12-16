@@ -230,6 +230,7 @@ h1 {
   padding-left: 5px;
 }
 .system {
+  margin-inline: auto;
   position: relative;
   isolation: isolate;
 }
@@ -1430,5 +1431,379 @@ footer[inert] {
   }
   .filters button {
     padding: 0 10px;
+  }
+}
+
+/* Reading and rhythm practice */
+.system > svg .reading-label,
+.system > svg .reading-dot {
+  text-anchor: middle;
+  font:
+    600 14px Arial,
+    sans-serif;
+  fill: #a44b16;
+}
+.system > svg .reading-label.left-hand,
+.system > svg .reading-dot.left-hand {
+  fill: #225eab;
+}
+.hands .tool-divider {
+  width: 1px;
+  height: 18px;
+  border-radius: 0;
+  color: var(--border);
+}
+#reading,
+#rhythm {
+  padding: 0 9px;
+}
+.reading-menu .line {
+  font-size: 13px;
+  min-height: 20px;
+  color: var(--muted);
+}
+#scope {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 15px 0 10px;
+}
+#scope button,
+#notation button {
+  background: #f5f5fa;
+  min-width: 0;
+}
+#notation button:nth-child(3) {
+  flex: 1.5;
+}
+.reading-menu button[aria-pressed='true'] {
+  background: var(--soft) !important;
+  box-shadow: inset 0 0 0 1px var(--purple);
+}
+#reading-tip {
+  min-height: 44px;
+}
+#rhythm-panel {
+  --lane: 27px;
+  --right: #d96a18;
+  --left: #2171d8;
+  margin: 0 0 9px;
+  padding: 5px 12px 9px;
+  background: #f9f9fd;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+.rhythm-head,
+.rhythm-head label,
+.rhythm-body {
+  display: flex;
+  align-items: center;
+}
+.rhythm-head {
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.rhythm-title {
+  white-space: nowrap;
+  font-size: 14px;
+}
+.rhythm-head label {
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.rhythm-head button,
+.rhythm-head select {
+  height: 32px;
+  border-radius: 8px;
+}
+.rhythm-head select {
+  padding: 0 6px;
+  color: #37334d;
+  background: white;
+  border: 1px solid var(--border);
+}
+.rhythm-head button svg {
+  width: 17px;
+  height: 17px;
+}
+#rhythm-close,
+#rhythm-help {
+  width: 32px;
+  padding: 0;
+  color: var(--muted);
+}
+#rhythm-help {
+  margin: 0 auto 0 -8px;
+}
+#one-bar {
+  font-size: 13px;
+}
+.rhythm-body {
+  align-items: flex-end;
+  padding-right: 10px;
+}
+.hand-names {
+  flex: none;
+  width: 53px;
+  font-size: 12px;
+}
+.hand-names b {
+  line-height: var(--lane);
+  display: block;
+  color: var(--right);
+}
+.hand-names b:last-child {
+  color: var(--left);
+}
+.rhythm-plot {
+  position: relative;
+  padding-top: 19px;
+  flex: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.rhythm-grid {
+  position: absolute;
+  inset: 0;
+  border-right: 1px solid #cccddd;
+}
+.rhythm-grid span {
+  font:
+    11px/17px Arial,
+    sans-serif;
+  color: var(--muted);
+  text-align: center;
+  position: absolute;
+  width: 16px;
+  margin-left: -8px;
+  height: 100%;
+}
+.rhythm-grid span::after {
+  content: '';
+  position: absolute;
+  top: 19px;
+  bottom: 0;
+  left: 50%;
+  border-left: 1px dashed #dcddea;
+}
+.rhythm-grid .major-tick {
+  color: #3a3750;
+  font-size: 13px;
+  font-weight: bold;
+}
+.rhythm-grid .major-tick::after {
+  border-left: 1px solid #c4c3d7;
+}
+.rhythm-grid .dense {
+  color: transparent;
+}
+.rhythm-hand {
+  position: relative;
+  height: var(--lane);
+  line-height: var(--lane);
+  text-align: center;
+  background: #ffffff75;
+  color: var(--muted);
+  font-size: 11px;
+  --tone: var(--right);
+}
+.rhythm-hand + .rhythm-hand {
+  --tone: var(--left);
+  border-top: 1px solid var(--border);
+}
+.rhythm-hand.muted {
+  opacity: 0.3;
+}
+.rhythm-note {
+  position: absolute;
+  height: 6px;
+  margin-top: -3px;
+  color: var(--tone);
+  background: color-mix(in srgb, currentColor 34%, transparent);
+  border-radius: 0 4px 4px 0;
+  border-right: 2px solid white;
+}
+.rhythm-note:not(.continued)::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -1px;
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.rhythm-note.extends {
+  border: 0;
+  border-radius: 0;
+}
+.rhythm-note.sounding {
+  background: currentColor;
+}
+.rhythm-cursor {
+  position: absolute;
+  top: 17px;
+  bottom: -2px;
+  margin-left: -1px;
+  width: 2px;
+  border-radius: 3px;
+  background: var(--purple);
+  pointer-events: none;
+}
+.rhythm-cursor::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -3px;
+  border: 4px solid transparent;
+  border-top-color: var(--purple);
+}
+@media (max-width: 1140px) {
+  #reading svg,
+  #rhythm svg {
+    display: none;
+  }
+  .hands {
+    gap: 3px;
+  }
+}
+@media (max-width: 910px) {
+  .hands button[id$='h'],
+  #mix,
+  #reading,
+  #rhythm {
+    padding: 0 8px;
+  }
+  .hands .tool-divider,
+  .rhythm-head label span {
+    display: none;
+  }
+  .rhythm-head {
+    gap: 6px;
+  }
+}
+@media (max-width: 740px) {
+  #location .rule,
+  #beats {
+    display: none;
+  }
+  #labels,
+  #keyboard svg:last-child {
+    display: none;
+  }
+  .hands button[id$='h'],
+  #mix,
+  #reading,
+  #rhythm {
+    padding: 0 5px;
+  }
+}
+@media (max-width: 605px) {
+  .strip {
+    grid-template-columns: 1fr auto;
+    height: auto;
+    padding: 3px 0;
+  }
+  .keysTools {
+    grid-column: 1/-1;
+    justify-content: center;
+  }
+  #location {
+    flex-direction: row;
+  }
+  .keysTools button,
+  .hands button {
+    height: 32px;
+  }
+  #one-bar svg,
+  #rhythm-close {
+    display: none;
+  }
+  #rhythm-panel {
+    padding: 4px 5px 6px;
+    --lane: 21px;
+  }
+  .hand-names {
+    width: 38px;
+  }
+  .rhythm-head {
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  .rhythm-head select,
+  #one-bar {
+    font-size: 12px;
+    padding: 0 3px;
+  }
+  .rhythm-title {
+    font-size: 12px;
+  }
+  #rhythm-help {
+    margin-left: 0;
+    width: 25px;
+  }
+}
+@media (max-height: 650px) {
+  #rhythm-panel {
+    --lane: 20px;
+    margin-bottom: 4px;
+    padding-block: 1px 4px;
+  }
+  .rhythm-head {
+    margin-bottom: 0;
+  }
+}
+.measure .cursor {
+  top: var(--above, 0%);
+  height: calc(100% - var(--above, 0%) - var(--below, 0%));
+}
+.tuplet-hint {
+  color: var(--purple);
+  font-size: 12px;
+  font-weight: 600;
+}
+@media (max-width: 910px) {
+  .tuplet-hint {
+    max-width: 93px;
+    text-align: center;
+  }
+}
+@media (orientation: landscape) and (max-height: 900px) {
+  .with-rhythm header {
+    height: calc(52px + env(safe-area-inset-top));
+  }
+  .with-rhythm .strip {
+    height: 42px;
+  }
+  .with-rhythm #keys {
+    height: clamp(42px, 6.4vh, 58px);
+  }
+  .with-rhythm .key {
+    padding-bottom: 3px;
+  }
+  .with-rhythm #rhythm-panel {
+    --lane: 22px;
+    padding-block: 1px 5px;
+    margin-bottom: 5px;
+  }
+  .with-rhythm .rhythm-head {
+    margin-bottom: 0;
+  }
+  .with-rhythm .progress {
+    margin: 0;
+  }
+  .with-rhythm #progress {
+    height: 25px;
+  }
+  .with-rhythm footer {
+    padding-bottom: calc(5px + env(safe-area-inset-bottom));
+  }
+  .with-rhythm .deck {
+    height: 48px;
+  }
+  .with-rhythm #play {
+    width: 46px;
+    height: 46px;
   }
 }

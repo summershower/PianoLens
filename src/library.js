@@ -54,10 +54,18 @@ export function preferences(score) {
     keyboard: true,
     fingering: true,
     chords: true,
+    reading: 'off',
+    scope: 'all',
+    rhythm: false,
+    division: 0,
+    subdivide: false,
     labels: 0,
     follow: true,
     ...read(songKey(score.id)),
   }
+  if (!['off', 'name', 'fixed', 'number'].includes(p.reading)) p.reading = 'off'
+  if (!['all', 'ledger', 'altered', 'tap'].includes(p.scope)) p.scope = 'all'
+  if (![0, 2, 3, 4, 5, 6, 8].includes(p.division)) p.division = 0
   if (!Number.isFinite(p.pos) || p.pos < 0 || p.pos >= score.length) p.pos = 0
   if (!Number.isFinite(p.speed) || p.speed < 10 || p.speed > 150) p.speed = 50
   if (!Number.isFinite(p.zoom) || p.zoom < 70 || p.zoom > 170) p.zoom = 100

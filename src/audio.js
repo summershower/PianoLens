@@ -1,3 +1,4 @@
+import { gridTicks } from './rhythm.js'
 const roots = Array.from({ length: 30 }, (_, i) => 21 + 3 * i)
 const file = (m) =>
   ['C', '', '', 'Ds', '', '', 'Fs', '', '', 'A'][m % 12] +
@@ -113,8 +114,15 @@ export class Player {
     node.start(when)
     node.stop(end + release * 1.6)
   }
-  click(t, accent) {
-    this.sound(accent ? 89 : 82, t, 0.04, 0.68, null, true)
+  click(t, accent, sub = false) {
+    this.sound(
+      sub ? 76 : accent ? 89 : 82,
+      t,
+      0.04,
+      sub ? 0.36 : 0.68,
+      null,
+      true,
+    )
   }
   stop() {
     ++this.ticket
@@ -180,12 +188,17 @@ export class Player {
       .filter((n) => n.t < b && n.end > a)
       .map((n) => ({ ...n, at: s.time(n.t), until: s.time(n.end) }))
     const clicks = p.metro
-      ? s.bars.flatMap((bar) =>
-          Array.from({ length: bar.pulses }, (_, i) => ({
-            t: s.time(bar.start + bar.pulseLength * i),
-            accent: !i,
-          })),
-        )
+      ? s.bars
+          .filter((bar) => bar.start >= a && bar.start < b)
+          .flatMap((bar) =>
+            gridTicks(bar, p.rhythm && p.subdivide ? p.division : 1).map(
+              (tick) => ({
+                t: s.time(tick.t),
+                accent: tick.accent,
+                sub: !tick.beat,
+              }),
+            ),
+          )
       : []
     let scheduled = first
     // Schedule across the loop boundary on the audio clock, independently of screen refresh.
@@ -220,8 +233,9 @@ export class Player {
             n.h,
           )
         }
-        for (const { t, accent } of clicks) {
-          if (t >= from - 1e-8 && t < to - 1e-8) this.click(wall(t), accent)
+        for (const { t, accent, sub } of clicks) {
+          if (t >= from - 1e-8 && t < to - 1e-8)
+            this.click(wall(t), accent, sub)
         }
         scheduled = to + shift
         if (until - scheduled < 1e-8) break

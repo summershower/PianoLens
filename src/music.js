@@ -341,6 +341,9 @@ export function parseScore(doc, id) {
       if (finger && !/^[1-5](-[1-5])*$/.test(finger))
         fail('指法使用 1–5，轮指顺序用短横线连接')
       e.pitches.push({
+        step,
+        alter,
+        octave,
         finger,
         midi,
         tie,

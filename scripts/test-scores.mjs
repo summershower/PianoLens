@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { JSDOM } from 'jsdom'
+import { gridTicks, rhythmBlocks } from '../src/rhythm.js'
+import { reading, ledger } from '../src/reading.js'
 import { parseScore } from '../src/music.js'
 
 function read(id, measures) {
@@ -615,6 +617,16 @@ for (const [song, count, unmarked = []] of [
     unmarked,
   )
   for (const bar of song.bars) {
+    const ticks = gridTicks(bar)
+    assert.equal(ticks.filter((tick) => tick.beat).length, bar.pulses)
+    for (const e of bar.events.flat()) {
+      if (e.grace || !e.pitches.length) continue
+      const onset = e.t + e.len - e.writtenLength
+      assert.ok(
+        ticks.some((tick) => Math.abs(tick.t - onset) < 1e-6),
+        song.id + ' 第 ' + (bar.idx + 1) + ' 小节网格漏掉落键',
+      )
+    }
     for (const [index, chord] of bar.harmonies.entries()) {
       const until = bar.harmonies[index + 1]?.t ?? bar.start + bar.length
       const sounding = song.notes.filter(
@@ -679,4 +691,37 @@ assert.deepEqual(
 assert.deepEqual(
   canon.bars[77].harmonies[1].notes.map((n) => n.name),
   ['E', 'G', 'B♭', 'C'],
+)
+
+// Written spelling, clef changes, signatures and relative-major numbered notation.
+const ab = { step: 'A', alter: -1, octave: 4, key: 'a/4' }
+assert.equal(reading(ab, kiss.bars[1], 'name').text, 'A♭4')
+assert.equal(reading(ab, kiss.bars[1], 'fixed').text, '♭La')
+assert.equal(reading(ab, kiss.bars[1], 'number').text, '1')
+assert.equal(reading({ ...ab, alter: 0 }, kiss.bars[1], 'number').text, '♯1')
+assert.equal(reading({ ...ab, alter: 0 }, kiss.bars[57], 'number').text, '1')
+assert.equal(
+  reading({ ...ab, alter: 0 }, passacaglia.bars[0], 'number').text,
+  '6',
+)
+assert.equal(ledger({ step: 'C', key: 'c/4' }, 'treble'), true)
+assert.equal(ledger({ step: 'D', key: 'd/4' }, 'treble'), false)
+assert.equal(ledger({ step: 'C', key: 'c/4' }, 'bass'), true)
+assert.equal(ledger({ step: 'F', key: 'f/2' }, 'bass'), false)
+assert.equal(ledger({ step: 'E', key: 'e/2' }, 'bass'), true)
+assert.equal(ledger({ ...ab, key: 'a/5' }, 'treble'), true)
+assert.equal(gridTicks(kiss.bars[0])[0].label, '4')
+assert.equal(gridTicks(nuvole.bars[4]).length, 12)
+assert.equal(gridTicks(hanabi.bars[16], 4).length, 16)
+assert.equal(gridTicks(river.bars[60]).at(-1).parts, 10)
+assert.equal(gridTicks(river.bars[91])[0].parts, 24)
+assert.equal(rhythmBlocks(canon, canon.bars[84])[0].length, 32)
+assert.ok(
+  rhythmBlocks(flows, flows.bars[1])
+    .flat()
+    .some((n) => n.tied),
+)
+assert.deepEqual(rhythmBlocks(gekka, gekka.bars[0]), [[], []])
+assert.ok(
+  rhythmBlocks(flows, flows.bars[9])[0].some((n) => n.keys.length === 2),
 )

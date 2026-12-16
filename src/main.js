@@ -4,6 +4,8 @@ import {
   Library,
   ChevronDown,
   BookOpen,
+  ChartNoAxesColumn,
+  CircleHelp,
   AudioLines,
   Minus,
   Plus,
@@ -37,12 +39,16 @@ import {
   loadSong,
   credits,
 } from './library'
-import { engrave, positionAt, showFingering } from './engrave'
+import { tappedPitch } from './reading'
+import { rhythmView } from './rhythm'
+import { engrave, fitSystems, positionAt, showAnnotations } from './engrave'
 import { Player } from './audio'
 const icons = {
   Library,
   ChevronDown,
   BookOpen,
+  ChartNoAxesColumn,
+  CircleHelp,
   AudioLines,
   Minus,
   Plus,
@@ -77,6 +83,15 @@ const main = $('main'),
   container = $('#score')
 const player = new Player(render, notice)
 const current = () => score.locate(player.pos)
+const drawRhythm = rhythmView($('#rhythm-panel'), (t) => {
+  go(t)
+  if (!player.playing) {
+    const notes = score.notes.filter(
+      (n) => Math.abs(n.t - t) < 1e-6 && !prefs.muted[n.h],
+    )
+    if (notes.length) player.preview(notes.map((n) => n.midi))
+  }
+})
 let flash,
   held = [],
   lastBar,
@@ -127,14 +142,7 @@ async function switchSong(entry) {
     const settings = preferences(next)
     // Engraving builds a fragment first. Keep the current piece if a new one fails.
     $('article').hidden = false
-    engrave(
-      container,
-      next,
-      settings.zoom,
-      select,
-      settings.fingering,
-      inspectChord,
-    )
+    engrave(container, next, settings.zoom, select, settings, inspectChord)
     score = next
     prefs = settings
     prefs.openedAt = Date.now()
@@ -238,6 +246,22 @@ function keyboard() {
     $('#keys').append(b)
   }
 }
+let fitKey, fitRow
+function fitScore() {
+  if (!score) return
+  const key = [
+    main.clientHeight,
+    prefs.rhythm,
+    prefs.reading,
+    prefs.scope,
+    prefs.chords,
+    prefs.fingering,
+  ].join('/')
+  if (fitKey === key && fitRow === score.bars[0].row) return
+  fitRow = score.bars[0].row
+  fitKey = key
+  fitSystems(container, main.clientHeight, prefs)
+}
 function sync() {
   for (const [k, v] of Object.entries({
     practice: !prefs.concert,
@@ -249,8 +273,20 @@ function sync() {
     keyboard: prefs.keyboard,
     fingering: prefs.fingering,
     chords: prefs.chords,
+    reading: prefs.reading !== 'off',
+    rhythm: prefs.rhythm,
+    'one-bar':
+      prefs.loop?.[0] === current().idx + 1 &&
+      prefs.loop[1] === current().idx + 1,
   }))
     pressed(k, v)
+  document.body.classList.toggle('with-rhythm', prefs.rhythm)
+  $('#division').value = prefs.division
+  $('#rhythm-click').value = !prefs.metro
+    ? 'off'
+    : prefs.subdivide
+      ? 'grid'
+      : 'beat'
   $('#chords').hidden = !score.hasChords
   container.classList.toggle('show-chords', prefs.chords && score.hasChords)
   $('#fingering').hidden = !score.hasFingering
@@ -259,6 +295,8 @@ function sync() {
   $('#plus').disabled = prefs.zoom >= 170
   $('#speed b').textContent = prefs.speed + '%'
   $('#keys').hidden = $('#labels').hidden = !prefs.keyboard
+  $('#rhythm-panel').hidden = !prefs.rhythm
+  fitScore()
   $('#loop span').textContent = prefs.loop ? prefs.loop.join('–') : '循环'
   keys.forEach((b, m) => {
     b.textContent = [
@@ -288,13 +326,20 @@ function scrollToBar(b, smooth = true) {
     r = b.row.getBoundingClientRect()
   if (r.top < m.top - 1 || r.bottom > m.bottom + 2)
     main.scrollTo({
-      top: b.idx === 0 ? 0 : main.scrollTop + r.top - m.top - 6,
+      top:
+        b.idx === 0 && main.scrollTop + r.bottom - m.top <= m.height
+          ? 0
+          : main.scrollTop +
+            r.top -
+            m.top +
+            Math.max(-6, (r.height - m.height) / 2),
       behavior: smooth ? 'smooth' : 'instant',
     })
 }
 function render() {
   const t = player.pos,
     bar = current()
+  drawRhythm(score, bar, prefs, t)
   if (previousPlay !== player.playing) {
     previousPlay = player.playing
     const b = $('#play')
@@ -376,7 +421,7 @@ function render() {
 }
 function layout() {
   const bar = current()
-  engrave(container, score, prefs.zoom, select, prefs.fingering, inspectChord)
+  engrave(container, score, prefs.zoom, select, prefs, inspectChord)
   sync()
   scrollToBar(bar, false)
 }
@@ -412,10 +457,13 @@ function select(bar, note) {
   notice(
     (note.h ? '左手' : '右手') +
       ' · ' +
-      note.pitches.map((p) => {
-        const finger = prefs.fingering && p.finger
-        return keys[p.midi].ariaLabel + (finger ? '（' + finger + ' 指）' : '')
-      }).join('  '),
+      note.pitches
+        .map((p) => {
+          const finger = prefs.fingering && p.finger
+          const name = tappedPitch(p, bar, prefs.reading)
+          return name + (finger ? '（' + finger + ' 指）' : '')
+        })
+        .join('  '),
   )
 }
 function step(direction) {
@@ -638,7 +686,97 @@ function settings() {
     }
   }
 }
+function readingMenu() {
+  const bar = current()
+  const key = bar.key.replace('#', '♯').replace('b', '♭')
+  popup(
+    $('#reading'),
+    '识谱辅助',
+    `
+    <div class="reading-menu">
+      <div class="line">标记方式</div>
+      <div class="group" id="notation">
+        <button value="off">关闭</button><button value="name">音名</button>
+        <button value="fixed">固定唱名</button><button value="number">简谱</button>
+      </div>
+      <div id="scope">
+        <button value="all">全部音符</button><button value="ledger">仅加线音</button>
+        <button value="altered">仅升降音</button><button value="tap">点按查看</button>
+      </div>
+      <p id="reading-tip"></p>
+      <button class="wide" id="reading-done">完成</button>
+    </div>`,
+  )
+  const refresh = () => {
+    for (const b of panel.querySelectorAll('#notation button'))
+      b.setAttribute('aria-pressed', b.value === prefs.reading)
+    for (const b of panel.querySelectorAll('#scope button')) {
+      b.disabled = prefs.reading === 'off'
+      b.setAttribute('aria-pressed', b.value === prefs.scope)
+    }
+    $('#reading-tip').textContent =
+      {
+        off: '选择一种标记方式，随时可以切回原谱。',
+        name: '保留原谱的升降记号，中央 C 标为 C4。',
+        fixed: '固定唱名用 Do 表示 C，Si 表示 B。',
+        number:
+          '本小节 1 = ' + key + '，小调主音为 6。上、下点表示高、低八度。',
+      }[prefs.reading] +
+      (prefs.scope === 'tap' && prefs.reading !== 'off'
+        ? ' 暂停后点按音符查看。'
+        : '')
+  }
+  for (const b of panel.querySelectorAll('#notation button, #scope button')) {
+    b.onclick = () => {
+      preserveLine(() => {
+        prefs[b.parentElement.id === 'notation' ? 'reading' : 'scope'] = b.value
+        showAnnotations(container, score, prefs)
+      })
+      refresh()
+    }
+  }
+  $('#reading-done').onclick = close
+  refresh()
+}
+function toggleRhythm() {
+  prefs.rhythm = !prefs.rhythm
+  if (player.playing && prefs.metro && prefs.subdivide) player.play(false)
+  sync()
+  scrollToBar(current(), false)
+}
+$('#division').onchange = (e) => {
+  prefs.division = +e.target.value
+  if (player.playing && prefs.metro && prefs.subdivide) player.play(false)
+  sync()
+}
+$('#rhythm-click').onchange = (e) => {
+  prefs.metro = e.target.value !== 'off'
+  prefs.subdivide = e.target.value === 'grid'
+  if (player.playing) player.play(false)
+  sync()
+}
 const actions = {
+  reading: readingMenu,
+  rhythm: toggleRhythm,
+  'rhythm-close': toggleRhythm,
+  'rhythm-help': () =>
+    popup(
+      $('#rhythm-help'),
+      '读懂节奏图',
+      '<p>橙色是右手，蓝色是左手。圆点表示落键，横条表示保持，空白表示休止。没有圆点的横条从上一小节延续。</p><p>上下对齐的圆点同时弹。点时间轴定位到附近的落键，暂停时可试听。横向距离表示拍数。</p><p>自动网格按拍细分，复拍子按附点四分音符计拍。选择「跟随网格」可听细分拍，收起面板后只响正拍。</p>',
+    ),
+  'one-bar': () => {
+    const n = current().idx + 1
+    loopA = null
+    if (prefs.loop?.[0] === n && prefs.loop[1] === n) {
+      prefs.loop = null
+      if (player.playing) player.play(false)
+      sync()
+    } else {
+      prefs.loop = [n, n]
+      go(current().start)
+    }
+  },
   shade: close,
   practice: () => setMode(false),
   concert: () => setMode(true),
@@ -745,17 +883,24 @@ const actions = {
     }
   },
 }
-function toggleAnnotation(key) {
+function preserveLine(update) {
   // Preserve the line being read, even when it is not the playing measure.
   const top = main.getBoundingClientRect().top
   const anchor = [...container.children].find(
     (r) => r.getBoundingClientRect().bottom > top,
   )
   const before = anchor?.getBoundingClientRect().top
-  prefs[key] = !prefs[key]
-  if (key === 'fingering') showFingering(container, prefs.fingering)
+  update()
   sync()
   if (anchor) main.scrollTop += anchor.getBoundingClientRect().top - before
+  if (anchor === current().row && before >= top - 8)
+    scrollToBar(current(), false)
+}
+function toggleAnnotation(key) {
+  preserveLine(() => {
+    prefs[key] = !prefs[key]
+    if (key === 'fingering') showAnnotations(container, score, prefs)
+  })
 }
 function toggleHand(h) {
   prefs.muted[h] = !prefs.muted[h]
@@ -830,6 +975,7 @@ new ResizeObserver(() => {
     layout()
   }, 90)
 }).observe(container)
+new ResizeObserver(fitScore).observe(main)
 keyboard()
 width = container.clientWidth
 start()

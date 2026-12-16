@@ -1,3 +1,4 @@
+import { readingLabels } from './reading.js'
 import {
   Renderer,
   Stave,
@@ -223,16 +224,41 @@ function fingerLabels(svg, bar, top, gap, bounds) {
   })
 }
 
-// Reuse the formatted VexFlow systems so toggling never interrupts playback.
-export function showFingering(container, visible) {
-  container.classList.toggle('show-fingers', visible)
-  for (const svg of container.querySelectorAll('svg[data-top]')) {
+// Redraw just the annotations, preserving the engraved score and playhead.
+export function showAnnotations(container, score, prefs) {
+  const fingers = score.hasFingering && prefs.fingering
+  const labels = prefs.reading !== 'off' && prefs.scope !== 'tap'
+  container.classList.toggle('show-fingers', fingers)
+  const width = container.clientWidth
+  const groups = new Map()
+  for (const bar of score.bars) {
+    if (!groups.has(bar.row)) groups.set(bar.row, [])
+    groups.get(bar.row).push(bar)
+  }
+  for (const [row, bars] of groups) {
+    const svg = row.querySelector('svg')
     const box = svg.viewBox.baseVal
-    box.y = visible ? +svg.dataset.top : 0
-    box.height = (visible ? +svg.dataset.bottom : +svg.dataset.height) - box.y
+    const top = fingers ? +svg.dataset.top : 0
+    const bottom = fingers ? +svg.dataset.bottom : +svg.dataset.height
+    svg.querySelector('.reading-labels')?.remove()
+    const [above, below] = labels
+      ? readingLabels(
+          svg,
+          bars,
+          prefs.reading,
+          prefs.scope,
+          width / box.width,
+          top,
+          bottom,
+        )
+      : [0, 0]
+    box.y = top - above
+    box.height = bottom + below - box.y
     for (const header of svg.querySelectorAll('.measure-number, .tempo'))
       header.setAttribute('transform', 'translate(0 ' + box.y + ')')
-    for (const hit of svg.parentNode.querySelectorAll('.measure')) {
+    for (const hit of row.querySelectorAll('.measure')) {
+      hit.style.setProperty('--above', (above / (box.height - 32)) * 100 + '%')
+      hit.style.setProperty('--below', (below / (box.height - 32)) * 100 + '%')
       hit.style.top = (24 / box.height) * 100 + '%'
       hit.style.height = ((box.height - 32) / box.height) * 100 + '%'
     }
@@ -290,17 +316,43 @@ function spaceChords(container) {
       ends[lane] = start + w + 2
       placements.push([button, start + w / 2 - x, lane])
     }
-    if (ends.length > 1) heights.push([track.parentElement, ends.length])
+    heights.push([track.parentElement, ends.length])
   }
   for (const [row, count] of heights)
     row.style.setProperty('--chord-height', 38 * count + 'px')
   for (const [button, shift, lane] of placements) {
-    if (shift) button.style.marginLeft = shift + 'px'
-    if (lane) button.style.bottom = 38 * lane + 'px'
+    button.style.marginLeft = shift + 'px'
+    button.style.bottom = 38 * lane + 'px'
   }
 }
 
-export function engrave(container, score, zoom, select, fingers, inspect) {
+// Keep both hands in view when the rhythm panel reduces the available
+// height. Respect explicit magnification and never shrink a system below 80%.
+export function fitSystems(container, height, prefs) {
+  const fit = prefs.rhythm && prefs.zoom <= 100
+  const width = container.clientWidth
+  // Narrower systems can wrap another line of chord symbols.
+  for (let pass = 0; pass < 2; pass++) {
+    let changed = false
+    for (const row of container.children) {
+      const box = row.querySelector('svg').viewBox.baseVal
+      const header =
+        prefs.chords && row.classList.contains('has-chords')
+          ? parseFloat(row.style.getPropertyValue('--chord-height')) || 38
+          : 0
+      const limit = ((height - header - 12) * box.width) / box.height
+      const target = fit ? Math.max(width * 0.8, limit) : width
+      if (pass && target >= (parseFloat(row.style.maxWidth) || width)) continue
+      row.style.maxWidth = target < width ? target + 'px' : ''
+      changed = true
+    }
+    if (!changed) break
+    spaceChords(container)
+    if (!fit || !prefs.chords) break
+  }
+}
+
+export function engrave(container, score, zoom, select, prefs, inspect) {
   const viewWidth = container.clientWidth
   const available = Math.max(
     390,
@@ -316,7 +368,7 @@ export function engrave(container, score, zoom, select, fingers, inspect) {
 
   // Reserve space for signatures and modifiers before sharing spare room.
   const prepared = score.bars.map(prepare)
-  for (let r = 0; r < score.bars.length;) {
+  for (let r = 0; r < score.bars.length; ) {
     const group = [],
       widths = []
     let used = 30
@@ -612,11 +664,10 @@ export function engrave(container, score, zoom, select, fingers, inspect) {
     ties.forEach((e) => {
       if (e) link(e, null, ctx)
     })
-    if (score.hasFingering) Object.assign(svg.dataset, { ...bounds, height })
+    Object.assign(svg.dataset, { ...bounds, height })
     if (score.hasChords) chordTrack(row, group, width, viewWidth, inspect)
     rows.append(row)
   }
   container.replaceChildren(rows)
-  if (score.hasFingering) showFingering(container, fingers)
-  if (score.hasChords) spaceChords(container)
+  showAnnotations(container, score, prefs)
 }

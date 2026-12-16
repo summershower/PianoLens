@@ -68,6 +68,9 @@
           <button id="mix" aria-label="分手音量">
             <i data-i="SlidersVertical"></i>
           </button>
+          <i class="tool-divider" aria-hidden="true"></i>
+          <button id="reading" aria-haspopup="dialog"><i data-i="BookOpen"></i>识谱</button>
+          <button id="rhythm" aria-controls="rhythm-panel"><i data-i="ChartNoAxesColumn"></i>节奏</button>
         </div>
         <button id="location" aria-label="跳转到小节">
           <span>第 <strong></strong> / <em></em> 小节</span><i class="rule"></i
@@ -83,6 +86,38 @@
           </button>
         </div>
       </div>
+      <section id="rhythm-panel" aria-label="节奏拆解" hidden>
+        <div class="rhythm-head">
+          <strong class="rhythm-title"></strong>
+          <span class="tuplet-hint"></span>
+          <button id="rhythm-help" aria-label="如何读节奏图"><i data-i="CircleHelp"></i></button>
+          <label><span>网格</span><select id="division" aria-label="节奏网格">
+            <option value="0">自动细分</option>
+            <option value="2">每拍 2 格</option>
+            <option value="3">每拍 3 格</option>
+            <option value="4">每拍 4 格</option>
+            <option value="5">每拍 5 格</option>
+            <option value="6">每拍 6 格</option>
+            <option value="8">每拍 8 格</option>
+          </select></label>
+          <label><span>节拍器</span><select id="rhythm-click" aria-label="节拍器细分">
+            <option value="off">节拍关</option>
+            <option value="beat">仅正拍</option>
+            <option value="grid">跟随网格</option>
+          </select></label>
+          <button id="one-bar"><i data-i="Repeat2"></i>本节循环</button>
+          <button id="rhythm-close" aria-label="收起节奏"><i data-i="X"></i></button>
+        </div>
+        <div class="rhythm-body">
+          <div class="hand-names"><b>右手</b><b>左手</b></div>
+          <div class="rhythm-plot">
+            <div class="rhythm-grid"></div>
+            <div class="rhythm-hand"></div>
+            <div class="rhythm-hand"></div>
+            <i class="rhythm-cursor"></i>
+          </div>
+        </div>
+      </section>
       <div id="keys"></div>
       <div class="progress">
         <time>0:00</time
