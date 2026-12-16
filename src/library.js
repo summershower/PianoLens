@@ -1,10 +1,9 @@
 import {
   createElement,
-  Library,
   Search,
   X,
   Heart,
-  Music,
+  ChevronDown,
   AudioLines,
   BookOpen,
   FileMusic,
@@ -108,7 +107,8 @@ export function credits(s) {
 }
 // Match French titles with or without accents and typographic apostrophes.
 const searchText = (s) =>
-  s.toLowerCase()
+  s
+    .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f’']/g, '')
     .replace(/[:：]/g, ' ')
@@ -129,7 +129,7 @@ export function makeLibrary(onSelect) {
    <span class="total"></span>
    <button aria-label="关闭曲谱库" autofocus></button>
  </div>
- <label class="find-song"><input type="search" placeholder="搜索曲名、作者、版本或校准状态" aria-label="搜索乐谱"></label>
+ <label class="find-song"><input type="search" placeholder="搜索曲名、作曲家或版本" aria-label="搜索乐谱"></label>
  <div class="filters" role="group" aria-label="筛选曲谱">
    <button data-view="all">全部</button>
    <button data-view="recent">最近练习</button>
@@ -145,8 +145,9 @@ export function makeLibrary(onSelect) {
     search = get('input'),
     filter = get('.review-filter select'),
     list = get('#songs')
-  get('h2').prepend(createElement(Library))
-  get('.review-filter').prepend(createElement(ListFilter, { 'aria-hidden': 'true' }))
+  get('.review-filter').prepend(
+    createElement(ListFilter, { 'aria-hidden': 'true' }),
+  )
   const types = new Set(catalog.flatMap((s) => s.reviews.map((r) => r.type)))
   for (const [type, label] of Object.entries(reviewLabels)) {
     if (types.has(type)) filter.add(new Option(label, type))
@@ -170,6 +171,13 @@ export function makeLibrary(onSelect) {
     numeric: true,
     sensitivity: 'base',
   })
+  // Keep edition names visible when two scores share a title.
+  const titles = new Set()
+  const repeatedTitles = new Set()
+  for (const { title } of catalog) {
+    if (titles.has(title)) repeatedTitles.add(title)
+    titles.add(title)
+  }
   const saved = new Set(Array.isArray(favorites) ? favorites : [])
   let view = 'all',
     active,
@@ -181,7 +189,8 @@ export function makeLibrary(onSelect) {
     const results = records.filter(({ song: s, p }) => {
       if (view === 'recent' && !p.openedAt) return false
       if (view === 'saved' && !saved.has(s.id)) return false
-      if (filter.value && !s.reviews.some((r) => r.type === filter.value)) return false
+      if (filter.value && !s.reviews.some((r) => r.type === filter.value))
+        return false
       const text = searchText(
         [s.title, credits(s), s.id, ...s.reviews.map(reviewText)].join(' '),
       )
@@ -208,18 +217,19 @@ export function makeLibrary(onSelect) {
       )
       return
     }
-    for (const { song: s, p } of results) {
+    for (const [index, { song: s, p }] of results.entries()) {
       const row = el('div', 'song-row'),
         current = s.id === active
       const b = el('button', 'song')
       b.dataset.id = s.id
       b.setAttribute('aria-current', current ? 'true' : 'false')
       const art = el('span', 'cover')
-      art.append(createElement(current ? AudioLines : Music))
+      art.setAttribute('aria-hidden', 'true')
+      if (current) art.append(createElement(AudioLines))
+      else art.textContent = String(index + 1).padStart(2, '0')
       const text = el('span', 'song-text')
       const title = el('span', 'song-title')
       title.append(el('strong', '', s.title))
-      if (current) title.append(el('small', 'playing-tag', '当前'))
       const key = s.tonality
       const seconds = Math.round(s.seconds)
       const duration =
@@ -233,9 +243,11 @@ export function makeLibrary(onSelect) {
         .filter(Boolean)
         .join(' · ')
       text.append(title)
-      if (credits(s))
-        text.append(el('span', 'song-meta credit-line', credits(s)))
-      text.append(el('span', 'song-meta', details))
+      const author = s.composer || (s.arranger && s.arranger + ' 编曲')
+      const subtitle = [author, repeatedTitles.has(s.title) && s.edition]
+        .filter(Boolean)
+        .join(' · ')
+      if (subtitle) text.append(el('span', 'song-meta', subtitle))
       const reviews = el('span', 'song-reviews')
       for (const review of s.reviews) {
         const badge = el('span', 'review-badge', reviewText(review))
@@ -263,7 +275,31 @@ export function makeLibrary(onSelect) {
         track.append(fill)
         pos.append(track)
       }
-      b.append(art, text, pos)
+      b.append(art, text)
+      const info = el('button', 'song-info')
+      const extra = el('div', 'song-details')
+      extra.id = 'song-details-' + index
+      extra.hidden = true
+      const edition = [
+        !repeatedTitles.has(s.title) && s.edition,
+        s.composer && s.arranger && s.arranger + ' 编曲',
+      ]
+        .filter(Boolean)
+        .join(' · ')
+      if (edition) extra.append(el('div', '', edition))
+      extra.append(el('div', '', details))
+      info.setAttribute(
+        'aria-label',
+        '《' + s.title + '》曲谱详情，' + pos.textContent,
+      )
+      info.setAttribute('aria-controls', extra.id)
+      info.setAttribute('aria-expanded', 'false')
+      info.append(pos, createElement(ChevronDown, { 'aria-hidden': 'true' }))
+      info.onclick = () => {
+        extra.hidden = !extra.hidden
+        info.setAttribute('aria-expanded', String(!extra.hidden))
+        if (!extra.hidden) extra.scrollIntoView({ block: 'nearest' })
+      }
       b.onclick = () => {
         dialog.close()
         if (!current) onSelect(s)
@@ -285,7 +321,7 @@ export function makeLibrary(onSelect) {
         if (view === 'saved') refresh()
         else paint()
       }
-      row.append(b, heart)
+      row.append(b, info, heart, extra)
       list.append(row)
     }
   }
@@ -313,7 +349,7 @@ export function makeLibrary(onSelect) {
       dialog.showModal()
       list.scrollTop = 0
       const selected = list.querySelector('[aria-current=true]')
-      if (selected) selected.scrollIntoView({ block: 'nearest' })
+      if (selected) selected.scrollIntoView({ block: 'start' })
     },
   }
 }

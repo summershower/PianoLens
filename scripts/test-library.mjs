@@ -136,10 +136,33 @@ try {
   await tap('#play')
   await open()
   await count(3)
+  const drawer = page.locator('#collection')
+  await page.waitForFunction(
+    () => document.querySelector('#collection').getBoundingClientRect().x === 0,
+  )
+  const bounds = await drawer.boundingBox()
+  assert.equal(bounds.height, 1180)
+  assert.ok(bounds.width < 820)
+  const firstRow = '.song-row:has(.song[data-id="a.musicxml"])'
+  assert.match(await text(firstRow + ' .song-meta'), /入门版/)
+  const details = page.locator(firstRow + ' .song-details')
+  assert.ok(await details.isHidden())
+  await tap(firstRow + ' .song-info')
+  assert.ok(await details.isVisible())
+  assert.match(await details.textContent(), /示例编曲.*3\/4 拍.*96/)
+  assert.equal(requests.length, 1)
+  await tap(firstRow + ' .song-info')
+  assert.ok(await details.isHidden())
+  await page.touchscreen.tap(730, 220)
+  assert.ok(await drawer.isHidden())
+  await open()
   const filter = page.locator('.review-filter select')
   await filter.selectOption('original')
   await count(1)
-  assert.match(await text('.song-reviews'), /原版音频校准.*官方样谱校对.*第 1 小节/)
+  assert.match(
+    await text('.song-reviews'),
+    /原版音频校准.*官方样谱校对.*第 1 小节/,
+  )
   await search('入门')
   await count(0)
   await search('')

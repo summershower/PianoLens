@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="theme-color" content="#f5f5fa" />
+    <meta name="theme-color" content="#f7faf9" />
     <title>PianoLens · 乐谱练习室</title>
     <link rel="icon" href="./lens.svg" />
   </head>
@@ -16,17 +16,18 @@
       <div class="left">
         <div class="brand"><img src="./lens.svg" alt="" />PianoLens</div>
         <i class="rule"></i
-        ><button id="library" aria-label="曲谱库">
-          <i data-i="Library"></i><span>曲谱库</span
-          ><i data-i="ChevronDown"></i>
+        ><button
+          id="library"
+          aria-label="曲谱库"
+          aria-haspopup="dialog"
+          aria-controls="collection"
+        >
+          <i data-i="Library"></i><span>曲谱库</span>
         </button>
       </div>
       <div class="modes">
-        <button id="practice">
-          <i data-i="BookOpen"></i>练习<span>模式</span></button
-        ><button id="concert">
-          <i data-i="AudioLines"></i>演奏<span>模式</span>
-        </button>
+        <button id="practice" aria-label="练习模式">练习</button>
+        <button id="concert" aria-label="演奏模式">演奏</button>
       </div>
       <div class="right">
         <div class="zoom">
@@ -49,9 +50,7 @@
       </div>
       <article>
         <div class="heading">
-          <b></b>
           <h1></h1>
-          <b></b>
         </div>
         <div id="byline" hidden></div>
         <div id="score"></div>
@@ -65,48 +64,65 @@
         <div class="hands">
           <button id="lh"><i></i>左手</button
           ><button id="rh"><i></i>右手</button>
+          <i class="tool-divider" aria-hidden="true"></i>
           <button id="mix" aria-label="分手音量">
             <i data-i="SlidersVertical"></i>
           </button>
-          <i class="tool-divider" aria-hidden="true"></i>
-          <button id="reading" aria-haspopup="dialog"><i data-i="BookOpen"></i>识谱</button>
-          <button id="rhythm" aria-controls="rhythm-panel"><i data-i="ChartNoAxesColumn"></i>节奏</button>
         </div>
         <button id="location" aria-label="跳转到小节">
           <span>第 <strong></strong> / <em></em> 小节</span><i class="rule"></i
           ><span id="beats"></span>
         </button>
         <div class="keysTools">
+          <button id="reading" aria-haspopup="dialog">
+            <i data-i="BookOpen"></i>识谱
+          </button>
+          <button id="rhythm" aria-controls="rhythm-panel">
+            <i data-i="ChartNoAxesColumn"></i>节奏
+          </button>
           <button id="chords" hidden><i data-i="Music"></i>和弦</button>
           <button id="fingering" hidden><i data-i="Hand"></i>指法</button>
-          <button id="labels" aria-label="琴键音名">
-            音名<i data-i="ChevronDown"></i></button
-          ><button id="keyboard" aria-label="虚拟键盘">
-            <i data-i="KeyboardMusic"></i>键盘<i data-i="ChevronDown"></i>
-          </button>
+          <div class="keyboard-tools">
+            <button id="keyboard" aria-label="虚拟键盘">
+              <i data-i="KeyboardMusic"></i><span>键盘</span>
+            </button>
+            <button id="labels" aria-label="琴键标记" aria-haspopup="dialog">
+              <i data-i="ChevronDown"></i>
+            </button>
+          </div>
         </div>
       </div>
       <section id="rhythm-panel" aria-label="节奏拆解" hidden>
         <div class="rhythm-head">
           <strong class="rhythm-title"></strong>
           <span class="tuplet-hint"></span>
-          <button id="rhythm-help" aria-label="如何读节奏图"><i data-i="CircleHelp"></i></button>
-          <label><span>网格</span><select id="division" aria-label="节奏网格">
-            <option value="0">自动细分</option>
-            <option value="2">每拍 2 格</option>
-            <option value="3">每拍 3 格</option>
-            <option value="4">每拍 4 格</option>
-            <option value="5">每拍 5 格</option>
-            <option value="6">每拍 6 格</option>
-            <option value="8">每拍 8 格</option>
-          </select></label>
-          <label><span>节拍器</span><select id="rhythm-click" aria-label="节拍器细分">
-            <option value="off">节拍关</option>
-            <option value="beat">仅正拍</option>
-            <option value="grid">跟随网格</option>
-          </select></label>
+          <button id="rhythm-help" aria-label="如何读节奏图">
+            <i data-i="CircleHelp"></i>
+          </button>
+          <label
+            ><span>网格</span
+            ><select id="division" aria-label="节奏网格">
+              <option value="0">自动细分</option>
+              <option value="2">每拍 2 格</option>
+              <option value="3">每拍 3 格</option>
+              <option value="4">每拍 4 格</option>
+              <option value="5">每拍 5 格</option>
+              <option value="6">每拍 6 格</option>
+              <option value="8">每拍 8 格</option>
+            </select></label
+          >
+          <label
+            ><span>节拍器</span
+            ><select id="rhythm-click" aria-label="节拍器细分">
+              <option value="off">节拍关</option>
+              <option value="beat">仅正拍</option>
+              <option value="grid">跟随网格</option>
+            </select></label
+          >
           <button id="one-bar"><i data-i="Repeat2"></i>本节循环</button>
-          <button id="rhythm-close" aria-label="收起节奏"><i data-i="X"></i></button>
+          <button id="rhythm-close" aria-label="收起节奏">
+            <i data-i="X"></i>
+          </button>
         </div>
         <div class="rhythm-body">
           <div class="hand-names"><b>右手</b><b>左手</b></div>
@@ -133,7 +149,7 @@
       <div class="deck">
         <div>
           <button id="speed" aria-label="播放速度">
-            <i data-i="Gauge"></i><b>50%</b><i class="rule"></i><span></span
+            <b>50%</b><i class="rule"></i><span></span
             ><i data-i="ChevronUp"></i>
           </button>
         </div>

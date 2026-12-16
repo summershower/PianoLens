@@ -6,7 +6,6 @@ import {
   BookOpen,
   ChartNoAxesColumn,
   CircleHelp,
-  AudioLines,
   Minus,
   Plus,
   Settings2,
@@ -16,7 +15,6 @@ import {
   KeyboardMusic,
   Music,
   Hand,
-  Gauge,
   ChevronUp,
   SkipBack,
   ChevronLeft,
@@ -49,7 +47,6 @@ const icons = {
   BookOpen,
   ChartNoAxesColumn,
   CircleHelp,
-  AudioLines,
   Minus,
   Plus,
   Settings2,
@@ -58,7 +55,6 @@ const icons = {
   KeyboardMusic,
   Music,
   Hand,
-  Gauge,
   ChevronUp,
   SkipBack,
   ChevronLeft,
@@ -324,15 +320,15 @@ cursor.className = 'cursor'
 function scrollToBar(b, smooth = true) {
   const m = main.getBoundingClientRect(),
     r = b.row.getBoundingClientRect()
-  if (r.top < m.top - 1 || r.bottom > m.bottom + 2)
+  const showTitle = b.idx === 0 && main.scrollTop + r.bottom - m.top <= m.height
+  if (showTitle || r.top < m.top - 1 || r.bottom > m.bottom + 2)
     main.scrollTo({
-      top:
-        b.idx === 0 && main.scrollTop + r.bottom - m.top <= m.height
-          ? 0
-          : main.scrollTop +
-            r.top -
-            m.top +
-            Math.max(-6, (r.height - m.height) / 2),
+      top: showTitle
+        ? 0
+        : main.scrollTop +
+          r.top -
+          m.top +
+          Math.max(-6, (r.height - m.height) / 2),
       behavior: smooth ? 'smooth' : 'instant',
     })
 }
@@ -409,7 +405,7 @@ function render() {
     held = at
     at.forEach((e) => {
       e.el?.classList.add('lit')
-      e.el?.style.setProperty('--note', e.h ? '#2178e4' : '#e47820')
+      e.el?.style.setProperty('--note', e.h ? 'var(--blue)' : 'var(--orange)')
       e.pitches.forEach(({ midi }) => {
         const k = keys[midi]
         if (!k) return
@@ -618,7 +614,8 @@ function speed() {
   refresh()
   $('#rate').oninput = (e) => ($('#percent').textContent = e.target.value + '%')
   $('#rate').onchange = (e) => adjust(+e.target.value)
-  $('#bpm').onchange = (e) => adjust((+e.target.value * 100) / score.bpmAt(player.pos))
+  $('#bpm').onchange = (e) =>
+    adjust((+e.target.value * 100) / score.bpmAt(player.pos))
 }
 function chooseBar(loop) {
   const opts = score.bars
