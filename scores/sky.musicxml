@@ -56,6 +56,7 @@
         </direction-type>
         <staff>1</staff>
       </direction>
+      <harmony><root><root-step>A</root-step></root><kind>minor</kind></harmony>
       <note>
         <rest />
         <duration>2</duration>
@@ -177,6 +178,7 @@
       </note>
     </measure>
     <measure number="2">
+      <harmony><root><root-step>F</root-step></root><kind>major</kind></harmony>
       <note>
         <pitch>
           <step>G</step>
@@ -323,6 +325,7 @@
       </note>
     </measure>
     <measure number="3">
+      <harmony><root><root-step>G</root-step></root><kind>major</kind></harmony>
       <note>
         <pitch>
           <step>G</step>
@@ -465,6 +468,8 @@
       </note>
     </measure>
     <measure number="4">
+      <harmony><root><root-step>C</root-step></root><kind>major</kind></harmony>
+      <harmony><root><root-step>G</root-step></root><kind>dominant</kind><bass><bass-step>B</bass-step></bass><offset>10</offset></harmony>
       <note>
         <pitch>
           <step>C</step>
@@ -661,6 +666,7 @@
         </direction-type>
         <staff>1</staff>
       </direction>
+      <harmony><root><root-step>A</root-step></root><kind>minor</kind></harmony>
       <note>
         <pitch>
           <step>B</step>
@@ -777,6 +783,7 @@
       </note>
     </measure>
     <measure number="6">
+      <harmony><root><root-step>F</root-step></root><kind>major</kind></harmony>
       <note>
         <pitch>
           <step>B</step>
@@ -871,6 +878,7 @@
       </note>
     </measure>
     <measure number="7">
+      <harmony><root><root-step>G</root-step></root><kind>major</kind></harmony>
       <note>
         <pitch>
           <step>C</step>
@@ -1016,6 +1024,7 @@
         </direction-type>
         <staff>1</staff>
       </direction>
+      <harmony><root><root-step>A</root-step></root><kind>minor</kind></harmony>
       <note>
         <pitch>
           <step>G</step>
@@ -1148,6 +1157,7 @@
       </note>
     </measure>
     <measure number="10">
+      <harmony><root><root-step>F</root-step></root><kind>major</kind></harmony>
       <note>
         <pitch>
           <step>G</step>
@@ -1274,6 +1284,7 @@
       </note>
     </measure>
     <measure number="11">
+      <harmony><root><root-step>G</root-step></root><kind>major</kind></harmony>
       <note>
         <pitch>
           <step>G</step>
@@ -1400,6 +1411,8 @@
       </note>
     </measure>
     <measure number="12">
+      <harmony><root><root-step>C</root-step></root><kind>major</kind></harmony>
+      <harmony><root><root-step>G</root-step></root><kind>major</kind><bass><bass-step>B</bass-step></bass><offset>8</offset></harmony>
       <note>
         <pitch>
           <step>G</step>
@@ -1588,6 +1601,7 @@
         </direction-type>
         <staff>1</staff>
       </direction>
+      <harmony><root><root-step>A</root-step></root><kind>minor</kind></harmony>
       <note>
         <pitch>
           <step>E</step>
@@ -1742,6 +1756,7 @@
       </note>
     </measure>
     <measure number="14">
+      <harmony><root><root-step>F</root-step></root><kind>major</kind></harmony>
       <note>
         <pitch>
           <step>E</step>
@@ -1890,6 +1905,7 @@
       </note>
     </measure>
     <measure number="15">
+      <harmony><root><root-step>G</root-step></root><kind>major</kind></harmony>
       <note>
         <pitch>
           <step>E</step>
@@ -2038,6 +2054,8 @@
       </note>
     </measure>
     <measure number="16">
+      <harmony><root><root-step>C</root-step></root><kind>major</kind></harmony>
+      <harmony><root><root-step>G</root-step></root><kind>major</kind><bass><bass-step>B</bass-step></bass><offset>8</offset></harmony>
       <note>
         <pitch>
           <step>G</step>
@@ -2213,6 +2231,7 @@
         </direction-type>
         <staff>1</staff>
       </direction>
+      <harmony><root><root-step>A</root-step></root><kind>minor</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>C</step>
@@ -2342,6 +2361,7 @@
       </note>
     </measure>
     <measure number="18">
+      <harmony><root><root-step>F</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>B</step>
@@ -2460,6 +2480,7 @@
       </note>
     </measure>
     <measure number="19">
+      <harmony><root><root-step>G</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>B</step>
@@ -2587,6 +2608,8 @@
       </note>
     </measure>
     <measure number="20">
+      <harmony><root><root-step>C</root-step></root><kind>major</kind></harmony>
+      <harmony><root><root-step>G</root-step></root><kind>dominant</kind><bass><bass-step>B</bass-step></bass><offset>8</offset></harmony>
       <note>
         <pitch>
           <step>E</step>
@@ -2696,6 +2719,7 @@
       </note>
     </measure>
     <measure number="21">
+      <harmony><root><root-step>A</root-step></root><kind>minor</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>C</step>
@@ -2825,6 +2849,7 @@
       </note>
     </measure>
     <measure number="22">
+      <harmony><root><root-step>F</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>B</step>
@@ -2943,6 +2968,7 @@
       </note>
     </measure>
     <measure number="23">
+      <harmony><root><root-step>G</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>G</step>
@@ -3045,6 +3071,8 @@
       </note>
     </measure>
     <measure number="24">
+      <harmony type="implied"><root><root-step>C</root-step></root><kind>major</kind></harmony>
+      <harmony><root><root-step>G</root-step></root><kind>major</kind><bass><bass-step>B</bass-step></bass><offset>8</offset></harmony>
       <note>
         <pitch>
           <step>C</step>
@@ -3159,6 +3187,7 @@
         </direction-type>
         <staff>1</staff>
       </direction>
+      <harmony><root><root-step>A</root-step></root><kind>minor</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>A</step>
@@ -3275,6 +3304,7 @@
       </note>
     </measure>
     <measure number="26">
+      <harmony><root><root-step>F</root-step></root><kind>major-seventh</kind></harmony>
       <note>
         <pitch>
           <step>F</step>
@@ -3391,6 +3421,7 @@
       </note>
     </measure>
     <measure number="27">
+      <harmony><root><root-step>G</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>G</step>
@@ -3507,6 +3538,8 @@
       </note>
     </measure>
     <measure number="28">
+      <harmony><root><root-step>C</root-step></root><kind>major</kind></harmony>
+      <harmony><root><root-step>G</root-step></root><kind>dominant</kind><bass><bass-step>B</bass-step></bass><offset>8</offset></harmony>
       <note>
         <pitch>
           <step>C</step>
@@ -3642,6 +3675,7 @@
         </direction-type>
         <staff>1</staff>
       </direction>
+      <harmony><root><root-step>A</root-step></root><kind>minor</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>A</step>
@@ -3758,6 +3792,7 @@
       </note>
     </measure>
     <measure number="30">
+      <harmony><root><root-step>F</root-step></root><kind>major-seventh</kind></harmony>
       <note>
         <pitch>
           <step>F</step>
@@ -3886,6 +3921,7 @@
         </direction-type>
         <staff>1</staff>
       </direction>
+      <harmony><root><root-step>G</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>G</step>
@@ -3992,6 +4028,7 @@
       </note>
     </measure>
     <measure number="32">
+      <harmony type="implied"><root><root-step>G</root-step></root><kind>major</kind><bass><bass-step>B</bass-step></bass></harmony>
       <note>
         <rest />
         <duration>8</duration>
@@ -4085,6 +4122,7 @@
         </direction-type>
         <staff>1</staff>
       </direction>
+      <harmony><root><root-step>C</root-step></root><kind>major</kind></harmony>
       <note>
         <pitch>
           <step>C</step>
@@ -4212,6 +4250,7 @@
       </note>
     </measure>
     <measure number="34">
+      <harmony><root><root-step>A</root-step></root><kind>minor</kind></harmony>
       <note>
         <pitch>
           <step>B</step>
@@ -4325,6 +4364,7 @@
       </note>
     </measure>
     <measure number="35">
+      <harmony><root><root-step>F</root-step></root><kind>major</kind></harmony>
       <note>
         <pitch>
           <step>C</step>
@@ -4463,6 +4503,7 @@
       </note>
     </measure>
     <measure number="36">
+      <harmony><root><root-step>G</root-step></root><kind>major</kind></harmony>
       <note>
         <pitch>
           <step>D</step>
@@ -4576,6 +4617,7 @@
       </note>
     </measure>
     <measure number="37">
+      <harmony><root><root-step>C</root-step></root><kind>major</kind></harmony>
       <note>
         <pitch>
           <step>C</step>
@@ -4703,6 +4745,7 @@
       </note>
     </measure>
     <measure number="38">
+      <harmony><root><root-step>A</root-step></root><kind>minor</kind></harmony>
       <note>
         <pitch>
           <step>G</step>
@@ -4840,6 +4883,7 @@
       </note>
     </measure>
     <measure number="39">
+      <harmony><root><root-step>F</root-step></root><kind>major</kind></harmony>
       <note>
         <pitch>
           <step>E</step>
@@ -4978,6 +5022,7 @@
       </note>
     </measure>
     <measure number="40">
+      <harmony><root><root-step>G</root-step></root><kind>major</kind></harmony>
       <note>
         <pitch>
           <step>D</step>
@@ -5094,6 +5139,7 @@
         </direction-type>
         <staff>1</staff>
       </direction>
+      <harmony><root><root-step>C</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>C</step>
@@ -5253,6 +5299,7 @@
       </note>
     </measure>
     <measure number="42">
+      <harmony><root><root-step>A</root-step></root><kind>minor</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>G</step>
@@ -5409,6 +5456,7 @@
       </note>
     </measure>
     <measure number="43">
+      <harmony><root><root-step>F</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>C</step>
@@ -5557,6 +5605,7 @@
       </note>
     </measure>
     <measure number="44">
+      <harmony><root><root-step>G</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>B</step>
@@ -5716,6 +5765,7 @@
       </note>
     </measure>
     <measure number="45">
+      <harmony><root><root-step>C</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>C</step>
@@ -5875,6 +5925,7 @@
       </note>
     </measure>
     <measure number="46">
+      <harmony><root><root-step>A</root-step></root><kind>minor</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>G</step>
@@ -6011,6 +6062,7 @@
       </note>
     </measure>
     <measure number="47">
+      <harmony><root><root-step>F</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>E</step>
@@ -6148,6 +6200,7 @@
       </note>
     </measure>
     <measure number="48">
+      <harmony><root><root-step>G</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>D</step>
@@ -6289,6 +6342,7 @@
       </note>
     </measure>
     <measure number="49">
+      <harmony><root><root-step>C</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <rest />
         <duration>8</duration>
@@ -6396,6 +6450,7 @@
       </note>
     </measure>
     <measure number="50">
+      <harmony type="implied"><root><root-step>C</root-step></root><kind>major</kind></harmony>
       <note>
         <pitch>
           <step>E</step>
@@ -6458,6 +6513,7 @@
         </direction-type>
         <staff>1</staff>
       </direction>
+      <harmony><root><root-step>C</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>C</step>
@@ -6575,6 +6631,7 @@
       </note>
     </measure>
     <measure number="52">
+      <harmony><root><root-step>A</root-step></root><kind>minor</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>A</step>
@@ -6692,6 +6749,7 @@
       </note>
     </measure>
     <measure number="53">
+      <harmony><root><root-step>F</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>F</step>
@@ -6809,6 +6867,7 @@
       </note>
     </measure>
     <measure number="54">
+      <harmony><root><root-step>G</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>G</step>
@@ -6952,6 +7011,7 @@
         </direction-type>
         <staff>1</staff>
       </direction>
+      <harmony><root><root-step>C</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>C</step>
@@ -7075,6 +7135,7 @@
       </note>
     </measure>
     <measure number="56">
+      <harmony><root><root-step>A</root-step></root><kind>minor</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>A</step>
@@ -7200,6 +7261,7 @@
         </direction-type>
         <staff>1</staff>
       </direction>
+      <harmony><root><root-step>F</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>F</step>
@@ -7317,6 +7379,7 @@
       </note>
     </measure>
     <measure number="58">
+      <harmony><root><root-step>G</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>G</step>
@@ -7450,6 +7513,7 @@
         </direction-type>
         <staff>1</staff>
       </direction>
+      <harmony><root><root-step>A</root-step></root><kind>minor</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>A</step>
@@ -7611,6 +7675,7 @@
       </note>
     </measure>
     <measure number="60">
+      <harmony><root><root-step>F</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
       <note>
         <pitch>
           <step>G</step>

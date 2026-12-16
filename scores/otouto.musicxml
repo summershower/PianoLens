@@ -49,6 +49,7 @@
         <staff>1</staff>
         <sound tempo="65" />
       </direction>
+      <harmony><root><root-step>F</root-step></root><kind>minor</kind><bass><bass-step>A</bass-step><bass-alter>-1</bass-alter></bass><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree><offset>48</offset></harmony>
       <note>
         <rest />
         <duration>12</duration>
@@ -215,6 +216,8 @@
       </note>
     </measure>
     <measure number="2">
+      <harmony><root><root-step>E</root-step><root-alter>-1</root-alter></root><kind>major</kind><bass><bass-step>B</bass-step><bass-alter>-1</bass-alter></bass></harmony>
+      <harmony><root><root-step>E</root-step><root-alter>-1</root-alter></root><kind>major</kind><bass><bass-step>G</bass-step></bass><offset>48</offset></harmony>
       <note>
         <rest />
         <duration>12</duration>
@@ -399,6 +402,8 @@
       </note>
     </measure>
     <measure number="3">
+      <harmony type="implied"><root><root-step>C</root-step></root><kind>minor-seventh</kind></harmony>
+      <harmony><root><root-step>F</root-step></root><kind>minor</kind><bass><bass-step>A</bass-step><bass-alter>-1</bass-alter></bass><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree><offset>48</offset></harmony>
       <note>
         <rest />
         <duration>12</duration>
@@ -582,6 +587,8 @@
       </note>
     </measure>
     <measure number="4">
+      <harmony><root><root-step>E</root-step><root-alter>-1</root-alter></root><kind>suspended-second</kind><bass><bass-step>B</bass-step><bass-alter>-1</bass-alter></bass></harmony>
+      <harmony type="implied"><root><root-step>C</root-step></root><kind>minor-seventh</kind><offset>48</offset></harmony>
       <note>
         <rest />
         <duration>12</duration>
@@ -726,6 +733,8 @@
       </note>
     </measure>
     <measure number="5">
+      <harmony type="implied"><root><root-step>G</root-step></root><kind>minor</kind></harmony>
+      <harmony><root><root-step>F</root-step></root><kind>minor</kind><bass><bass-step>A</bass-step><bass-alter>-1</bass-alter></bass><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree><offset>48</offset></harmony>
       <note>
         <rest />
         <duration>18</duration>
@@ -915,6 +924,8 @@
       </note>
     </measure>
     <measure number="6">
+      <harmony><root><root-step>E</root-step><root-alter>-1</root-alter></root><kind>major</kind><bass><bass-step>B</bass-step><bass-alter>-1</bass-alter></bass></harmony>
+      <harmony><root><root-step>G</root-step></root><kind>minor-seventh</kind><offset>48</offset></harmony>
       <note>
         <rest />
         <duration>6</duration>
@@ -1112,6 +1123,8 @@
       </note>
     </measure>
     <measure number="7">
+      <harmony><root><root-step>E</root-step><root-alter>-1</root-alter></root><kind>major</kind></harmony>
+      <harmony><root><root-step>F</root-step></root><kind>dominant-ninth</kind><bass><bass-step>A</bass-step></bass><offset>48</offset></harmony>
       <note>
         <pitch>
           <step>G</step>
@@ -1260,6 +1273,8 @@
           <line>4</line>
         </clef>
       </attributes>
+      <harmony type="implied"><root><root-step>C</root-step></root><kind>minor</kind></harmony>
+      <harmony><root><root-step>E</root-step><root-alter>-1</root-alter></root><kind>major</kind><bass><bass-step>B</bass-step><bass-alter>-1</bass-alter></bass><offset>48</offset></harmony>
       <note>
         <rest />
         <duration>48</duration>
@@ -1382,6 +1397,8 @@
       </note>
     </measure>
     <measure number="9">
+      <harmony><root><root-step>E</root-step><root-alter>-1</root-alter></root><kind>major</kind><bass><bass-step>B</bass-step><bass-alter>-1</bass-alter></bass></harmony>
+      <harmony><root><root-step>G</root-step></root><kind>minor</kind><offset>48</offset></harmony>
       <note>
         <rest />
         <duration>48</duration>
@@ -1499,6 +1516,8 @@
           <line>2</line>
         </clef>
       </attributes>
+      <harmony><root><root-step>G</root-step></root><kind>minor</kind><bass><bass-step>B</bass-step><bass-alter>-1</bass-alter></bass></harmony>
+      <harmony><root><root-step>F</root-step></root><kind>minor</kind><bass><bass-step>A</bass-step><bass-alter>-1</bass-alter></bass><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree><offset>48</offset></harmony>
       <note>
         <rest />
         <duration>12</duration>
@@ -1673,6 +1692,8 @@
     </measure>
     <measure number="11">
       <sound tempo="66.1" />
+      <harmony><root><root-step>E</root-step><root-alter>-1</root-alter></root><kind>major</kind><bass><bass-step>B</bass-step><bass-alter>-1</bass-alter></bass><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
+      <harmony><root><root-step>E</root-step><root-alter>-1</root-alter></root><kind>major</kind><bass><bass-step>G</bass-step></bass><offset>48</offset></harmony>
       <note>
         <rest />
         <duration>12</duration>
@@ -1883,6 +1904,8 @@
       </note>
     </measure>
     <measure number="12">
+      <harmony type="implied"><root><root-step>G</root-step></root><kind>minor</kind><bass><bass-step>B</bass-step><bass-alter>-1</bass-alter></bass></harmony>
+      <harmony><root><root-step>F</root-step></root><kind>minor</kind><bass><bass-step>A</bass-step><bass-alter>-1</bass-alter></bass><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree><offset>48</offset></harmony>
       <note>
         <rest />
         <duration>12</duration>
@@ -2072,6 +2095,8 @@
     </measure>
     <measure number="13">
       <sound tempo="64.8" />
+      <harmony><root><root-step>E</root-step><root-alter>-1</root-alter></root><kind>major</kind><bass><bass-step>B</bass-step><bass-alter>-1</bass-alter></bass><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
+      <harmony><root><root-step>C</root-step></root><kind>minor-seventh</kind><offset>48</offset></harmony>
       <note>
         <rest />
         <duration>12</duration>
@@ -2307,6 +2332,8 @@
     </measure>
     <measure number="14">
       <sound tempo="67.1" />
+      <harmony><root><root-step>E</root-step><root-alter>-1</root-alter></root><kind>major</kind><bass><bass-step>G</bass-step></bass></harmony>
+      <harmony><root><root-step>F</root-step></root><kind>minor</kind><bass><bass-step>A</bass-step><bass-alter>-1</bass-alter></bass><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree><offset>48</offset></harmony>
       <note>
         <rest />
         <duration>12</duration>
@@ -2537,6 +2564,8 @@
       </note>
     </measure>
     <measure number="15">
+      <harmony><root><root-step>E</root-step><root-alter>-1</root-alter></root><kind>major</kind><bass><bass-step>B</bass-step><bass-alter>-1</bass-alter></bass><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
+      <harmony type="implied"><root><root-step>G</root-step></root><kind>minor-seventh</kind><offset>48</offset></harmony>
       <note>
         <rest />
         <duration>6</duration>
@@ -2766,6 +2795,8 @@
         </direction-type>
         <staff>1</staff>
       </direction>
+      <harmony type="implied"><root><root-step>E</root-step><root-alter>-1</root-alter></root><kind>major</kind><bass><bass-step>B</bass-step><bass-alter>-1</bass-alter></bass></harmony>
+      <harmony><root><root-step>F</root-step></root><kind>dominant-ninth</kind><bass><bass-step>A</bass-step></bass><offset>48</offset></harmony>
       <note>
         <rest />
         <duration>12</duration>
@@ -2875,6 +2906,7 @@
         </direction-type>
         <staff>1</staff>
       </direction>
+      <harmony><root><root-step>F</root-step></root><kind>minor</kind><bass><bass-step>A</bass-step><bass-alter>-1</bass-alter></bass><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree><offset>48</offset></harmony>
       <note>
         <rest />
         <duration>48</duration>
@@ -2960,6 +2992,8 @@
       </note>
     </measure>
     <measure number="18">
+      <harmony><root><root-step>E</root-step><root-alter>-1</root-alter></root><kind>major</kind><bass><bass-step>G</bass-step></bass><offset>48</offset></harmony>
+      <harmony><root><root-step>A</root-step><root-alter>-1</root-alter></root><kind>suspended-second</kind><offset>84</offset></harmony>
       <note>
         <rest />
         <duration>24</duration>
@@ -3092,6 +3126,8 @@
       </note>
     </measure>
     <measure number="19">
+      <harmony><root><root-step>A</root-step><root-alter>-1</root-alter></root><kind>suspended-second</kind></harmony>
+      <harmony type="implied"><root><root-step>B</root-step><root-alter>-1</root-alter></root><kind>suspended-fourth</kind><offset>60</offset></harmony>
       <note>
         <pitch>
           <step>B</step>
@@ -3235,6 +3271,8 @@
       </note>
     </measure>
     <measure number="20">
+      <harmony type="implied"><root><root-step>B</root-step><root-alter>-1</root-alter></root><kind>major</kind><bass><bass-step>F</bass-step></bass></harmony>
+      <harmony><root><root-step>E</root-step><root-alter>-1</root-alter></root><kind>major</kind><bass><bass-step>G</bass-step></bass><offset>60</offset></harmony>
       <note>
         <rest />
         <duration>12</duration>
@@ -3375,6 +3413,8 @@
     </measure>
     <measure number="21">
       <sound tempo="68.8" />
+      <harmony><root><root-step>A</root-step><root-alter>-1</root-alter></root><kind>suspended-second</kind></harmony>
+      <harmony type="implied"><root><root-step>B</root-step><root-alter>-1</root-alter></root><kind>suspended-fourth</kind><offset>60</offset></harmony>
       <note>
         <pitch>
           <step>E</step>
@@ -3493,6 +3533,7 @@
       </note>
     </measure>
     <measure number="22">
+      <harmony><root><root-step>B</root-step><root-alter>-1</root-alter></root><kind>suspended-fourth</kind></harmony>
       <note>
         <pitch>
           <step>B</step>
@@ -3612,6 +3653,7 @@
       </note>
     </measure>
     <measure number="23">
+      <harmony type="implied"><root><root-step>F</root-step></root><kind>minor</kind><bass><bass-step>A</bass-step><bass-alter>-1</bass-alter></bass><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree><offset>48</offset></harmony>
       <note>
         <rest />
         <duration>48</duration>
@@ -3713,6 +3755,8 @@
       </note>
     </measure>
     <measure number="24">
+      <harmony><root><root-step>B</root-step><root-alter>-1</root-alter></root><kind>suspended-second</kind></harmony>
+      <harmony type="implied"><root><root-step>A</root-step><root-alter>-1</root-alter></root><kind>suspended-second</kind><offset>72</offset></harmony>
       <note>
         <pitch>
           <step>C</step>
@@ -3832,6 +3876,7 @@
         <staff>1</staff>
         <sound tempo="48" />
       </direction>
+      <harmony type="implied"><root><root-step>E</root-step><root-alter>-1</root-alter></root><kind>major</kind></harmony>
       <note>
         <pitch>
           <step>E</step>

@@ -141,7 +141,7 @@ try {
   await page.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2)
   console.log('hit', await state(), await page.locator('#notice').textContent())
   assert.match(await page.locator('#notice').textContent(), /右手/)
-  assert.ok(await page.locator('#chords').isHidden())
+  assert.ok(await page.locator('#chords').isVisible())
   assert.ok(await page.locator('#fingering').isHidden())
   await tap('#library')
   await tap('.song[data-id="canon.musicxml"]')

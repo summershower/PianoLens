@@ -889,7 +889,7 @@ input[type='range'] {
 }
 /* Keep the chord strip outside the SVG so it remains tappable at low zoom. */
 .show-chords .has-chords {
-  border-top: 38px solid transparent;
+  border-top: var(--chord-height, 38px) solid transparent;
 }
 .chord-track {
   visibility: hidden;
@@ -903,6 +903,7 @@ input[type='range'] {
 }
 .chord {
   position: absolute;
+  bottom: 0;
   translate: -50% 0;
   padding: 0 8px;
   min-width: 36px;

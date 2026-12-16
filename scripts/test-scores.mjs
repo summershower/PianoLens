@@ -587,7 +587,22 @@ assert.equal(canon.bpmAt(canon.bars[91].start + 2), 34)
 assert.equal(canon.notes.filter((n) => n.t >= canon.bars[92].start).length, 4)
 
 // Harmonic analysis is separate from the original performance.
-for (const [song, count] of [
+for (const [song, count, unmarked = []] of [
+  [read('sky', 60), 65, [8]],
+  [hanabi, 96],
+  [gekka, 63, [1]],
+  [otouto, 45],
+  [prelude, 60, [5, 14, 51, 56, 58, 59, 60]],
+  [rainy, 19],
+  [nuvole, 130],
+  [truth, 125],
+  [endTheme, 80, [1]],
+  [passacaglia, 74],
+  [river, 121],
+  [love, 92, [9, 42]],
+  [doYou, 99],
+  [kiss, 85],
+  [may, 119, [1]],
   [comptine, 53],
   [flows, 88],
   [canon, 194],
@@ -595,9 +610,23 @@ for (const [song, count] of [
   assert.equal(song.hasChords, true)
   const symbols = song.bars.flatMap((b) => b.harmonies)
   assert.equal(symbols.length, count)
+  assert.deepEqual(
+    song.bars.filter((bar) => !bar.harmonies.length).map((bar) => bar.idx + 1),
+    unmarked,
+  )
   for (const bar of song.bars) {
-    assert.equal(bar.harmonies[0].t, bar.start)
-    for (const chord of bar.harmonies) {
+    for (const [index, chord] of bar.harmonies.entries()) {
+      const until = bar.harmonies[index + 1]?.t ?? bar.start + bar.length
+      const sounding = song.notes.filter(
+        (n) => n.t < until - 1e-6 && n.end > chord.t + 1e-6,
+      )
+      assert.ok(sounding.length, song.id + ' 休止段不应标和弦')
+      if (!chord.implied)
+        for (const n of chord.notes)
+          assert.ok(
+            sounding.some((p) => p.midi % 12 === n.pc),
+            song.id + ' 第 ' + (bar.idx + 1) + ' 小节缺少 ' + n.name,
+          )
       const keys = chord.notes.map((n) => n.midi)
       assert.deepEqual(
         keys,
@@ -607,7 +636,22 @@ for (const [song, count] of [
     }
   }
 }
-assert.equal(hanabi.hasChords, false)
+assert.deepEqual(
+  endTheme.bars[1].harmonies.map((h) => [h.t, h.symbol]),
+  [[2, 'Am'], [3, 'Em'], [4, 'F']],
+)
+assert.equal(kiss.bars[0].harmonies[0].t, 0.25)
+assert.equal(kiss.bars[1].harmonies[0].symbol, 'A♭add9')
+assert.equal(kiss.bars[57].harmonies[0].symbol, 'Aadd9')
+assert.deepEqual(
+  rainy.bars[11].harmonies[0].notes.map((n) => n.name),
+  ['B♯', 'D♯', 'F♯', 'A'],
+)
+assert.deepEqual(
+  doYou.bars[13].harmonies[1].notes.map((n) => n.name),
+  ['E', 'F', 'G♯', 'B♯', 'D'],
+)
+assert.equal(otouto.bars[24].harmonies[0].implied, true)
 assert.deepEqual(
   comptine.bars.slice(0, 4).map((b) => b.harmonies[0].symbol),
   ['Em', 'G/D', 'Bm/D', 'D'],

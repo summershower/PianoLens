@@ -178,7 +178,11 @@ function prepare(bar) {
   const fmt = new Formatter()
   for (const h of [0, 1])
     fmt.joinVoices(voices.filter((_, j) => bar.voices[j].h === h))
-  const minimum = Math.max(125, fmt.preCalculateMinTotalWidth(voices) + 30)
+  const minimum = Math.max(
+    125,
+    bar.harmonies.length * 75,
+    fmt.preCalculateMinTotalWidth(voices) + 30,
+  )
   return { voices, beams, tuplets, fmt, minimum }
 }
 
@@ -268,22 +272,32 @@ function chordTrack(row, group, width, viewWidth, inspect) {
   }
 }
 
-// Dense cadences can put two changes a beat apart. Measure once per layout,
-// keeping the buttons as close as possible to their actual beat positions.
+// At small zoom levels, keep dense changes over their beat instead of
+// pushing a chain of wide chord names into the next measure or off screen.
 function spaceChords(container) {
-  const shifts = []
+  const placements = [],
+    heights = []
   for (const track of container.querySelectorAll('.chord-track')) {
-    let edge = 0
     const width = track.clientWidth
+    const ends = []
     for (const button of track.children) {
       const x = (parseFloat(button.style.left) * width) / 100
       const w = button.offsetWidth
-      const center = Math.max(edge + w / 2, x)
-      edge = center + w / 2 + 3
-      if (center !== x) shifts.push([button, center - x])
+      const left = Math.max(0, Math.min(x - w / 2, width - w))
+      let lane = 0
+      while (ends[lane] > Math.min(left + 6, width - w)) lane++
+      const start = Math.max(ends[lane] || 0, left)
+      ends[lane] = start + w + 2
+      placements.push([button, start + w / 2 - x, lane])
     }
+    if (ends.length > 1) heights.push([track.parentElement, ends.length])
   }
-  for (const [button, delta] of shifts) button.style.marginLeft = delta + 'px'
+  for (const [row, count] of heights)
+    row.style.setProperty('--chord-height', 38 * count + 'px')
+  for (const [button, shift, lane] of placements) {
+    if (shift) button.style.marginLeft = shift + 'px'
+    if (lane) button.style.bottom = 38 * lane + 'px'
+  }
 }
 
 export function engrave(container, score, zoom, select, fingers, inspect) {

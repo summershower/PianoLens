@@ -161,6 +161,7 @@ try {
   await count(1)
   await pick('a')
   await ready('三拍练习')
+  assert.ok(await page.locator('#chords').isHidden())
   assert.equal(
     await page.evaluate(
       () => window.reference === document.querySelector('main'),

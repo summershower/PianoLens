@@ -473,7 +473,8 @@ function inspectChord(anchor, chord) {
   popup(
     anchor,
     `<strong>${symbol}</strong><span>${description}</span>`,
-    `<div class="chord-notes">${cells}</div>
+    `${chord.implied ? '<p>部分组成音由前后和声推断，试听时会补全。</p>' : ''}
+     <div class="chord-notes">${cells}</div>
      <div class="chord-piano" aria-hidden="true">${piano}</div>
      <div class="group"><button id="together" class="primary">同时试听</button>
        <button id="broken">分解试听</button></div>`,
