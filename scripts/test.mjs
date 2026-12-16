@@ -249,7 +249,8 @@ try {
   assert.ok(await page.locator('#rhythm-panel').isHidden())
   await tap('#library')
   await tap('.song[data-id="for-river.musicxml"]')
-  await page.waitForSelector('#chords')
+  // The previous song's chord button stays visible during the new download.
+  await page.waitForFunction(() => document.title.startsWith('For River'))
   assert.equal(
     await page.locator('#reading').getAttribute('aria-pressed'),
     'false',
