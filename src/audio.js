@@ -125,13 +125,14 @@ export class Player {
     for (const node of this.sources) node.stop()
     this.sources.clear()
   }
-  async preview(keys) {
+  async preview(keys, spacing = 0) {
     this.stop()
     this.render()
     const id = this.ticket
     await this.ready()
     if (id !== this.ticket) return
-    for (const m of keys) this.sound(m, this.ctx.currentTime, 0.75, 0.75, null)
+    const start = this.ctx.currentTime
+    keys.forEach((m, i) => this.sound(m, start + i * spacing, 0.75, 0.75, null))
   }
   get range() {
     const [a, b] = this.prefs.loop || [1, this.score.bars.length]

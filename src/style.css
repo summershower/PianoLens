@@ -730,9 +730,6 @@ input[type='range'] {
   .keysTools button {
     padding: 0 7px;
   }
-  #fingering svg {
-    display: none;
-  }
 }
 @media (max-width: 700px) {
   :root {
@@ -889,6 +886,123 @@ input[type='range'] {
   content: '';
   position: absolute;
   inset: -22% 0 -6%;
+}
+/* Keep the chord strip outside the SVG so it remains tappable at low zoom. */
+.show-chords .has-chords {
+  border-top: 38px solid transparent;
+}
+.chord-track {
+  visibility: hidden;
+  position: absolute;
+  inset: -38px 0 auto;
+  height: 38px;
+  z-index: 1;
+}
+.show-chords .chord-track {
+  visibility: visible;
+}
+.chord {
+  position: absolute;
+  translate: -50% 0;
+  padding: 0 8px;
+  min-width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  color: #50467c;
+  font-weight: 650;
+}
+#score .chord[aria-current='true'] {
+  background: var(--purple);
+  color: white;
+}
+#panel.chord-panel h2 {
+  justify-content: flex-start;
+}
+.chord-panel strong {
+  color: var(--purple);
+  font-size: 23px;
+}
+.chord-panel h2 span {
+  font-size: 14px;
+  font-weight: 500;
+}
+.chord-panel h2 button {
+  margin-left: auto;
+}
+.chord-notes {
+  display: flex;
+  margin: 16px 0;
+}
+.chord-notes div {
+  display: grid;
+  text-align: center;
+  flex: 1;
+  gap: 3px;
+}
+.chord-notes div + div {
+  border-left: 1px solid var(--border);
+}
+.chord-notes b {
+  font-size: 17px;
+}
+.chord-notes span {
+  color: var(--purple);
+}
+.chord-notes small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.chord-piano {
+  position: relative;
+  height: 82px;
+  border: 1px solid #a0a0b1;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.chord-piano .key {
+  justify-content: center;
+  font-size: 12px;
+}
+.chord-piano .key.black {
+  font-size: 9px;
+}
+.chord-panel .group button {
+  height: 42px;
+}
+.chord-panel .group svg {
+  width: 16px;
+}
+.inspecting .key {
+  transition: none;
+}
+.inspecting .key.down:not(.chord-key) {
+  background: linear-gradient(white, #f2f2f8);
+  color: var(--muted);
+}
+.inspecting .key.down.black:not(.chord-key) {
+  background: #242434;
+  color: white;
+}
+.inspecting .key.chord-key {
+  background: var(--purple);
+  color: white;
+}
+@media (max-width: 980px) {
+  #chords svg,
+  #fingering svg {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  #keyboard {
+    font-size: 0;
+    gap: 0;
+  }
+  .chord {
+    padding: 0 4px;
+    min-width: 30px;
+  }
 }
 /* Library stays separate from the transport popovers so a long list can scroll. */
 #library {

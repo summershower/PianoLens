@@ -235,7 +235,58 @@ export function showFingering(container, visible) {
   }
 }
 
-export function engrave(container, score, zoom, select, fingers) {
+// Interpolate between engraved onsets for the playhead and off-beat symbols.
+export function positionAt(bar, t) {
+  const i = bar.coords.findIndex(([v]) => v > t)
+  if (i < 0) return bar.coords.at(-1)[1]
+  if (!i) return bar.coords[0][1]
+  const [ta, xa] = bar.coords[i - 1],
+    [tb, xb] = bar.coords[i]
+  return xa + ((xb - xa) * (t - ta)) / (tb - ta)
+}
+
+function chordTrack(row, group, width, viewWidth, inspect) {
+  const track = document.createElement('div')
+  track.className = 'chord-track'
+  for (const bar of group) {
+    for (const chord of bar.harmonies) {
+      const button = document.createElement('button')
+      button.className = 'chord'
+      button.textContent = chord.symbol
+      button.ariaLabel = '第 ' + (bar.idx + 1) + ' 小节和弦 ' + chord.symbol
+      button.onclick = () => inspect(button, chord)
+      button.style.left = (positionAt(bar, chord.t) / width) * 100 + '%'
+      chord.button = button
+      track.append(button)
+    }
+  }
+  if (track.childElementCount) {
+    track.style.fontSize =
+      Math.max(14, Math.min(20, (17 * viewWidth) / width)) + 'px'
+    row.classList.add('has-chords')
+    row.append(track)
+  }
+}
+
+// Dense cadences can put two changes a beat apart. Measure once per layout,
+// keeping the buttons as close as possible to their actual beat positions.
+function spaceChords(container) {
+  const shifts = []
+  for (const track of container.querySelectorAll('.chord-track')) {
+    let edge = 0
+    const width = track.clientWidth
+    for (const button of track.children) {
+      const x = (parseFloat(button.style.left) * width) / 100
+      const w = button.offsetWidth
+      const center = Math.max(edge + w / 2, x)
+      edge = center + w / 2 + 3
+      if (center !== x) shifts.push([button, center - x])
+    }
+  }
+  for (const [button, delta] of shifts) button.style.marginLeft = delta + 'px'
+}
+
+export function engrave(container, score, zoom, select, fingers, inspect) {
   const viewWidth = container.clientWidth
   const available = Math.max(
     390,
@@ -521,7 +572,7 @@ export function engrave(container, score, zoom, select, fingers) {
         height: ((height - 32) / height) * 100 + '%',
       })
       hit.onclick = (ev) => {
-        const bounds = row.getBoundingClientRect()
+        const bounds = svg.getBoundingClientRect()
         const px = ((ev.clientX - bounds.left) * width) / bounds.width,
           box = svg.viewBox.baseVal,
           py = box.y + ((ev.clientY - bounds.top) * box.height) / bounds.height
@@ -548,8 +599,10 @@ export function engrave(container, score, zoom, select, fingers) {
       if (e) link(e, null, ctx)
     })
     if (score.hasFingering) Object.assign(svg.dataset, { ...bounds, height })
+    if (score.hasChords) chordTrack(row, group, width, viewWidth, inspect)
     rows.append(row)
   }
   container.replaceChildren(rows)
   if (score.hasFingering) showFingering(container, fingers)
+  if (score.hasChords) spaceChords(container)
 }

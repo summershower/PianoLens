@@ -12,6 +12,7 @@ import {
   Minimize,
   SlidersVertical,
   KeyboardMusic,
+  Music,
   Hand,
   Gauge,
   ChevronUp,
@@ -36,7 +37,7 @@ import {
   loadSong,
   credits,
 } from './library'
-import { engrave, showFingering } from './engrave'
+import { engrave, positionAt, showFingering } from './engrave'
 import { Player } from './audio'
 const icons = {
   Library,
@@ -49,6 +50,7 @@ const icons = {
   Maximize,
   SlidersVertical,
   KeyboardMusic,
+  Music,
   Hand,
   Gauge,
   ChevronUp,
@@ -82,6 +84,8 @@ let flash,
   activeKeys = [],
   lastBeat = -1,
   lastCursor,
+  activeChord,
+  inspecting,
   previewNote,
   loopA
 function notice(text) {
@@ -123,7 +127,14 @@ async function switchSong(entry) {
     const settings = preferences(next)
     // Engraving builds a fragment first. Keep the current piece if a new one fails.
     $('article').hidden = false
-    engrave(container, next, settings.zoom, select, settings.fingering)
+    engrave(
+      container,
+      next,
+      settings.zoom,
+      select,
+      settings.fingering,
+      inspectChord,
+    )
     score = next
     prefs = settings
     prefs.openedAt = Date.now()
@@ -203,6 +214,11 @@ const solfege = [
   'Ti',
 ]
 const keys = []
+function keyStyle(pos, black, count) {
+  const left = ((pos - (black ? 0.31 : 0)) * 100) / count
+  const width = ((black ? 0.62 : 1) * 100) / count
+  return 'left:' + left + '%;width:' + width + '%'
+}
 function keyboard() {
   let pos = 0
   for (let m = 21; m <= 108; m++) {
@@ -211,8 +227,7 @@ function keyboard() {
       oct = Math.floor(m / 12) - 1
     const b = (keys[m] = document.createElement('button'))
     b.className = 'key' + (black ? ' black' : '') + (m === 60 ? ' center' : '')
-    b.style.left = ((pos - (black ? 0.31 : 0)) * 100) / 52 + '%'
-    b.style.width = ((black ? 0.62 : 1) * 100) / 52 + '%'
+    b.style.cssText = keyStyle(pos, black, 52)
     b.setAttribute('aria-label', name + oct)
     b.onclick = () => {
       previewNote = null
@@ -233,8 +248,11 @@ function sync() {
     metro: prefs.metro,
     keyboard: prefs.keyboard,
     fingering: prefs.fingering,
+    chords: prefs.chords,
   }))
     pressed(k, v)
+  $('#chords').hidden = !score.hasChords
+  container.classList.toggle('show-chords', prefs.chords && score.hasChords)
   $('#fingering').hidden = !score.hasFingering
   $('#zoom').textContent = prefs.zoom + '%'
   $('#minus').disabled = prefs.zoom <= 70
@@ -317,11 +335,13 @@ function render() {
   $('#progress').style.setProperty('--pct', (sec / score.seconds) * 100 + '%')
   $('#count').hidden = !player.count
   $('#count').textContent = player.count || ''
-  const ix = bar.coords.findIndex(([v]) => v > t)
-  const [ta, xa] = bar.coords[Math.max(0, ix - 1)],
-    [tb, xb] = bar.coords[ix] || bar.coords.at(-1)
-  cursor.style.left =
-    ((xa + ((xb - xa) * (t - ta)) / (tb - ta || 1) - bar.x) / bar.w) * 100 + '%'
+  cursor.style.left = ((positionAt(bar, t) - bar.x) / bar.w) * 100 + '%'
+  const chord = bar.harmonies.findLast((c) => c.t <= t)?.button
+  if (chord !== activeChord) {
+    activeChord?.removeAttribute('aria-current')
+    chord?.setAttribute('aria-current', 'true')
+    activeChord = chord
+  }
   const at = previewNote
     ? [previewNote]
     : bar.events
@@ -356,7 +376,7 @@ function render() {
 }
 function layout() {
   const bar = current()
-  engrave(container, score, prefs.zoom, select, prefs.fingering)
+  engrave(container, score, prefs.zoom, select, prefs.fingering, inspectChord)
   sync()
   scrollToBar(bar, false)
 }
@@ -424,12 +444,69 @@ function setMode(concert) {
   sync()
   notice(concert ? '演奏模式 · 原速与力度变化' : '练习模式 · 半速与稳定节拍')
 }
+function inspectChord(anchor, chord) {
+  player.stop()
+  previewNote = null
+  render()
+  save()
+  const { symbol, description, notes } = chord
+  const pitches = notes.map((n) => n.midi)
+  const cells = notes
+    .map(
+      (n) =>
+        `<div><b>${n.name}</b><span>${n.syllable}</span><small>${n.role}</small></div>`,
+    )
+    .join('')
+  // Reuse the piano key styling, with two octaves even if the main keyboard is hidden.
+  let pos = 0
+  const piano = keys
+    .slice(48, 72)
+    .map((key, i) => {
+      const black = key.classList.contains('black')
+      const note = notes.find((n) => n.midi === i + 48)
+      const style = keyStyle(pos, black, 14)
+      if (!black) pos++
+      const cls = 'key' + (black ? ' black' : '') + (note ? ' down' : '')
+      return `<span class="${cls}" style="${style}">${note?.name || ''}</span>`
+    })
+    .join('')
+  popup(
+    anchor,
+    `<strong>${symbol}</strong><span>${description}</span>`,
+    `<div class="chord-notes">${cells}</div>
+     <div class="chord-piano" aria-hidden="true">${piano}</div>
+     <div class="group"><button id="together" class="primary">同时试听</button>
+       <button id="broken">分解试听</button></div>`,
+  )
+  inspecting = anchor
+  $('#keys').classList.add('inspecting')
+  for (const m of pitches) keys[m].classList.add('chord-key')
+  for (const [id, spacing] of [
+    ['together', 0],
+    ['broken', 0.36],
+  ]) {
+    const b = $('#' + id)
+    b.prepend(icon(Play))
+    b.onclick = () => player.preview(pitches, spacing)
+  }
+  $('#together').focus({ preventScroll: true })
+}
 function close() {
+  if (inspecting) {
+    player.stop()
+    $('#keys').classList.remove('inspecting')
+    for (const key of document.querySelectorAll('.chord-key'))
+      key.classList.remove('chord-key')
+    inspecting.focus({ preventScroll: true })
+    inspecting = null
+  }
+  panel.classList.remove('chord-panel')
   panel.hidden = $('#shade').hidden = true
   panel.replaceChildren()
 }
 function popup(anchor, title, html) {
   close()
+  panel.classList.toggle('chord-panel', anchor.classList.contains('chord'))
   panel.hidden = $('#shade').hidden = false
   panel.innerHTML =
     '<h2>' + title + '<button aria-label="关闭"></button></h2>' + html
@@ -595,18 +672,8 @@ const actions = {
     sync()
     notice('节拍器已' + (prefs.metro ? '开启' : '关闭'))
   },
-  fingering: () => {
-    // Preserve the line being read, even when it is not the playing measure.
-    const top = main.getBoundingClientRect().top
-    const anchor = [...container.children].find(
-      (r) => r.getBoundingClientRect().bottom > top,
-    )
-    const before = anchor?.getBoundingClientRect().top
-    prefs.fingering = !prefs.fingering
-    showFingering(container, prefs.fingering)
-    if (anchor) main.scrollTop += anchor.getBoundingClientRect().top - before
-    sync()
-  },
+  fingering: () => toggleAnnotation('fingering'),
+  chords: () => toggleAnnotation('chords'),
   keyboard: () => {
     prefs.keyboard = !prefs.keyboard
     sync()
@@ -677,6 +744,18 @@ const actions = {
     }
   },
 }
+function toggleAnnotation(key) {
+  // Preserve the line being read, even when it is not the playing measure.
+  const top = main.getBoundingClientRect().top
+  const anchor = [...container.children].find(
+    (r) => r.getBoundingClientRect().bottom > top,
+  )
+  const before = anchor?.getBoundingClientRect().top
+  prefs[key] = !prefs[key]
+  if (key === 'fingering') showFingering(container, prefs.fingering)
+  sync()
+  if (anchor) main.scrollTop += anchor.getBoundingClientRect().top - before
+}
 function toggleHand(h) {
   prefs.muted[h] = !prefs.muted[h]
   if (prefs.muted.every(Boolean)) prefs.muted[1 - h] = false
@@ -714,6 +793,7 @@ document.addEventListener('keydown', (e) => {
   if (
     !panel.hidden ||
     e.target.matches('input,select') ||
+    (e.code === 'Space' && e.target.matches('.chord')) ||
     e.altKey ||
     e.ctrlKey ||
     e.metaKey

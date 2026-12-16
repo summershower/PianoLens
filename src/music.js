@@ -1,3 +1,5 @@
+import { readHarmony } from './chords.js'
+
 // PianoLens score profile: two piano staves, up to two voices per staff.
 // Positions and durations use quarter notes. Octave lines affect engraving only.
 const value = (node, key) => node.querySelector(key)?.textContent.trim()
@@ -94,6 +96,7 @@ export function parseScore(doc, id) {
       events: [[], []],
       voices: [],
       directions: [],
+      harmonies: [],
       clefs: [...clefs],
       oct: [...oct],
       changes: [[], []],
@@ -130,6 +133,10 @@ export function parseScore(doc, id) {
           else
             bar.changes[staff].push({ t: start + cursor, clef: clefs[staff] })
         }
+      }
+      if (el.tagName === 'harmony') {
+        const offset = Number(value(el, 'offset') ?? 0) / division
+        bar.harmonies.push(readHarmony(el, start + cursor + offset, fail))
       }
       if (el.tagName === 'direction') {
         const words = value(el, 'words')
@@ -438,6 +445,14 @@ export function parseScore(doc, id) {
       endClefs: [...clefs],
       dyn,
     })
+    bar.harmonies.sort((a, b) => a.t - b.t)
+    for (const [i, { t }] of bar.harmonies.entries()) {
+      if (
+        !(t >= start && t < start + length) ||
+        (i && t === bar.harmonies[i - 1].t)
+      )
+        fail('和弦位置重复或超出小节')
+    }
     bars.push(bar)
     // A tempo change on either staff affects both hands and the metronome.
     let position = 0
@@ -490,6 +505,7 @@ export function parseScore(doc, id) {
     edition: edition !== title ? edition : '',
     bars,
     events,
+    hasChords: bars.some((bar) => bar.harmonies.length),
     hasFingering: events.some((e) => e.pitches.some((p) => p.finger)),
     notes: [...strikes.values()],
     times,

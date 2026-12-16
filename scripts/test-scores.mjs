@@ -585,3 +585,54 @@ assert.equal(ending.at(-1).midi, 71)
 assert.equal(ending.at(-1).end - ending.at(-1).t, 0.5)
 assert.equal(canon.bpmAt(canon.bars[91].start + 2), 34)
 assert.equal(canon.notes.filter((n) => n.t >= canon.bars[92].start).length, 4)
+
+// Harmonic analysis is separate from the original performance.
+for (const [song, count] of [
+  [comptine, 53],
+  [flows, 88],
+  [canon, 194],
+]) {
+  assert.equal(song.hasChords, true)
+  const symbols = song.bars.flatMap((b) => b.harmonies)
+  assert.equal(symbols.length, count)
+  for (const bar of song.bars) {
+    assert.equal(bar.harmonies[0].t, bar.start)
+    for (const chord of bar.harmonies) {
+      const keys = chord.notes.map((n) => n.midi)
+      assert.deepEqual(
+        keys,
+        [...new Set(keys)].sort((a, b) => a - b),
+      )
+      assert.ok(keys.every((m) => m >= 48 && m < 72))
+    }
+  }
+}
+assert.equal(hanabi.hasChords, false)
+assert.deepEqual(
+  comptine.bars.slice(0, 4).map((b) => b.harmonies[0].symbol),
+  ['Em', 'G/D', 'Bm/D', 'D'],
+)
+assert.deepEqual(
+  comptine.bars[1].harmonies[0].notes.map((n) => n.midi),
+  [50, 55, 59],
+)
+assert.deepEqual(
+  flows.bars[0].harmonies.map((c) => c.symbol),
+  ['F♯m', 'Dsus2'],
+)
+assert.deepEqual(
+  flows.bars[6].harmonies[1].notes.map((n) => n.name),
+  ['D', 'E', 'A', 'C♯'],
+)
+assert.deepEqual(
+  canon.bars[15].harmonies.map((c) => [c.t, c.symbol]),
+  [
+    [60, 'Dm7/F'],
+    [62, 'Gsus4'],
+    [63, 'G7'],
+  ],
+)
+assert.deepEqual(
+  canon.bars[77].harmonies[1].notes.map((n) => n.name),
+  ['E', 'G', 'B♭', 'C'],
+)

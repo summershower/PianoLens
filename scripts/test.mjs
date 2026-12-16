@@ -141,10 +141,15 @@ try {
   await page.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2)
   console.log('hit', await state(), await page.locator('#notice').textContent())
   assert.match(await page.locator('#notice').textContent(), /右手/)
+  assert.ok(await page.locator('#chords').isHidden())
   assert.ok(await page.locator('#fingering').isHidden())
   await tap('#library')
   await tap('.song[data-id="canon.musicxml"]')
   await page.waitForSelector('#fingering')
+  const currentChord = page.locator('.chord[aria-current=true]')
+  assert.equal(await currentChord.textContent(), 'C')
+  await tap('#chords')
+  assert.ok(await currentChord.isHidden())
   const finger = page.locator('.finger').first()
   await finger.waitFor()
   const fingerButton = page.locator('#fingering')
@@ -165,11 +170,46 @@ try {
   await fingerButton.waitFor()
   assert.equal(await fingerButton.getAttribute('aria-pressed'), 'false')
   assert.ok(await finger.isHidden())
+  assert.ok(await currentChord.isHidden())
   await tap('#play')
+  await tap('#chords')
+  assert.ok(await currentChord.isVisible())
   await tap('#fingering')
   assert.ok(await finger.isVisible())
   assert.equal((await state())[4], '暂停')
-  await tap('#play')
+  await page.waitForFunction(
+    () =>
+      document.querySelector('.chord[aria-current=true]')?.textContent === 'G',
+  )
+  await currentChord.tap()
+  assert.equal((await state())[4], '播放')
+  const pos = (await state())[5]
+  assert.equal(await page.locator('#keys .chord-key').count(), 3)
+  assert.deepEqual(await page.locator('.chord-piano .down').allTextContents(), [
+    'G',
+    'B',
+    'D',
+  ])
+  for (const [button, delay] of [
+    ['#together', 0],
+    ['#broken', 0.36],
+  ]) {
+    await page.evaluate(() => {
+      window.sounds = []
+    })
+    await tap(button)
+    await page.waitForFunction(() => window.sounds.length >= 3)
+    const times = await page.evaluate(() => window.sounds.map(([t]) => t))
+    assert.equal(times.length, 3)
+    times.forEach((t, i) =>
+      assert.ok(Math.abs(t - times[0] - i * delay) < 1e-5),
+    )
+  }
+  await tap('#panel h2 button')
+  assert.equal(await page.locator('.chord-key').count(), 0)
+  assert.equal((await state())[5], pos)
+  await tap('#forward')
+  assert.equal(await currentChord.textContent(), 'Am')
   console.log('PASS')
 } finally {
   console.log(errors)
