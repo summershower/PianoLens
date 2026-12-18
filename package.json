@@ -7,9 +7,21 @@
     "dev": "vite",
     "build": "vite build --base=./",
     "preview": "vite preview",
-    "test": "npm run build && node scripts/test-scores.mjs && node scripts/test.mjs && npm run test:library",
-    "check": "node scripts/check.mjs",
-    "test:library": "node scripts/test-library.mjs"
+    "test": "npm run build && npm run test:core && npm run test:browser && npm run test:offline",
+    "check": "tsx scripts/check.mjs",
+    "test:library": "tsx scripts/test-library.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "docs:generate": "tsx scripts/docs.mjs",
+    "docs:check": "tsx scripts/docs.mjs --check",
+    "test:browser": "node scripts/test.mjs && npm run test:library",
+    "test:core": "tsx scripts/test-scores.mjs && tsx --test scripts/*.test.mjs",
+    "validate": "npm run format:check && npm run lint && npm run typecheck && npm run check && npm run docs:check",
+    "test:webkit": "WK=1 npm run test:browser",
+    "test:offline": "node scripts/test-offline.mjs",
+    "benchmark": "npm run build && node scripts/benchmark.mjs"
   },
   "dependencies": {
     "lucide": "^1.91.0",
@@ -17,7 +29,14 @@
     "vite": "^8.4.4"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^16.5.0",
     "jsdom": "^26.1.0",
-    "playwright": "^1.66.0"
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.76.0"
   }
 }

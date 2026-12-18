@@ -1,3 +1,11 @@
+import type { Entry, Credits, Review } from '../core/model'
+import {
+  read,
+  write,
+  normalize,
+  songKey,
+  type Preferences,
+} from '../storage/preferences'
 import {
   createElement,
   Search,
@@ -11,10 +19,11 @@ import {
   ListFilter,
 } from 'lucide'
 import catalog from 'virtual:pianolens-catalog'
-import { readScore } from './music'
-import { reviewLabels } from './reviews.js'
+import { readScore } from '../core/music'
+import { reviewLabels } from '../core/reviews'
 
 const reviewIcons = {
+  unknown: undefined,
   original: AudioLines,
   segments: AudioLines,
   preview: Headphones,
@@ -23,64 +32,10 @@ const reviewIcons = {
   sample: BookOpen,
   score: FileMusic,
 }
-const reviewText = ({ type, detail }) =>
+const reviewText = ({ type, detail }: Review) =>
   [reviewLabels[type], detail].filter(Boolean).join(' · ')
 
-export const read = (key) => {
-  try {
-    return JSON.parse(localStorage.getItem(key))
-  } catch {
-    return null
-  }
-}
-export const write = (key, value) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(value))
-  } catch {}
-}
-export const songKey = (id) => 'lens.v1.' + id
-export function preferences(score) {
-  const p = {
-    pos: 0,
-    speed: 50,
-    concert: false,
-    volume: [90, 85],
-    muted: [false, false],
-    loop: null,
-    metro: false,
-    countIn: false,
-    zoom: 100,
-    keyboard: true,
-    fingering: true,
-    chords: true,
-    reading: 'off',
-    scope: 'all',
-    rhythm: false,
-    division: 0,
-    subdivide: false,
-    labels: 0,
-    follow: true,
-    ...read(songKey(score.id)),
-  }
-  if (!['off', 'name', 'fixed', 'number'].includes(p.reading)) p.reading = 'off'
-  if (!['all', 'ledger', 'altered', 'tap'].includes(p.scope)) p.scope = 'all'
-  if (![0, 2, 3, 4, 5, 6, 8].includes(p.division)) p.division = 0
-  if (!Number.isFinite(p.pos) || p.pos < 0 || p.pos >= score.length) p.pos = 0
-  if (!Number.isFinite(p.speed) || p.speed < 10 || p.speed > 150) p.speed = 50
-  if (!Number.isFinite(p.zoom) || p.zoom < 70 || p.zoom > 170) p.zoom = 100
-  if (
-    p.loop &&
-    (!Array.isArray(p.loop) ||
-      p.loop.length !== 2 ||
-      !p.loop.every(Number.isInteger) ||
-      p.loop[0] < 1 ||
-      p.loop[1] < p.loop[0] ||
-      p.loop[1] > score.bars.length)
-  )
-    p.loop = null
-  return p
-}
-export async function loadSong(entry, signal) {
+export async function loadSong(entry: Entry, signal: AbortSignal) {
   const response = await fetch(entry.url, { signal })
   if (!response.ok) throw Error('下载失败 (' + response.status + ')')
   return readScore(await response.text(), entry.id)
@@ -89,7 +44,7 @@ export const urlEntry = () => {
   const slug = new URLSearchParams(location.hash.slice(1)).get('score')
   return catalog.find((s) => s.id === slug + '.musicxml')
 }
-export function recordSong(id) {
+export function recordSong(id: string) {
   write('lens.song', id)
   const fragment = new URLSearchParams({ score: id.replace(/\.musicxml$/, '') })
   try {
@@ -100,26 +55,30 @@ export function initialEntries() {
   const last = urlEntry() || catalog.find((s) => s.id === read('lens.song'))
   return last ? [last, ...catalog.filter((s) => s !== last)] : catalog
 }
-export function credits(s) {
+export function credits(s: Credits) {
   return [s.composer, s.edition, s.arranger && s.arranger + ' 编曲']
     .filter(Boolean)
     .join(' · ')
 }
 // Match French titles with or without accents and typographic apostrophes.
-const searchText = (s) =>
+const searchText = (s: string) =>
   s
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f’']/g, '')
     .replace(/[:：]/g, ' ')
 
-const el = (tag, cls, label) => {
+const el = <T extends keyof HTMLElementTagNameMap>(
+  tag: T,
+  cls: string,
+  label?: string,
+) => {
   const node = document.createElement(tag)
   node.className = cls
   if (label != null) node.textContent = label
   return node
 }
-export function makeLibrary(onSelect) {
+export function makeLibrary(onSelect: (entry: Entry) => void) {
   const dialog = document.createElement('dialog')
   dialog.id = 'collection'
   dialog.setAttribute('aria-labelledby', 'collection-title')
@@ -140,15 +99,18 @@ export function makeLibrary(onSelect) {
  </div>
  <div id="songs" aria-live="polite"></div>`
   document.body.append(dialog)
-  const get = (s) => dialog.querySelector(s),
+  const get = <T extends HTMLElement = HTMLElement>(s: string) =>
+      dialog.querySelector<T>(s)!,
     close = get('.catalog-top button'),
-    search = get('input'),
-    filter = get('.review-filter select'),
+    search = get<HTMLInputElement>('input'),
+    filter = get<HTMLSelectElement>('.review-filter select'),
     list = get('#songs')
   get('.review-filter').prepend(
     createElement(ListFilter, { 'aria-hidden': 'true' }),
   )
-  const types = new Set(catalog.flatMap((s) => s.reviews.map((r) => r.type)))
+  const types = new Set<string>(
+    catalog.flatMap((s) => s.reviews.map((r) => r.type)),
+  )
   for (const [type, label] of Object.entries(reviewLabels)) {
     if (types.has(type)) filter.add(new Option(label, type))
   }
@@ -180,11 +142,11 @@ export function makeLibrary(onSelect) {
   }
   const saved = new Set(Array.isArray(favorites) ? favorites : [])
   let view = 'all',
-    active,
-    records
+    active: string | undefined,
+    records: { song: Entry; p: Preferences }[]
   function refresh() {
-    for (const b of dialog.querySelectorAll('[data-view]'))
-      b.setAttribute('aria-pressed', b.dataset.view === view)
+    for (const b of dialog.querySelectorAll<HTMLButtonElement>('[data-view]'))
+      b.setAttribute('aria-pressed', String(b.dataset.view === view))
     const query = searchText(search.value).trim().split(/\s+/)
     const results = records.filter(({ song: s, p }) => {
       if (view === 'recent' && !p.openedAt) return false
@@ -199,7 +161,7 @@ export function makeLibrary(onSelect) {
     if (view === 'recent') results.sort((a, b) => b.p.openedAt - a.p.openedAt)
     else results.sort((a, b) => order.compare(a.song.title, b.song.title))
     get('.total').textContent = results.length + ' 首'
-    filter.parentElement.classList.toggle('filtered', !!filter.value)
+    filter.parentElement!.classList.toggle('filtered', !!filter.value)
     list.replaceChildren()
     if (!results.length) {
       list.append(
@@ -222,7 +184,7 @@ export function makeLibrary(onSelect) {
         current = s.id === active
       const b = el('button', 'song')
       b.dataset.id = s.id
-      b.setAttribute('aria-current', current ? 'true' : 'false')
+      b.setAttribute('aria-current', String(current))
       const art = el('span', 'cover')
       art.setAttribute('aria-hidden', 'true')
       if (current) art.append(createElement(AudioLines))
@@ -307,7 +269,7 @@ export function makeLibrary(onSelect) {
       const heart = el('button', 'favorite')
       heart.append(createElement(Heart))
       function paint() {
-        heart.setAttribute('aria-pressed', saved.has(s.id))
+        heart.setAttribute('aria-pressed', String(saved.has(s.id)))
         heart.setAttribute(
           'aria-label',
           (saved.has(s.id) ? '取消收藏' : '收藏') + '《' + s.title + '》',
@@ -325,9 +287,9 @@ export function makeLibrary(onSelect) {
       list.append(row)
     }
   }
-  for (const b of dialog.querySelectorAll('[data-view]'))
+  for (const b of dialog.querySelectorAll<HTMLButtonElement>('[data-view]'))
     b.onclick = () => {
-      view = b.dataset.view
+      view = b.dataset.view!
       refresh()
       list.scrollTop = 0
     }
@@ -339,9 +301,12 @@ export function makeLibrary(onSelect) {
     get visible() {
       return dialog.open
     },
-    open(id) {
+    open(id?: string) {
       active = id
-      records = catalog.map((s) => ({ song: s, p: read(songKey(s.id)) || {} }))
+      records = catalog.map((s) => ({
+        song: s,
+        p: normalize(read(songKey(s.id)), s.measures),
+      }))
       view = 'all'
       filter.value = ''
       search.value = ''

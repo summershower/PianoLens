@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { JSDOM } from 'jsdom'
-import { gridTicks, rhythmBlocks } from '../src/rhythm.js'
-import { reading, ledger } from '../src/reading.js'
-import { parseScore } from '../src/music.js'
+import { gridTicks, rhythmBlocks } from '../src/core/rhythm.ts'
+import { reading, ledger } from '../src/core/reading.ts'
+import { parseScore } from '../src/core/music.ts'
 
 function read(id, measures) {
   const source = readFileSync(
@@ -97,9 +97,17 @@ assert.deepEqual(otoutoKeys(82.5, 1), [46, 58])
 assert.deepEqual(otoutoKeys(91, 0), [67, 79])
 // Piano Solo, Disc 1 track 21. Times are relative to the first audible note.
 for (const [t, seconds] of [
-  [9, 7.82], [36.5, 33.3], [44.5, 40.74], [48.75, 44.64],
-  [52, 47.68], [71.5, 65.72], [74, 67.54], [82.5, 75.48],
-  [85.5, 77.7], [91, 82.94], [96, 87.92],
+  [9, 7.82],
+  [36.5, 33.3],
+  [44.5, 40.74],
+  [48.75, 44.64],
+  [52, 47.68],
+  [71.5, 65.72],
+  [74, 67.54],
+  [82.5, 75.48],
+  [85.5, 77.7],
+  [91, 82.94],
+  [96, 87.92],
 ]) {
   assert.ok(Math.abs(otouto.time(t) - otouto.time(0.75) - seconds) < 0.1)
   assert.ok(Math.abs(otouto.beat(otouto.time(t)) - t) < 1e-7)
@@ -226,7 +234,12 @@ const truth = read('the-truth-that-you-leave', 115)
 assert.equal(truth.length, 460)
 assert.deepEqual(
   truth.bars.filter((b) => b.tempo).map((b) => [b.idx + 1, b.bpm]),
-  [[1, 127], [113, 119], [114, 96], [115, 77]],
+  [
+    [1, 127],
+    [113, 119],
+    [114, 96],
+    [115, 77],
+  ],
 )
 assert.deepEqual(
   truth.bars[55].events[0].flatMap((e) => e.pitches.map((p) => p.midi)),
@@ -284,7 +297,9 @@ assert.ok(Math.abs(endTheme.seconds - 164) < 1)
 for (const bar of [3, 33]) {
   const secondBeat = endTheme.bars[bar - 1].start + 1
   assert.deepEqual(
-    endTheme.notes.filter((n) => n.h === 0 && n.t === secondBeat).map((n) => n.midi),
+    endTheme.notes
+      .filter((n) => n.h === 0 && n.t === secondBeat)
+      .map((n) => n.midi),
     [74, 79, 86],
   )
 }
@@ -295,17 +310,26 @@ assert.deepEqual(
   [77],
 )
 for (const key of [81, 84])
-  assert.ok(endTheme.notes.some((n) => n.midi === key && n.t < restrike && n.end === restrike + 2))
+  assert.ok(
+    endTheme.notes.some(
+      (n) => n.midi === key && n.t < restrike && n.end === restrike + 2,
+    ),
+  )
 // At the handoff, the right hand sustains G5 but releases B4 for the left.
 const handoff = endTheme.bars[22].start
 assert.deepEqual(
   endTheme.notes
     .filter((n) => n.midi === 71 && n.t >= handoff && n.t < handoff + 3)
     .map((n) => [n.h, n.t - handoff, n.end - handoff]),
-  [[0, 0, 1], [1, 1, 2]],
+  [
+    [0, 0, 1],
+    [1, 1, 2],
+  ],
 )
 assert.ok(
-  endTheme.notes.some((n) => n.midi === 79 && n.t === handoff && n.end === handoff + 2),
+  endTheme.notes.some(
+    (n) => n.midi === 79 && n.t === handoff && n.end === handoff + 2,
+  ),
 )
 
 const comptine = read('comptine-dun-autre-ete', 53)
@@ -314,8 +338,15 @@ assert.equal(comptine.bars[0].bpm, 100)
 assert.ok(comptine.bars.slice(0, 4).every((b) => b.events[0][0].measureRest))
 assert.equal(comptine.notes.find((n) => n.h === 0).t, 16.5)
 const pitchesAtBar = (number, hand) =>
-  comptine.bars[number - 1].events[hand].map((e) => e.pitches.map((p) => p.midi))
-assert.deepEqual(pitchesAtBar(1, 1).slice(0, 4), [[52, 64], [59], [55, 64], [59]])
+  comptine.bars[number - 1].events[hand].map((e) =>
+    e.pitches.map((p) => p.midi),
+  )
+assert.deepEqual(pitchesAtBar(1, 1).slice(0, 4), [
+  [52, 64],
+  [59],
+  [55, 64],
+  [59],
+])
 // In the reprise only the right hand moves up an octave.
 for (let i = 5; i <= 27; i++) {
   assert.deepEqual(pitchesAtBar(i + 24, 1), pitchesAtBar(i, 1))
@@ -338,14 +369,50 @@ assert.ok(comptine.bars.at(-1).events[0][0].fermata)
 
 // Elapsed seconds from the opening attack, including changes inside a bar.
 for (const [score, anchors] of [
-  [rainy, [[1, 0.5, 0.68], [9, 0, 19.6], [13, 0, 28.14], [19, 0, 39.66]]],
-  [truth, [[25, 0, 45.35], [88, 0, 164.44], [115, 1.5, 217.34], [115, 3, 218.32]]],
-  [endTheme, [[9, 2, 33.86], [29, 0, 93.18], [35, 1.5, 117.3], [45, 0, 158.56]]],
-  [comptine, [[29, 0, 68.2], [37, 0, 88.7], [52, 3, 127.5], [52, 3.75, 129.76], [53, 0, 131.22]]],
+  [
+    rainy,
+    [
+      [1, 0.5, 0.68],
+      [9, 0, 19.6],
+      [13, 0, 28.14],
+      [19, 0, 39.66],
+    ],
+  ],
+  [
+    truth,
+    [
+      [25, 0, 45.35],
+      [88, 0, 164.44],
+      [115, 1.5, 217.34],
+      [115, 3, 218.32],
+    ],
+  ],
+  [
+    endTheme,
+    [
+      [9, 2, 33.86],
+      [29, 0, 93.18],
+      [35, 1.5, 117.3],
+      [45, 0, 158.56],
+    ],
+  ],
+  [
+    comptine,
+    [
+      [29, 0, 68.2],
+      [37, 0, 88.7],
+      [52, 3, 127.5],
+      [52, 3.75, 129.76],
+      [53, 0, 131.22],
+    ],
+  ],
 ]) {
   for (const [bar, offset, seconds] of anchors) {
     const t = score.bars[bar - 1].start + offset
-    assert.ok(Math.abs(score.time(t) - seconds) < 0.1, score.title + ' bar ' + bar)
+    assert.ok(
+      Math.abs(score.time(t) - seconds) < 0.1,
+      score.title + ' bar ' + bar,
+    )
     assert.ok(Math.abs(score.beat(score.time(t)) - t) < 1e-7)
   }
 }
@@ -368,11 +435,19 @@ assert.deepEqual(
   passacaglia.notes.filter((n) => n.t === shared).map((n) => [n.h, n.midi]),
   [[1, 57]],
 )
-assert.ok(passacaglia.bars.slice(66).every((b) => {
-  const bass = b.events[1]
-  return bass.length === 1 && bass[0].pitches[1].midi - bass[0].pitches[0].midi === 12
-}))
-assert.deepEqual(passacaglia.bars.slice(-3).map((b) => b.bpm), [93, 63, 56])
+assert.ok(
+  passacaglia.bars.slice(66).every((b) => {
+    const bass = b.events[1]
+    return (
+      bass.length === 1 &&
+      bass[0].pitches[1].midi - bass[0].pitches[0].midi === 12
+    )
+  }),
+)
+assert.deepEqual(
+  passacaglia.bars.slice(-3).map((b) => b.bpm),
+  [93, 63, 56],
+)
 
 const river = read('for-river', 118)
 assert.equal(river.arranger, 'Quellatalo Nin · r383')
@@ -382,7 +457,13 @@ assert.deepEqual(
   river.bars
     .filter((b, i, bars) => !i || b.beats !== bars[i - 1].beats)
     .map((b) => [b.idx + 1, b.beats, b.unit]),
-  [[1, 2, 4], [71, 3, 4], [81, 2, 4], [90, 3, 4], [100, 2, 4]],
+  [
+    [1, 2, 4],
+    [71, 3, 4],
+    [81, 2, 4],
+    [90, 3, 4],
+    [100, 2, 4],
+  ],
 )
 const quintuplet = river.bars[60].events[0].filter((e) => e.tuplet === 5)
 assert.equal(quintuplet.length, 5)
@@ -394,9 +475,15 @@ assert.equal(river.bars[78].events[0].filter((e) => e.tupletStart).length, 6)
 for (const t of river.times)
   assert.ok(Math.abs(river.beat(river.time(t)) - t) < 1e-7)
 for (const [number, videoSeconds] of [
-  [14, 30.24], [50, 120.66], [71, 170.44], [90, 230.88], [100, 271.18],
+  [14, 30.24],
+  [50, 120.66],
+  [71, 170.44],
+  [90, 230.88],
+  [100, 271.18],
 ]) {
-  assert.ok(Math.abs(river.bars[number - 1].seconds + 9.16 - videoSeconds) < 0.2)
+  assert.ok(
+    Math.abs(river.bars[number - 1].seconds + 9.16 - videoSeconds) < 0.2,
+  )
 }
 const hold = river.bars[114].start + 1.5
 assert.ok(Math.abs(river.time(hold + 0.5) - river.time(hold) - 3.28) < 0.01)
@@ -404,7 +491,10 @@ assert.ok(river.bpmAt(hold) < river.bpmAt(hold - 0.25))
 assert.ok(Math.abs(river.seconds - 310.5) < 0.1)
 assert.deepEqual(
   river.notes.filter((n) => n.end === river.length).map((n) => [n.midi, n.t]),
-  [[34, 252], [46, 252]],
+  [
+    [34, 252],
+    [46, 252],
+  ],
 )
 
 // The five Yiruma arrangements use shared keys, pickup notes and ornaments.
@@ -417,13 +507,18 @@ for (const score of [love, doYou, kiss, flows, may]) {
   assert.match(score.composer, /Yiruma/)
   const releases = new Map()
   for (const n of [...score.notes].sort((a, b) => a.t - b.t)) {
-    assert.ok((releases.get(n.midi) ?? 0) <= n.t + 1e-7,
-      score.title + ' — overlapping key ' + n.midi + ' at ' + n.t)
+    assert.ok(
+      (releases.get(n.midi) ?? 0) <= n.t + 1e-7,
+      score.title + ' — overlapping key ' + n.midi + ' at ' + n.t,
+    )
     releases.set(n.midi, n.end)
     assert.ok(Math.abs(score.beat(score.time(n.t)) - n.t) < 1e-7)
   }
 }
-assert.deepEqual(love.bars.filter((b) => b.beats === 3).map((b) => b.idx + 1), [9, 42])
+assert.deepEqual(
+  love.bars.filter((b) => b.beats === 3).map((b) => b.idx + 1),
+  [9, 42],
+)
 assert.deepEqual(
   love.bars[12].events[0].filter((e) => e.triplet).map((e) => e.len),
   [2 / 3, 1, 1 / 3],
@@ -444,15 +539,66 @@ assert.equal(kiss.bars[1].start, 1)
 assert.equal(kiss.notes[0].midi, 75)
 assert.equal(kiss.bars[55].key, 'Ab')
 assert.equal(kiss.bars[56].key, 'A')
-assert.deepEqual(kiss.bars.slice(-2).map((b) => b.beats), [3, 4])
+assert.deepEqual(
+  kiss.bars.slice(-2).map((b) => b.beats),
+  [3, 4],
+)
 // CD 1 of STOMP MUSIC's original-recording compilation. Times are relative
 // to the first attack, excluding any leading written rest in the score.
 for (const [score, initial, anchors] of [
-  [love, 64, [[10, 30.9], [29, 92.02], [62, 198.16], [70, 230]]],
-  [doYou, 57, [[9, 31.42], [42, 162.12], [58, 226.6], [60, 237.88]]],
-  [kiss, 58, [[2, 0.78], [10, 32.28], [49, 174.16], [57, 203.1], [68, 247.76]]],
-  [flows, 64, [[5, 15.06], [30, 102.74], [38, 129.48], [46, 167.5]]],
-  [may, 75, [[2, 1.2], [55, 120.24], [82, 182.96], [88, 195.52], [90, 199.84], [98, 224.87]]],
+  [
+    love,
+    64,
+    [
+      [10, 30.9],
+      [29, 92.02],
+      [62, 198.16],
+      [70, 230],
+    ],
+  ],
+  [
+    doYou,
+    57,
+    [
+      [9, 31.42],
+      [42, 162.12],
+      [58, 226.6],
+      [60, 237.88],
+    ],
+  ],
+  [
+    kiss,
+    58,
+    [
+      [2, 0.78],
+      [10, 32.28],
+      [49, 174.16],
+      [57, 203.1],
+      [68, 247.76],
+    ],
+  ],
+  [
+    flows,
+    64,
+    [
+      [5, 15.06],
+      [30, 102.74],
+      [38, 129.48],
+      [46, 167.5],
+    ],
+  ],
+  [
+    may,
+    75,
+    [
+      [2, 1.2],
+      [55, 120.24],
+      [82, 182.96],
+      [88, 195.52],
+      [90, 199.84],
+      [98, 224.87],
+    ],
+  ],
 ]) {
   assert.equal(score.bars[0].bpm, initial)
   const first = score.time(score.times[0])
@@ -481,11 +627,14 @@ for (const [score, measure, beat, length] of [
   const next = score.times.find((v) => v > t)
   assert.ok(Math.abs(score.time(next) - score.time(t) - length) < 0.06)
 }
-assert.ok(flows.bars[9].events[0].some((e) => e.grace && e.pitches.length === 2))
+assert.ok(
+  flows.bars[9].events[0].some((e) => e.grace && e.pitches.length === 2),
+)
 const flowsRun = flows.bars[30].events[0]
 assert.equal(flowsRun[8].ornaments.length, 2)
 assert.equal(flowsRun[9].t, flows.bars[30].start + 1.75)
-const mayTheme = (i) => may.bars[i - 1].events[0].map((e) => e.pitches.map((p) => p.midi))
+const mayTheme = (i) =>
+  may.bars[i - 1].events[0].map((e) => e.pitches.map((p) => p.midi))
 assert.deepEqual(mayTheme(2), mayTheme(20))
 assert.deepEqual(mayTheme(2), mayTheme(55))
 assert.ok(may.bars[69].events[1][0].measureRest)
@@ -512,21 +661,36 @@ for (const bar of canon.bars) {
         assert.match(pitch.finger, /^[1-5]$/)
         if (!attacks.has(e.t)) attacks.set(e.t, new Set())
         const fingers = attacks.get(e.t)
-        assert.ok(!fingers.has(pitch.finger), '指法冲突，第 ' + (bar.idx + 1) + ' 小节')
+        assert.ok(
+          !fingers.has(pitch.finger),
+          '指法冲突，第 ' + (bar.idx + 1) + ' 小节',
+        )
         fingers.add(pitch.finger)
       }
     }
   }
 }
-assert.deepEqual(canon.bars[0].events[1][0].pitches.map((p) => p.finger), ['5', '2', '1'])
-assert.deepEqual(canon.bars[4].events[0][0].pitches.map((p) => p.finger), ['1', '3', '5'])
+assert.deepEqual(
+  canon.bars[0].events[1][0].pitches.map((p) => p.finger),
+  ['5', '2', '1'],
+)
+assert.deepEqual(
+  canon.bars[4].events[0][0].pitches.map((p) => p.finger),
+  ['1', '3', '5'],
+)
 assert.equal(canon.bars[0].bpm, 72)
 assert.equal(canon.bars[0].tonality, 'C 大调')
 // Hal Leonard, December, p. 31. The first four bars have only one
 // right-hand attack, middle C on the third beat of measure 3.
 const opening = canon.notes.filter((n) => n.t < 16)
-assert.deepEqual(opening.filter((n) => !n.h).map((n) => [n.t, n.midi]), [[10, 60]])
-assert.deepEqual(opening.filter((n) => !n.t).map((n) => n.midi), [48, 55, 64])
+assert.deepEqual(
+  opening.filter((n) => !n.h).map((n) => [n.t, n.midi]),
+  [[10, 60]],
+)
+assert.deepEqual(
+  opening.filter((n) => !n.t).map((n) => n.midi),
+  [48, 55, 64],
+)
 assert.equal(canon.bars[0].dyn, 'mp')
 for (const i of [9, 10, 11, 12, 13]) {
   const bar = canon.bars[i - 1]
@@ -534,21 +698,37 @@ for (const i of [9, 10, 11, 12, 13]) {
   assert.ok(thirdBeat.some((n) => n.end === bar.start + 4))
   assert.ok(thirdBeat.some((n) => n.end === bar.start + 3))
 }
-const sustained = canon.notes.filter((n) => n.h === 0 && n.t >= 56 && n.t < 60 && n.end - n.t === 2)
-assert.deepEqual(sustained.map((n) => n.midi), [77, 76])
-assert.deepEqual(canon.notes.filter((n) => n.t === 63 && !n.h).map((n) => n.midi), [65, 72])
+const sustained = canon.notes.filter(
+  (n) => n.h === 0 && n.t >= 56 && n.t < 60 && n.end - n.t === 2,
+)
+assert.deepEqual(
+  sustained.map((n) => n.midi),
+  [77, 76],
+)
+assert.deepEqual(
+  canon.notes.filter((n) => n.t === 63 && !n.h).map((n) => n.midi),
+  [65, 72],
+)
 for (const i of [78, 82]) {
   const bar = canon.bars[i - 1]
-  assert.ok(bar.events[0].some((e) =>
-    e.t === bar.start + 3 && e.pitches.some((p) => p.midi === 70 && p.acc === 'flat'),
-  ))
+  assert.ok(
+    bar.events[0].some(
+      (e) =>
+        e.t === bar.start + 3 &&
+        e.pitches.some((p) => p.midi === 70 && p.acc === 'flat'),
+    ),
+  )
 }
 const canonNotes = (measure, hand) => {
   const { start } = canon.bars[measure - 1]
-  return canon.notes.filter((n) => n.h === hand && n.t >= start && n.t < start + 4)
+  return canon.notes.filter(
+    (n) => n.h === hand && n.t >= start && n.t < start + 4,
+  )
 }
 assert.deepEqual(
-  canonNotes(19, 0).filter((n) => n.end - n.t === 2).map((n) => n.midi),
+  canonNotes(19, 0)
+    .filter((n) => n.end - n.t === 2)
+    .map((n) => n.midi),
   [69, 67],
 )
 for (const i of [49, 50, 51, 52]) {
@@ -564,7 +744,9 @@ for (const bar of canon.bars.slice(84, 92)) {
   assert.equal(tremolos.length, 2)
   for (const e of tremolos) {
     assert.equal(e.tremolo, 3)
-    const hits = canon.notes.filter((n) => !n.h && n.t >= e.t && n.t < e.t + e.len)
+    const hits = canon.notes.filter(
+      (n) => !n.h && n.t >= e.t && n.t < e.t + e.len,
+    )
     assert.equal(hits.length, e.len * 8)
     hits.forEach((n, i) => {
       assert.equal(n.midi, e.pitches[0].midi)
@@ -574,11 +756,20 @@ for (const bar of canon.bars.slice(84, 92)) {
     })
   }
 }
-assert.deepEqual(canon.bars[84].events[0].map((e) => e.pitches[0].midi), [76, 74])
-for (const [measure, from, to] of [[88, 71, 76], [91, 67, 69]]) {
+assert.deepEqual(
+  canon.bars[84].events[0].map((e) => e.pitches[0].midi),
+  [76, 74],
+)
+for (const [measure, from, to] of [
+  [88, 71, 76],
+  [91, 67, 69],
+]) {
   const hits = canonNotes(measure, 0)
   assert.equal(hits.length, 32)
-  assert.deepEqual(hits.slice(-4).map((n) => n.midi), [from, from, to, to])
+  assert.deepEqual(
+    hits.slice(-4).map((n) => n.midi),
+    [from, from, to, to],
+  )
   assert.equal(hits.at(-2).t, canon.bars[measure].start - 0.25)
 }
 const ending = canonNotes(92, 0)
@@ -650,7 +841,11 @@ for (const [song, count, unmarked = []] of [
 }
 assert.deepEqual(
   endTheme.bars[1].harmonies.map((h) => [h.t, h.symbol]),
-  [[2, 'Am'], [3, 'Em'], [4, 'F']],
+  [
+    [2, 'Am'],
+    [3, 'Em'],
+    [4, 'F'],
+  ],
 )
 assert.equal(kiss.bars[0].harmonies[0].t, 0.25)
 assert.equal(kiss.bars[1].harmonies[0].symbol, 'A♭add9')

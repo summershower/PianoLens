@@ -1,9 +1,9 @@
-import { gridTicks } from './rhythm.js'
-const roots = Array.from({ length: 30 }, (_, i) => 21 + 3 * i)
-const file = (m) =>
-  ['C', '', '', 'Ds', '', '', 'Fs', '', '', 'A'][m % 12] +
-  (Math.floor(m / 12) - 1)
-const levels = {
+import type { Score } from '../core/model'
+import type { Preferences } from '../storage/preferences'
+import { gridTicks } from '../core/rhythm'
+import { timeline, noteCursor, lowerBound } from './scheduler'
+import { Samples } from './samples'
+const levels: Record<string, number> = {
   ppp: 0.32,
   pp: 0.43,
   p: 0.56,
@@ -13,37 +13,35 @@ const levels = {
   ff: 1,
 }
 export class Player {
-  constructor(render, notify) {
-    Object.assign(this, {
-      render,
-      notify,
-      pos: 0,
-      playing: false,
-      buffers: new Map(),
-      sources: new Set(),
-      ticket: 0,
-    })
+  pos = 0
+  playing = false
+  count = 0
+  private ticket = 0
+  private frame = 0
+  private timer = 0
+  private ctx!: AudioContext
+  private master!: DynamicsCompressorNode
+  private channels!: GainNode[]
+  private prefs!: Preferences
+  private score!: Score
+  private index!: ReturnType<typeof timeline>
+  private sources = new Set<AudioScheduledSourceNode>()
+  private samples = new Samples()
+  private render: () => void
+  private notify: (message: string) => void
+  constructor(render: () => void, notify: (message: string) => void) {
+    this.render = render
+    this.notify = notify
   }
-  loadSamples() {
-    return Promise.all(
-      roots.map(async (m) => {
-        try {
-          const url = './piano/' + file(m) + '.mp3'
-          const res = await fetch(url)
-          if (res.ok) return [m, await res.arrayBuffer()]
-        } catch {}
-      }),
-    )
-  }
-  setScore(score, prefs) {
+  setScore(score: Score, prefs: Preferences) {
     this.stop()
-    this.raw ??= this.loadSamples()
+    this.index = timeline(score)
     this.score = score
     this.prefs = prefs
     this.pos = prefs.pos
     this.volume()
   }
-  async ready() {
+  async ready(keys: number[]) {
     if (!this.ctx) {
       this.ctx = new AudioContext()
       this.master = this.ctx.createDynamicsCompressor()
@@ -55,22 +53,10 @@ export class Player {
         return g
       })
       this.volume()
-      this.decoding = this.raw
-        .then((all) =>
-          Promise.all(
-            all.filter(Boolean).map(async ([m, data]) => {
-              try {
-                this.buffers.set(m, await this.ctx.decodeAudioData(data))
-              } catch {}
-            }),
-          ),
-        )
-        .then(() => {
-          if (!this.buffers.size) this.notify('采样不可用，暂用合成音色')
-        })
     }
-    await this.ctx.resume()
-    await this.decoding
+    await Promise.all([this.ctx.resume(), this.samples.warm(this.ctx, keys)])
+    if (keys.length && !this.samples.bytes)
+      this.notify('采样尚未就绪，暂用合成音色')
   }
   volume() {
     this.channels?.forEach((channel, h) =>
@@ -81,18 +67,23 @@ export class Player {
       ),
     )
   }
-  sound(midi, when, duration, gain, h, click = false) {
+  sound(
+    midi: number,
+    when: number,
+    duration: number,
+    gain: number,
+    h: number | null,
+    click = false,
+  ) {
     const ctx = this.ctx,
-      env = ctx.createGain(),
-      sample = !click && this.buffers.size
+      env = ctx.createGain()
+    const sample = click ? undefined : this.samples.nearest(midi)
     const node = sample ? ctx.createBufferSource() : ctx.createOscillator()
-    if (sample) {
-      const root = [...this.buffers.keys()].sort(
-        (a, b) => Math.abs(a - midi) - Math.abs(b - midi),
-      )[0]
-      node.buffer = this.buffers.get(root)
-      node.playbackRate.value = 2 ** ((midi - root) / 12)
-    } else {
+    if (sample && node instanceof AudioBufferSourceNode) {
+      node.buffer = sample.buffer
+      node.playbackRate.value = 2 ** ((midi - sample.root) / 12)
+    } else if (node instanceof OscillatorNode) {
+      if (!click) this.samples.request([midi])
       node.frequency.value = 440 * 2 ** ((midi - 69) / 12)
       gain *= 0.15
     }
@@ -114,7 +105,7 @@ export class Player {
     node.start(when)
     node.stop(end + release * 1.6)
   }
-  click(t, accent, sub = false) {
+  click(t: number, accent: boolean, sub = false) {
     this.sound(
       sub ? 76 : accent ? 89 : 82,
       t,
@@ -133,11 +124,16 @@ export class Player {
     for (const node of this.sources) node.stop()
     this.sources.clear()
   }
-  async preview(keys, spacing = 0) {
+  async preview(keys: number[], spacing = 0) {
     this.stop()
     this.render()
     const id = this.ticket
-    await this.ready()
+    try {
+      await this.ready(keys)
+    } catch {
+      if (id === this.ticket) this.notify('音频启动失败，请重试')
+      return
+    }
     if (id !== this.ticket) return
     const start = this.ctx.currentTime
     keys.forEach((m, i) => this.sound(m, start + i * spacing, 0.75, 0.75, null))
@@ -149,7 +145,7 @@ export class Player {
       this.score.bars[b]?.start ?? this.score.length,
     ]
   }
-  jump(t, play = this.playing) {
+  jump(t: number, play = this.playing) {
     this.stop()
     this.pos = t
     this.render()
@@ -164,9 +160,13 @@ export class Player {
     if (this.pos < a || this.pos >= b - 0.0001) this.pos = a
     this.playing = true
     this.render()
+    const first = s.time(this.pos),
+      end = s.time(b)
+    let cursor = noteCursor(this.index, first, end)
     try {
-      await this.ready()
+      await this.ready(cursor.upcoming(first + 0.5))
     } catch {
+      if (id !== this.ticket) return
       this.notify('音频启动失败，请重试')
       this.stop()
       this.render()
@@ -175,18 +175,13 @@ export class Player {
     if (id !== this.ticket) return
     const speed = p.speed / 100,
       origin = this.pos,
-      first = s.time(origin),
-      start = s.time(a),
-      end = s.time(b)
+      start = s.time(a)
     const beatTime = 60 / s.bpmAt(origin) / speed
     const lead = countIn && p.countIn ? s.locate(origin).pulses : 0
     const now = this.ctx.currentTime + 0.045,
       zero = now + lead * beatTime
     for (let n = 0; n < lead; n++) this.click(now + n * beatTime, !n)
     const cycle = end - start
-    const notes = s.notes
-      .filter((n) => n.t < b && n.end > a)
-      .map((n) => ({ ...n, at: s.time(n.t), until: s.time(n.end) }))
     const clicks = p.metro
       ? s.bars
           .filter((bar) => bar.start >= a && bar.start < b)
@@ -200,22 +195,28 @@ export class Player {
             ),
           )
       : []
-    let scheduled = first
+    let scheduled = first,
+      lastPass = 0,
+      clickIndex = lowerBound(clicks, first, (c) => c.t)
+    // Prime the next phrase after the first attack is ready.
+    this.samples.request(cursor.upcoming(first + 2 * speed))
     // Schedule across the loop boundary on the audio clock, independently of screen refresh.
     const schedule = () => {
-      const until = first + (this.ctx.currentTime + 0.16 - zero) * speed
+      const until = first + (this.ctx.currentTime + 0.32 - zero) * speed
       while (scheduled < until) {
         const pass = Math.max(0, Math.floor((scheduled - start + 1e-8) / cycle))
         if (pass && !p.loop) break
         const shift = pass * cycle,
           from = scheduled - shift,
           to = Math.min(end, until - shift)
-        const restart = pass ? start : first
-        const wall = (t) => zero + (t + shift - first) / speed
-        for (const n of notes) {
-          const t = Math.max(restart, n.at)
-          if (t < from - 1e-8 || t >= to - 1e-8 || n.until <= restart + 1e-8)
-            continue
+        if (lastPass !== pass) {
+          lastPass = pass
+          cursor = noteCursor(this.index, start, end)
+          clickIndex = 0
+        }
+        this.samples.request(cursor.upcoming(to + 2 * speed))
+        const wall = (t: number) => zero + (t + shift - first) / speed
+        cursor.range(to, (n, t) => {
           const bar = s.locate(n.t),
             local = n.t - bar.start
           const gain = p.concert
@@ -232,8 +233,9 @@ export class Player {
             gain,
             n.h,
           )
-        }
-        for (const { t, accent, sub } of clicks) {
+        })
+        while (clickIndex < clicks.length && clicks[clickIndex].t < to - 1e-8) {
+          const { t, accent, sub } = clicks[clickIndex++]
           if (t >= from - 1e-8 && t < to - 1e-8)
             this.click(wall(t), accent, sub)
         }

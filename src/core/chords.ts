@@ -1,5 +1,6 @@
 // Each degree retains its diatonic spelling, even on a black key (e.g. B♭ in C7).
-const types = {
+type Fail = (msg: string) => never
+const types: Record<string, [string, string, (number | 'dim7')[]]> = {
   major: ['', '大三和弦', [0, 4, 7]],
   minor: ['m', '小三和弦', [0, 3, 7]],
   dominant: ['7', '属七和弦', [0, 4, 7, 10]],
@@ -21,7 +22,7 @@ const types = {
   'suspended-second': ['sus2', '挂二和弦', [0, 2, 7]],
   'suspended-fourth': ['sus4', '挂四和弦', [0, 5, 7]],
 }
-const degrees = {
+const degrees: Record<string, [number, string, number?]> = {
   0: [0, '根音'],
   2: [1, '大二度'],
   3: [2, '小三度'],
@@ -40,7 +41,7 @@ const degrees = {
 const letters = 'CDEFGAB'
 const natural = [0, 2, 4, 5, 7, 9, 11]
 const fixedDo = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si']
-function pitch(index, alter, fail) {
+function pitch(index: number, alter: number, fail: Fail) {
   if (index < 0 || !Number.isInteger(alter) || Math.abs(alter) > 2)
     fail('无效的和弦音高')
   const sign = (alter < 0 ? '♭' : '♯').repeat(Math.abs(alter))
@@ -51,9 +52,9 @@ function pitch(index, alter, fail) {
   }
 }
 
-export function readHarmony(el, t, fail) {
-  const text = (key) => el.querySelector(key)?.textContent.trim()
-  const readPitch = (tag) => {
+export function readHarmony(el: Element, t: number, fail: Fail) {
+  const text = (key: string) => el.querySelector(key)?.textContent.trim()
+  const readPitch = (tag: string) => {
     const step = text(tag + '-step')
     return pitch(
       step?.length === 1 ? letters.indexOf(step) : -1,
@@ -61,7 +62,7 @@ export function readHarmony(el, t, fail) {
       fail,
     )
   }
-  let kind = text('kind')
+  let kind = text('kind') ?? ''
   // MusicXML added degrees are measured from the dominant scale (7 = minor seventh).
   if (el.querySelector('degree')) {
     const alter = Number(text('degree-alter'))
@@ -78,10 +79,10 @@ export function readHarmony(el, t, fail) {
   const [suffix, quality, intervals] = types[kind]
   const root = readPitch('root')
   const notes = intervals.map((interval) => {
-    const [delta, role, semitones = interval] = degrees[interval]
+    const [delta, role, semitones = Number(interval)] = degrees[interval]
     const index = (letters.indexOf(root.name[0]) + delta) % 7
     const alter = ((root.pc + semitones - natural[index] + 18) % 12) - 6
-    return { ...pitch(index, alter, fail), role }
+    return { ...pitch(index, alter, fail), role, midi: 0 }
   })
   const inversion = Number(text('inversion') ?? 0)
   const bass = el.querySelector('bass') ? readPitch('bass') : notes[inversion]
@@ -91,7 +92,7 @@ export function readHarmony(el, t, fail) {
   )
     fail('和弦转位与低音不匹配')
   const order = notes.findIndex((note) => note.name === bass.name)
-  if (order === -1) notes.push({ ...bass, role: '低音' })
+  if (order === -1) notes.push({ ...bass, role: '低音', midi: 0 })
   // Compact example voicing, ascending from the written bass.
   for (const n of notes) n.midi = 48 + bass.pc + ((n.pc - bass.pc + 12) % 12)
   notes.sort((a, b) => a.midi - b.midi)

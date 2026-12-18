@@ -2,30 +2,34 @@
 
 [返回首页](../README.md) · [练习指南](practice.md)
 
-点曲名打开在线播放器，点「记录」查看底谱、速度依据和演奏提示。表中列出起始速度，曲中可能变速。
+<!-- catalog:start -->
 
-| 曲目 | 小节 | 起始速度（BPM） | 校谱 |
-| --- | ---: | ---: | --- |
-| [天黑黑（冰岛的雨季钢琴独奏版）](https://summershower.github.io/PianoLens/#score=tianheihei) | 85 | 95 | [记录](#tianheihei) |
-| [泡沫（鸠玖钢琴独奏版）](https://summershower.github.io/PianoLens/#score=paomo) | 72 | 75 | [记录](#paomo) |
-| [花火](https://summershower.github.io/PianoLens/#score=hanabi) | 55 | 74 | [记录](#hanabi) |
-| [月花（Acoustic Ver.）](https://summershower.github.io/PianoLens/#score=gekka) | 33 | 76（听校） | [记录](#gekka) |
-| [弟みたいな存在（四月是你的谎言）](https://summershower.github.io/PianoLens/#score=otouto) | 25 | 65（听校） | [记录](#otouto) |
-| [We are not alone](https://summershower.github.io/PianoLens/#score=we-are-not-alone) | 60 | 75 | [记录](#we-are-not-alone) |
-| [A Rainy Morning ～Main Title～（言叶之庭）](https://summershower.github.io/PianoLens/#score=rainy-morning) | 19 | 44（起首半拍） | [记录](#rainy-morning) |
-| [Nuvole Bianche（Islands 钢琴独奏版）](https://summershower.github.io/PianoLens/#score=nuvole-bianche) | 102 | 40 | [记录](#nuvole-bianche) |
-| [The Truth That You Leave（你离开的真相）](https://summershower.github.io/PianoLens/#score=the-truth-that-you-leave) | 115 | 127（听校） | [记录](#the-truth-that-you-leave) |
-| [END THEME（秒速5厘米）](https://summershower.github.io/PianoLens/#score=end-theme) | 45 | 82（两拍引子） | [记录](#end-theme) |
-| [Comptine d’un autre été : L’après-midi（天使爱美丽）](https://summershower.github.io/PianoLens/#score=comptine-dun-autre-ete) | 53 | 100 | [记录](#comptine-dun-autre-ete) |
-| [Passacaglia（帕萨卡利亚变奏）](https://summershower.github.io/PianoLens/#score=passacaglia) | 74 | 130（分段听校） | [记录](#passacaglia) |
-| [For River (Ending Version)（去月球）](https://summershower.github.io/PianoLens/#score=for-river) | 118 | 45（自由速度） | [记录](#for-river) |
-| [Love Me（Yiruma）](https://summershower.github.io/PianoLens/#score=love-me) | 70 | 64 | [记录](#love-me) |
-| [Do You?（Yiruma）](https://summershower.github.io/PianoLens/#score=do-you) | 60 | 57 | [记录](#do-you) |
-| [Kiss the Rain（Yiruma）](https://summershower.github.io/PianoLens/#score=kiss-the-rain) | 68 | 58 | [记录](#kiss-the-rain) |
-| [River Flows in You（Yiruma）](https://summershower.github.io/PianoLens/#score=river-flows-in-you) | 46 | 64 | [记录](#river-flows-in-you) |
-| [May Be（Yiruma）](https://summershower.github.io/PianoLens/#score=may-be) | 98 | 75 | [记录](#may-be) |
-| [卡农（George Winston 版）](https://summershower.github.io/PianoLens/#score=canon) | 93 | 72 | [记录](#canon) |
-| [空之光](https://summershower.github.io/PianoLens/#score=sky) | 60 | 130 | [记录](#sky) |
+共 20 首。点曲名打开播放器，点「记录」查看校谱依据和演奏提示。表中为起始速度，曲中可能变速。
+
+| 曲目 | 版本 | 小节 | BPM | 校准状态 | 校谱 |
+| --- | --- | ---: | ---: | --- | --- |
+| [天黑黑](https://summershower.github.io/PianoLens/#score=tianheihei) | 天黑黑 · 冰岛的雨季钢琴独奏版（降 A 调） | 85 | 95 | 指定演奏校准 | [记录](#tianheihei) |
+| [泡沫](https://summershower.github.io/PianoLens/#score=paomo) | 泡沫 · 鸠玖钢琴独奏版（F 调） | 72 | 75 | 指定演奏校准 | [记录](#paomo) |
+| [花火](https://summershower.github.io/PianoLens/#score=hanabi) | — | 55 | 74 | 仅谱面校对 | [记录](#hanabi) |
+| [月花](https://summershower.github.io/PianoLens/#score=gekka) | 打工吧！魔王大人 · Acoustic Ver. · unplug | 33 | 76 | 原版试听片段 | [记录](#gekka) |
+| [弟みたいな存在](https://summershower.github.io/PianoLens/#score=otouto) | 四月是你的谎言 · Piano Solo | 25 | 65 | 原版音频校准 · 全曲 | [记录](#otouto) |
+| [We are not alone](https://summershower.github.io/PianoLens/#score=we-are-not-alone) | 黎明前的琉璃色 · Prelude | 60 | 75 | 仅谱面校对 | [记录](#we-are-not-alone) |
+| [A Rainy Morning ～Main Title～](https://summershower.github.io/PianoLens/#score=rainy-morning) | 言叶之庭 · 听校版 | 19 | 44 | 原版音频校准 · 全曲 | [记录](#rainy-morning) |
+| [Nuvole Bianche](https://summershower.github.io/PianoLens/#score=nuvole-bianche) | Islands · Essential Einaudi · 钢琴独奏 | 102 | 40 | 官方出版谱校对 | [记录](#nuvole-bianche) |
+| [The Truth That You Leave](https://summershower.github.io/PianoLens/#score=the-truth-that-you-leave) | 你离开的真相 · 人人钢琴网 · 听校版 | 115 | 127 | 原版音频校准 · 全曲 | [记录](#the-truth-that-you-leave) |
+| [END THEME](https://summershower.github.io/PianoLens/#score=end-theme) | 秒速5厘米 · 秒速5センチメートル · 钢琴独奏听校版 | 45 | 82 | 原版音频校准 · 全曲 | [记录](#end-theme) |
+| [Comptine d’un autre été : L’après-midi](https://summershower.github.io/PianoLens/#score=comptine-dun-autre-ete) | 天使爱美丽 · Amélie · 原声听校版 | 53 | 100 | 原版音频校准 · 全曲 | [记录](#comptine-dun-autre-ete) |
+| [Passacaglia（帕萨卡利亚变奏）](https://summershower.github.io/PianoLens/#score=passacaglia) | HWV 432 · Handel / Halvorsen · A 小调钢琴独奏 | 74 | 130 | 指定演奏校准 | [记录](#passacaglia) |
+| [For River (Ending Version)](https://summershower.github.io/PianoLens/#score=for-river) | 去月球 · To the Moon · 片尾版 · PianiCast 演奏听校 | 118 | 45 | 指定演奏校准 | [记录](#for-river) |
+| [Love Me](https://summershower.github.io/PianoLens/#score=love-me) | 合集版 | 70 | 64 | 原版音频校准 · 全曲 | [记录](#love-me) |
+| [Do You?](https://summershower.github.io/PianoLens/#score=do-you) | 우리 사랑하기를… · 合集版 | 60 | 57 | 原版音频校准 · 全曲 | [记录](#do-you) |
+| [Kiss the Rain](https://summershower.github.io/PianoLens/#score=kiss-the-rain) | 비를 맞다 · 合集版 | 68 | 58 | 原版音频校准 · 全曲 | [记录](#kiss-the-rain) |
+| [River Flows in You](https://summershower.github.io/PianoLens/#score=river-flows-in-you) | Andante · Tempo rubato | 46 | 64 | 原版音频校准 · 全曲 | [记录](#river-flows-in-you) |
+| [May Be](https://summershower.github.io/PianoLens/#score=may-be) | Everyone Piano · 反复展开 | 98 | 75 | 原版音频校准 · 全曲 | [记录](#may-be) |
+| [Variations on the Kanon by Pachelbel](https://summershower.github.io/PianoLens/#score=canon) | 卡农 · George Winston 版 · December | 93 | 72 | 原版音频校准 · 全曲、官方样谱校对 | [记录](#canon) |
+| [空之光](https://summershower.github.io/PianoLens/#score=sky) | — | 60 | 130 | 仅谱面校对 | [记录](#sky) |
+
+<!-- catalog:end -->
 
 《月花》第 1 小节为整小节休止，半速下约 6.3 秒后进入第 2 小节。可点底部小节数跳过休止。《We are not alone》保留了末尾三个休止小节。
 

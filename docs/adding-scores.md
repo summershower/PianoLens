@@ -8,7 +8,7 @@
 
 1. 将一份 UTF-8 MusicXML 保存为 `scores/曲目代号.musicxml`。文件名是进度和收藏的标识。校正原谱请保留文件名，同曲不同版本请使用独立文件名，例如 `study-easy.musicxml`、`study-full.musicxml`。曲名相同也可以独立练习。
 2. 在 `work/work-title` 填写曲名。可用 `movement-title` 区分版本，`identification/creator` 的 `type="composer"` 和 `type="arranger"` 分别标注作曲和编曲。缺少署名时留空。
-3. 在 `identification/miscellaneous` 下按实际校对记录填写字段，例如 `<miscellaneous-field name="pianolens-review:sample">第 1–16 小节</miscellaneous-field>`。每项依据写一个字段，省略时显示「未标注」。类型见 [src/reviews.js](../src/reviews.js)。`sample` 须注明范围，`score` 仅适用于只做过谱面校对的曲目。
+3. 在 `identification/miscellaneous` 下按实际校对记录填写字段，例如 `<miscellaneous-field name="pianolens-review:sample">第 1–16 小节</miscellaneous-field>`。每项依据写一个字段，省略时显示「未标注」。类型见 [src/core/reviews.ts](../src/core/reviews.ts)。`sample` 须注明范围，`score` 仅适用于只做过谱面校对的曲目。
 
 ## MusicXML 支持范围
 
@@ -25,9 +25,15 @@
 
 ### 和弦、指法与震音
 
-- 和弦用 MusicXML 的 `harmony` 标记，填写 `root` 和 `kind`，可指定 `bass` 或 `inversion`。支持大、小、减三和弦，挂二与挂四，大、小六和弦，常用七和弦和九和弦。加九音、挂留七和弦等使用 `degree` 的 `add`，支持的组合见 [chords.js](../src/chords.js)。需要按前后文补足组成音时用 `<harmony type="implied">`。进入新小节时重标延续的和弦，后续变化按实际拍点写入，`offset` 按 divisions 相对当前游标计算。例如 divisions 为 24 时，从 4/4 小节开头偏移 48 即第 3 拍。和弦不会改变原有音符或自动添加伴奏。
+- 和弦用 MusicXML 的 `harmony` 标记，填写 `root` 和 `kind`，可指定 `bass` 或 `inversion`。支持大、小、减三和弦，挂二与挂四，大、小六和弦，常用七和弦和九和弦。加九音、挂留七和弦等使用 `degree` 的 `add`，支持的组合见 [chords.ts](../src/core/chords.ts)。需要按前后文补足组成音时用 `<harmony type="implied">`。进入新小节时重标延续的和弦，后续变化按实际拍点写入，`offset` 按 divisions 相对当前游标计算。例如 divisions 为 24 时，从 4/4 小节开头偏移 48 即第 3 拍。和弦不会改变原有音符或自动添加伴奏。
 - 指法按音符写入 `notations/technical/fingering`，单指使用 1 至 5，轮指用短横线连接。写有指法的曲谱默认显示指号，开关状态按曲目保存在当前浏览器。
 - 单音震音使用 `notations/ornaments` 中的 `<tremolo type="single">3</tremolo>`。支持不带延音线的二分、四分或附点四分单音，1、2、3 道斜线分别按八分、十六分、三十二分音符重复触键。
+
+## 更新曲目索引
+
+需要补充校谱说明时，在 [曲目与校谱记录](scores.md) 的自动表格下方添加 `<a name="曲目代号"></a>` 和对应小节。代号与文件名一致，去掉 `.musicxml` 后缀。没有手写说明的曲目也会列入索引。
+
+运行 `npm run docs:generate` 更新表格。不要手工编辑 `catalog:start` 到 `catalog:end` 之间的内容。提交前运行 `npm run docs:check` 检查索引与曲库是否一致。
 
 ## 提交前检查
 

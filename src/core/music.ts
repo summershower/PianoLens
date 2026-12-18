@@ -1,10 +1,21 @@
-import { readHarmony } from './chords.js'
+import { segmentAt } from './timeline.ts'
+import type { Bar, Note, ScoreEvent } from './model'
+import { readHarmony } from './chords.ts'
 
 // PianoLens score profile: two piano staves, up to two voices per staff.
 // Positions and durations use quarter notes. Octave lines affect engraving only.
-const value = (node, key) => node.querySelector(key)?.textContent.trim()
-const steps = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
-export function readScore(source, id) {
+const value = (node: ParentNode, key: string) =>
+  node.querySelector(key)?.textContent.trim()
+const steps: Record<string, number> = {
+  C: 0,
+  D: 2,
+  E: 4,
+  F: 5,
+  G: 7,
+  A: 9,
+  B: 11,
+}
+export function readScore(source: string, id: string) {
   const doc = new DOMParser().parseFromString(source, 'application/xml')
   return parseScore(doc, id)
 }
@@ -42,7 +53,7 @@ const minorKeys = [
   'D#',
   'A#',
 ]
-const lengths = {
+const lengths: Record<string, number> = {
   whole: 4,
   half: 2,
   quarter: 1,
@@ -50,7 +61,7 @@ const lengths = {
   '16th': 0.25,
   '32nd': 0.125,
 }
-export function parseScore(doc, id) {
+export function parseScore(doc: Document, id: string) {
   if (
     doc.documentElement.nodeName !== 'score-partwise' ||
     doc.querySelector('parsererror')
@@ -76,20 +87,38 @@ export function parseScore(doc, id) {
     seconds = 0
   const clefs = ['treble', 'bass'],
     oct = [0, 0],
-    bars = [],
-    events = [],
-    notes = [],
-    attacks = []
-  const open = [new Map(), new Map()]
-  const timeline = []
+    bars: Bar[] = [],
+    events: ScoreEvent[] = [],
+    notes: Note[] = [],
+    attacks: number[] = []
+  const open = [new Map<string, Note>(), new Map<string, Note>()]
+  const timeline: {
+    start: number
+    seconds: number
+    quarterBpm: number
+    pulseLength: number
+  }[] = []
   for (const m of doc.querySelectorAll('part > measure')) {
     let cursor = 0
-    const changes = new Map()
-    const fail = (msg) => {
+    const changes = new Map<number, number>()
+    function fail(msg: string): never {
       throw Error('第 ' + (bars.length + 1) + ' 小节：' + msg)
     }
     const altered = [new Map(), new Map()]
-    const bar = {
+    const bar: Bar = {
+      length: 0,
+      bpm: 0,
+      quarterBpm,
+      pulseLength: 1,
+      pulseSymbol: '',
+      pulses: 0,
+      beats,
+      unit,
+      key: '',
+      tonality: '',
+      fifths,
+      endClefs: [],
+      dyn,
       idx: bars.length,
       start,
       seconds,
@@ -125,7 +154,7 @@ export function parseScore(doc, id) {
           fail('无效的 divisions 或拍号')
         for (const c of el.querySelectorAll('clef')) {
           const staff = Number(c.getAttribute('number') || 1) - 1
-          const sign = value(c, 'sign')
+          const sign = value(c, 'sign') ?? ''
           if (![0, 1].includes(staff) || !['F', 'G'].includes(sign))
             fail('只支持高音和低音谱号')
           clefs[staff] = sign === 'F' ? 'bass' : 'treble'
@@ -151,7 +180,8 @@ export function parseScore(doc, id) {
         const perMinute = met && value(met, 'per-minute')
         const tempo =
           el.querySelector('sound[tempo]')?.getAttribute('tempo') ||
-          (perMinute &&
+          (met &&
+            perMinute &&
             Number(perMinute) *
               lengths[value(met, 'beat-unit') || 'quarter'] *
               (met.querySelector('beat-unit-dot') ? 1.5 : 1))
@@ -159,7 +189,7 @@ export function parseScore(doc, id) {
           if (!Number.isFinite(+tempo) || +tempo <= 0 || cursor !== 0)
             fail('速度需在小节开始处设置，且大于零')
           quarterBpm = Number(tempo)
-          bar.tempo = true
+          bar.tempo = quarterBpm
         }
         const shift = el.querySelector('octave-shift')
         if (shift)
@@ -231,10 +261,10 @@ export function parseScore(doc, id) {
           el.querySelector('dot, tie'))
       )
         fail('整小节休止符必须从小节开头持续到结尾')
-      const type = measureRest ? 'whole' : value(el, 'type')
+      const type = measureRest ? 'whole' : (value(el, 'type') ?? '')
       const tremolo = el.querySelector('tremolo')
       if (
-        (chord && last.tremolo) ||
+        (chord && last?.tremolo) ||
         (tremolo &&
           ((tremolo.getAttribute('type') || 'single') !== 'single' ||
             !['1', '2', '3'].includes(tremolo.textContent.trim()) ||
@@ -268,8 +298,9 @@ export function parseScore(doc, id) {
           (len <= offset || el.querySelector('rest, tie[type="stop"]'))
         )
           fail('倚音后需接时值足够的主音')
-        const e = {
+        const e: ScoreEvent = {
           h,
+          clef: clefs[h],
           voice: id,
           grace,
           ornaments,
@@ -304,15 +335,15 @@ export function parseScore(doc, id) {
         // as the other staff, including across a backup.
         cursor = Math.round((cursor + e.writtenLength) * division) / division
       }
-      const e = list.at(-1),
-        step = value(el, 'step')
+      const e = list.at(-1)!,
+        step = value(el, 'step') ?? ''
       if (el.querySelector('rest')) continue
       const tie = !!el.querySelector('tie[type="start"]')
       const tied = !!el.querySelector('tie[type="stop"]')
       e.tie ||= tie
       e.tied ||= tied
       if (!(step in steps) || !value(el, 'octave')) fail('音高信息不完整')
-      const octave = +value(el, 'octave'),
+      const octave = Number(value(el, 'octave')),
         alter = Number(value(el, 'alter') || 0)
       const midi = 12 * (octave + 1) + steps[step] + alter
       if (
@@ -379,7 +410,7 @@ export function parseScore(doc, id) {
         notes.push(n)
         attacks.push(e.t)
       }
-      if (tie) open[h].set(tieId, n)
+      if (tie && n) open[h].set(tieId, n)
       else open[h].delete(tieId)
     }
     const fullLength = (beats * 4) / unit
@@ -433,7 +464,9 @@ export function parseScore(doc, id) {
       pulseLength,
       pulseSymbol: compound
         ? '♩.'
-        : { 2: '𝅗𝅥', 4: '♩', 8: '♪', 16: '𝅘𝅥𝅯' }[unit] || '1/' + unit,
+        : ({ 2: '𝅗𝅥', 4: '♩', 8: '♪', 16: '𝅘𝅥𝅯' } as Record<number, string>)[
+            unit
+          ] || '1/' + unit,
       pulses: length / pulseLength,
       beats,
       unit,
@@ -477,23 +510,24 @@ export function parseScore(doc, id) {
   }
   if (open.some((notes) => notes.size)) throw Error('存在未结束的延音线')
   if (!bars.length) throw Error('乐谱格式有误')
-  const locate = (t) => bars.find((b) => t < b.start + b.length) || bars.at(-1)
-  const segment = (t) => timeline.findLast((b) => b.start <= t) || timeline[0]
-  const bpmAt = (t) => {
+  const locate = segmentAt(bars, (b) => b.start)
+  const segment = segmentAt(timeline, (b) => b.start)
+  const byTime = segmentAt(timeline, (b) => b.seconds)
+  const bpmAt = (t: number) => {
     const b = segment(t)
     return b.quarterBpm / b.pulseLength
   }
-  const time = (t) => {
+  const time = (t: number) => {
     const b = segment(t)
     return b.seconds + ((t - b.start) * 60) / b.quarterBpm
   }
-  const beat = (s) => {
-    const b = timeline.findLast((item) => item.seconds <= s) || timeline[0]
+  const beat = (s: number) => {
+    const b = byTime(s)
     return b.start + ((s - b.seconds) * b.quarterBpm) / 60
   }
   // Two voices may share one piano key. Keep both written stems but
   // trigger the sample only once and let the longer voice ring.
-  const strikes = new Map()
+  const strikes = new Map<string, Note>()
   for (const n of notes) {
     const key = [n.h, n.t, n.midi].join('/')
     const prev = strikes.get(key)

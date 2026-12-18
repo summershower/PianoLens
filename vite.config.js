@@ -1,3 +1,4 @@
+import { offline } from './scripts/offline.mjs'
 import { defineConfig } from 'vite'
 import { resolve } from 'node:path'
 import { catalog } from './scripts/catalog.mjs'
@@ -5,6 +6,7 @@ import { catalog } from './scripts/catalog.mjs'
 const name = 'virtual:pianolens-catalog'
 export default defineConfig({
   plugins: [
+    offline(),
     {
       name: 'pianolens-catalog',
       resolveId(id) {

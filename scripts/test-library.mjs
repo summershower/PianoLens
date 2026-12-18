@@ -86,7 +86,7 @@ try {
   const url = 'http://127.0.0.1:' + server.httpServer.address().port + '/'
   browser = await (process.env.WK
     ? webkit.launch()
-    : chromium.launch({ channel: 'chrome' }))
+    : chromium.launch(process.env.CI ? {} : { channel: 'chrome' }))
   const page = await browser.newPage({
     viewport: { width: 820, height: 1180 },
     hasTouch: true,

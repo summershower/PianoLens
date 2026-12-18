@@ -1,4 +1,14 @@
-import { readingLabels } from './reading.js'
+import type { Harmony, Pitch, Score } from '../core/model'
+import type { Preferences } from '../storage/preferences'
+import {
+  createLayout,
+  type DrawnBar,
+  type DrawnEvent,
+  type Layout,
+} from './layout'
+type Inspect = (button: HTMLButtonElement, chord: Harmony) => void
+type Select = (bar: DrawnBar, note?: DrawnEvent) => void
+import { readingLabels } from './labels'
 import {
   Renderer,
   Stave,
@@ -22,7 +32,7 @@ import {
   Modifier,
   Accidental,
 } from 'vexflow'
-const types = {
+const types: Record<string, string> = {
   whole: 'w',
   half: 'h',
   quarter: 'q',
@@ -30,9 +40,18 @@ const types = {
   '16th': '16',
   '32nd': '32',
 }
-const alter = { 'flat-flat': 'bb', flat: 'b', sharp: '#', natural: 'n' }
-function link(a, b, ctx) {
-  const indices = (event, flag) =>
+const alter: Record<string, string> = {
+  'flat-flat': 'bb',
+  flat: 'b',
+  sharp: '#',
+  natural: 'n',
+}
+function link(
+  a: DrawnEvent | null,
+  b: DrawnEvent | null,
+  ctx: ReturnType<Renderer['getContext']>,
+) {
+  const indices = (event: DrawnEvent | null, flag: 'tie' | 'tied') =>
     event?.pitches.flatMap((p, i) => (p[flag] ? [i] : []))
   const first = indices(a, 'tie')
   const last = indices(b, 'tied')
@@ -48,16 +67,21 @@ function link(a, b, ctx) {
   if (note) tie.setDirection(-note.vf.getStemDirection())
   tie.setContext(ctx).draw()
 }
-function mark(svg, tag, attrs, text = '') {
+function mark(
+  svg: SVGSVGElement,
+  tag: string,
+  attrs: Record<string, number | string>,
+  text: string | number = '',
+) {
   const el = document.createElementNS('http://www.w3.org/2000/svg', tag)
-  Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v))
-  el.textContent = text
+  Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)))
+  el.textContent = String(text)
   svg.append(el)
   return el
 }
-function prepare(bar) {
-  const beams = []
-  const tuplets = []
+function prepare(bar: DrawnBar, cached?: number) {
+  const beams: Beam[] = []
+  const tuplets: Tuplet[] = []
   const voices = bar.voices.map((voice) => {
     const { h } = voice
     const list = voice.list.filter((e) => !e.grace)
@@ -97,7 +121,8 @@ function prepare(bar) {
         duration: types[e.type] + (e.dot ? 'd' : '') + (rest ? 'r' : ''),
       }))
       e.pitches.forEach((p, j) => {
-        if (alter[p.acc]) note.addModifier(new Accidental(alter[p.acc]), j)
+        if (alter[p.acc ?? ''])
+          note.addModifier(new Accidental(alter[p.acc ?? '']), j)
       })
       if (e.newClef)
         note.addModifier(
@@ -113,8 +138,8 @@ function prepare(bar) {
             slash: false,
           })
           small.pitches.forEach((p, j) => {
-            if (alter[p.acc])
-              small.vf.addModifier(new Accidental(alter[p.acc]), j)
+            if (alter[p.acc ?? ''])
+              small.vf.addModifier(new Accidental(alter[p.acc ?? '']), j)
           })
           return small.vf
         })
@@ -179,18 +204,26 @@ function prepare(bar) {
   const fmt = new Formatter()
   for (const h of [0, 1])
     fmt.joinVoices(voices.filter((_, j) => bar.voices[j].h === h))
-  const minimum = Math.max(
-    125,
-    bar.harmonies.length * 75,
-    fmt.preCalculateMinTotalWidth(voices) + 30,
-  )
+  const minimum =
+    cached ??
+    Math.max(
+      125,
+      bar.harmonies.length * 75,
+      fmt.preCalculateMinTotalWidth(voices) + 30,
+    )
   return { voices, beams, tuplets, fmt, minimum }
 }
 
 // One vertical stack per attack, including simultaneous notes in different voices.
-function fingerLabels(svg, bar, top, gap, bounds) {
+function fingerLabels(
+  svg: SVGSVGElement,
+  bar: DrawnBar,
+  top: number,
+  gap: number,
+  bounds: { top: number; bottom: number },
+) {
   bar.events.forEach((staff, hand) => {
-    const stacks = new Map()
+    const stacks = new Map<number, { x: number; pitches: Pitch[] }>()
     let baseline = hand ? top + gap + 96 : top + 30
     for (const e of staff) {
       if (!e.pitches.length) continue
@@ -202,7 +235,7 @@ function fingerLabels(svg, bar, top, gap, bounds) {
       for (const p of e.pitches) {
         if (!p.finger) continue
         if (!stacks.has(e.t)) stacks.set(e.t, { x: e.x, pitches: [] })
-        stacks.get(e.t).pitches.push(p)
+        stacks.get(e.t)!.pitches.push(p)
       }
     }
     for (const { x, pitches } of stacks.values()) {
@@ -210,7 +243,7 @@ function fingerLabels(svg, bar, top, gap, bounds) {
       pitches.forEach((p, i) => {
         const y = baseline + (hand ? i : i + 1 - pitches.length) * 14
         // Move a long repeated-note pattern right of the left barline.
-        const cx = Math.max(x, bar.x + 5 + p.finger.length * 4)
+        const cx = Math.max(x, bar.x + 5 + p.finger!.length * 4)
         mark(
           svg,
           'text',
@@ -225,21 +258,27 @@ function fingerLabels(svg, bar, top, gap, bounds) {
 }
 
 // Redraw just the annotations, preserving the engraved score and playhead.
-export function showAnnotations(container, score, prefs) {
+export function showAnnotations(
+  container: HTMLElement,
+  score: Layout,
+  prefs: Preferences,
+) {
   const fingers = score.hasFingering && prefs.fingering
   const labels = prefs.reading !== 'off' && prefs.scope !== 'tap'
   container.classList.toggle('show-fingers', fingers)
   const width = container.clientWidth
-  const groups = new Map()
+  const groups = new Map<HTMLElement, DrawnBar[]>()
   for (const bar of score.bars) {
     if (!groups.has(bar.row)) groups.set(bar.row, [])
-    groups.get(bar.row).push(bar)
+    groups.get(bar.row)!.push(bar)
   }
   for (const [row, bars] of groups) {
-    const svg = row.querySelector('svg')
+    const svg = row.querySelector('svg')!
     const box = svg.viewBox.baseVal
-    const top = fingers ? +svg.dataset.top : 0
-    const bottom = fingers ? +svg.dataset.bottom : +svg.dataset.height
+    const top = fingers ? Number(svg.dataset.top) : 0
+    const bottom = fingers
+      ? Number(svg.dataset.bottom)
+      : Number(svg.dataset.height)
     svg.querySelector('.reading-labels')?.remove()
     const [above, below] = labels
       ? readingLabels(
@@ -256,7 +295,7 @@ export function showAnnotations(container, score, prefs) {
     box.height = bottom + below - box.y
     for (const header of svg.querySelectorAll('.measure-number, .tempo'))
       header.setAttribute('transform', 'translate(0 ' + box.y + ')')
-    for (const hit of row.querySelectorAll('.measure')) {
+    for (const hit of row.querySelectorAll<HTMLElement>('.measure')) {
       hit.style.setProperty('--above', (above / (box.height - 32)) * 100 + '%')
       hit.style.setProperty('--below', (below / (box.height - 32)) * 100 + '%')
       hit.style.top = (24 / box.height) * 100 + '%'
@@ -266,16 +305,22 @@ export function showAnnotations(container, score, prefs) {
 }
 
 // Interpolate between engraved onsets for the playhead and off-beat symbols.
-export function positionAt(bar, t) {
+export function positionAt(bar: DrawnBar, t: number) {
   const i = bar.coords.findIndex(([v]) => v > t)
-  if (i < 0) return bar.coords.at(-1)[1]
+  if (i < 0) return bar.coords.at(-1)![1]
   if (!i) return bar.coords[0][1]
   const [ta, xa] = bar.coords[i - 1],
     [tb, xb] = bar.coords[i]
   return xa + ((xb - xa) * (t - ta)) / (tb - ta)
 }
 
-function chordTrack(row, group, width, viewWidth, inspect) {
+function chordTrack(
+  row: HTMLElement,
+  group: DrawnBar[],
+  width: number,
+  viewWidth: number,
+  inspect: Inspect,
+) {
   const track = document.createElement('div')
   track.className = 'chord-track'
   for (const bar of group) {
@@ -300,13 +345,13 @@ function chordTrack(row, group, width, viewWidth, inspect) {
 
 // At small zoom levels, keep dense changes over their beat instead of
 // pushing a chain of wide chord names into the next measure or off screen.
-function spaceChords(container) {
-  const placements = [],
-    heights = []
+function spaceChords(container: HTMLElement) {
+  const placements: [HTMLElement, number, number][] = [],
+    heights: [HTMLElement, number][] = []
   for (const track of container.querySelectorAll('.chord-track')) {
     const width = track.clientWidth
-    const ends = []
-    for (const button of track.children) {
+    const ends: number[] = []
+    for (const button of track.querySelectorAll('button')) {
       const x = (parseFloat(button.style.left) * width) / 100
       const w = button.offsetWidth
       const left = Math.max(0, Math.min(x - w / 2, width - w))
@@ -316,7 +361,7 @@ function spaceChords(container) {
       ends[lane] = start + w + 2
       placements.push([button, start + w / 2 - x, lane])
     }
-    heights.push([track.parentElement, ends.length])
+    heights.push([track.parentElement!, ends.length])
   }
   for (const [row, count] of heights)
     row.style.setProperty('--chord-height', 38 * count + 'px')
@@ -328,14 +373,20 @@ function spaceChords(container) {
 
 // Keep both hands in view when the rhythm panel reduces the available
 // height. Respect explicit magnification and never shrink a system below 80%.
-export function fitSystems(container, height, prefs) {
+export function fitSystems(
+  container: HTMLElement,
+  height: number,
+  prefs: Preferences,
+) {
   const fit = prefs.rhythm && prefs.zoom <= 100
   const width = container.clientWidth
   // Narrower systems can wrap another line of chord symbols.
   for (let pass = 0; pass < 2; pass++) {
     let changed = false
-    for (const row of container.children) {
-      const box = row.querySelector('svg').viewBox.baseVal
+    for (const row of container.querySelectorAll<HTMLElement>(
+      ':scope > .system',
+    )) {
+      const box = row.querySelector('svg')!.viewBox.baseVal
       const header =
         prefs.chords && row.classList.contains('has-chords')
           ? parseFloat(row.style.getPropertyValue('--chord-height')) || 38
@@ -352,7 +403,25 @@ export function fitSystems(container, height, prefs) {
   }
 }
 
-export function engrave(container, score, zoom, select, prefs, inspect) {
+// Minimum widths depend on notation, not on zoom or viewport size.
+const minimumWidths = new WeakMap<Score, number[]>()
+export async function engrave(
+  container: HTMLElement,
+  source: Score,
+  zoom: number,
+  select: Select,
+  prefs: Preferences,
+  inspect: Inspect,
+  signal: AbortSignal,
+  focus: number,
+) {
+  const score = createLayout(source)
+  let slice = performance.now()
+  const yieldFrame = async () => {
+    await new Promise<void>((resolve) => setTimeout(resolve, 0))
+    signal.throwIfAborted()
+    slice = performance.now()
+  }
   const viewWidth = container.clientWidth
   const available = Math.max(
     390,
@@ -364,13 +433,29 @@ export function engrave(container, score, zoom, select, prefs, inspect) {
   )
   const count = Math.max(1, Math.min(4, Math.floor((available - 80) / 212)))
   const rows = document.createDocumentFragment(),
-    ties = new Map()
+    ties = new Map<string, DrawnEvent>()
 
   // Reserve space for signatures and modifiers before sharing spare room.
-  const prepared = score.bars.map(prepare)
-  for (let r = 0; r < score.bars.length; ) {
-    const group = [],
-      widths = []
+  const prepared: ReturnType<typeof prepare>[] = []
+  const minimum = minimumWidths.get(source) ?? []
+  if (!minimum.length) {
+    for (const b of score.bars) {
+      const part = prepare(b)
+      prepared.push(part)
+      minimum.push(part.minimum)
+      if (performance.now() - slice > 12) await yieldFrame()
+    }
+    minimumWidths.set(source, minimum)
+  }
+  const systems: {
+    group: DrawnBar[]
+    widths: number[]
+    used: number
+    index: number
+  }[] = []
+  for (let r = 0; r < score.bars.length;) {
+    const group: DrawnBar[] = [],
+      widths: number[] = []
     let used = 30
     while (group.length < count && r < score.bars.length) {
       const b = score.bars[r],
@@ -382,15 +467,14 @@ export function engrave(container, score, zoom, select, prefs, inspect) {
           : clefChange
             ? 38
             : 0
-      const needed = prepared[r].minimum + header
+      const needed = minimum[r] + header
       if (group.length && used + needed > available) break
       // Keep a final tied sustain with its attack if both fit on a new row.
       if (group.length && r === score.bars.length - 2) {
-        const last = prepared[r + 1].minimum
+        const last = minimum[r + 1]
         if (
           (group.length + 2 > count || used + needed + last > available) &&
-          30 + 58 + Math.abs(b.fifths) * 11 + prepared[r].minimum + last <=
-            available &&
+          30 + 58 + Math.abs(b.fifths) * 11 + minimum[r] + last <= available &&
           score.bars[r + 1].events.some((staff) => staff[0]?.tied)
         )
           break
@@ -400,9 +484,21 @@ export function engrave(container, score, zoom, select, prefs, inspect) {
       group.push(b)
       r++
     }
+    systems.push({ group, widths, used, index: systems.length })
+  }
+  // Draw the active system first. Cross-system ties use open ends on both sides.
+  const focusRow = systems.findIndex((s) =>
+    s.group.some((b) => b.idx === focus),
+  )
+  const ordered: HTMLElement[] = []
+  systems.sort(
+    (a, b) => Math.abs(a.index - focusRow) - Math.abs(b.index - focusRow),
+  )
+  for (const { group, widths, used, index } of systems) {
+    ties.clear()
     const width = Math.max(available, used)
     // Both staves can place tuplet numbers in the space between them.
-    const hasTuplets = (staff) => staff.some((e) => e.tuplet)
+    const hasTuplets = (staff: DrawnEvent[]) => staff.some((e) => e.tuplet)
     const upperTuplets = group.some((b) => hasTuplets(b.events[0]))
     const lowerTuplets = group.some((b) => hasTuplets(b.events[1]))
     const extraSpace = group.some(
@@ -466,13 +562,13 @@ export function engrave(container, score, zoom, select, prefs, inspect) {
     const renderer = new Renderer(row, Renderer.Backends.SVG)
     renderer.resize(width, height)
     const ctx = renderer.getContext(),
-      svg = row.querySelector('svg')
+      svg = row.querySelector('svg')!
     svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height)
     svg.setAttribute('preserveAspectRatio', 'xMinYMin meet')
     svg.removeAttribute('style')
     svg.removeAttribute('width')
     svg.removeAttribute('height')
-    const label = (x, y, text, cls) =>
+    const label = (x: number, y: number, text: string | number, cls: string) =>
       mark(svg, 'text', { x, y, class: cls }, text)
     const weights = group.map(
       (b) => Math.max(...b.events.map((list) => list.length)) * 0.047 + 0.78,
@@ -499,19 +595,23 @@ export function engrave(container, score, zoom, select, prefs, inspect) {
       const sx = Math.max(...staves.map((s) => s.getNoteStartX())) + 4
       staves.forEach((s) => s.setNoteStartX(sx).setContext(ctx).draw())
       if (first)
-        for (const type of ['brace', 'singleLeft'])
-          new StaveConnector(...staves).setType(type).setContext(ctx).draw()
-      new StaveConnector(...staves)
+        for (const type of ['brace', 'singleLeft'] as const)
+          new StaveConnector(staves[0], staves[1])
+            .setType(type)
+            .setContext(ctx)
+            .draw()
+      new StaveConnector(staves[0], staves[1])
         .setType('singleRight')
         .setContext(ctx)
         .draw()
-      const { voices, beams, tuplets, fmt } = prepared[bar.idx]
+      const { voices, beams, tuplets, fmt } =
+        prepared[bar.idx] ?? prepare(bar, minimum[bar.idx])
       voices.forEach((v, j) => v.setStave(staves[bar.voices[j].h]))
       fmt.format(voices, x + w - sx - 13)
       // Let the held melody and the moving voice share a filled notehead
       // even when only the longer stem has an augmentation dot.
       for (const staff of bar.events) {
-        const heads = new Map()
+        const heads = new Map<string, DrawnEvent>()
         for (const e of staff) {
           if (e.pitches.length !== 1 || e.grace || e.writtenLength >= 2)
             continue
@@ -528,7 +628,7 @@ export function engrave(container, score, zoom, select, prefs, inspect) {
       beams.forEach((b) => b.setContext(ctx).draw())
       // Beam drawing finalizes the stem heights used to place tuplet numbers.
       tuplets.forEach((t) => t.setContext(ctx).draw())
-      const points = new Map()
+      const points = new Map<number, number>()
       bar.events.forEach((list) =>
         list.forEach((e) => {
           e.x = e.vf.getAbsoluteX() + 6
@@ -549,7 +649,7 @@ export function engrave(container, score, zoom, select, prefs, inspect) {
       if (!points.size) points.set(bar.start, sx)
       const coords = [
         ...points.entries(),
-        [bar.start + bar.length, x + w],
+        [bar.start + bar.length, x + w] as [number, number],
       ].sort(([t], [u]) => t - u)
       Object.assign(bar, { x, w, row, coords, width })
       if (score.hasFingering) fingerLabels(svg, bar, top, gap, bounds)
@@ -666,8 +766,16 @@ export function engrave(container, score, zoom, select, prefs, inspect) {
     })
     Object.assign(svg.dataset, { ...bounds, height })
     if (score.hasChords) chordTrack(row, group, width, viewWidth, inspect)
-    rows.append(row)
+    ordered[index] = row
+    if (performance.now() - slice > 12) await yieldFrame()
   }
-  container.replaceChildren(rows)
-  showAnnotations(container, score, prefs)
+  signal.throwIfAborted()
+  rows.append(...ordered)
+  return {
+    score,
+    commit() {
+      container.replaceChildren(rows)
+      showAnnotations(container, score, prefs)
+    },
+  }
 }

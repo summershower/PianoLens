@@ -1663,3 +1663,19 @@ footer[inert] {
     height: 46px;
   }
 }
+.records {
+  border-top: 1px solid var(--border);
+  margin-top: 14px;
+}
+.records h3 {
+  font-size: 14px;
+  margin: 14px 0 8px;
+}
+.records button {
+  flex: 1;
+  background: var(--wash);
+  height: 40px;
+}
+.records .group button:last-child {
+  color: #a33b36;
+}

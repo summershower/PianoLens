@@ -3,7 +3,7 @@ import { chromium, webkit } from 'playwright'
 import assert from 'node:assert/strict'
 const web = process.env.WK,
   browser = await (web ? webkit : chromium).launch(
-    web ? {} : { channel: 'chrome' },
+    web ? {} : process.env.CI ? {} : { channel: 'chrome' },
   )
 const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
 const url = 'http://127.0.0.1:' + server.httpServer.address().port
