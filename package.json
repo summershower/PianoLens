@@ -14,7 +14,7 @@
   "dependencies": {
     "lucide": "^1.91.0",
     "vexflow": "^4.2.5",
-    "vite": "^7.3.8"
+    "vite": "^8.4.4"
   },
   "devDependencies": {
     "jsdom": "^26.1.0",
