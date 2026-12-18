@@ -725,3 +725,66 @@ assert.deepEqual(rhythmBlocks(gekka, gekka.bars[0]), [[], []])
 assert.ok(
   rhythmBlocks(flows, flows.bars[9])[0].some((n) => n.keys.length === 2),
 )
+
+const paomo = read('paomo', 72)
+assert.equal(paomo.arranger, '鸠玖')
+assert.equal(paomo.bars[0].tonality, 'F 大调')
+assert.equal(paomo.bars[0].bpm, 75)
+assert.equal(paomo.time(paomo.notes[0].t), 2)
+assert.ok(Math.abs(paomo.seconds - 230.4) < 0.01)
+// Tan8 29801 starts about 1.51 seconds into the written rests.
+for (const [bar, seconds] of [
+  [2, 1.69],
+  [26, 78.49],
+  [40, 123.29],
+  [56, 174.49],
+  [72, 225.69],
+]) {
+  assert.ok(Math.abs(paomo.bars[bar - 1].seconds - 1.51 - seconds) < 0.03)
+}
+const paomoKeys = (bar, offset, hand) =>
+  paomo.notes
+    .filter((n) => n.t === paomo.bars[bar - 1].start + offset && n.h === hand)
+    .map((n) => n.midi)
+assert.deepEqual(paomoKeys(19, 3, 1), [60, 64, 67])
+assert.deepEqual(paomoKeys(41, 1.5, 1), [45, 49, 52, 57])
+assert.deepEqual(paomoKeys(44, 0.75, 0), [77, 81])
+assert.deepEqual(paomoKeys(44, 1, 0), [])
+assert.deepEqual(paomoKeys(56, 0, 0), [76, 85])
+assert.deepEqual(paomoKeys(72, 0, 1), [53, 60])
+assert.deepEqual(paomoKeys(25, 0, 0), [57, 60, 63])
+assert.deepEqual(paomoKeys(41, 0, 1), [43, 46, 50, 55])
+
+const tianheihei = read('tianheihei', 85)
+assert.equal(tianheihei.arranger, '冰岛的雨季')
+assert.equal(tianheihei.bars[0].tonality, 'Ab 大调')
+assert.ok(Math.abs(tianheihei.seconds - 208.746) < 0.01)
+// The first piano attack is 0.49 s into Tan8 3173.
+for (const [bar, beat, bpm, seconds] of [
+  [1, 0, 95, 0.49],
+  [33, 0, 105, 81.33],
+  [40, 0, 95, 97.33],
+  [41, 0, 105, 99.86],
+  [65, 0, 95, 154.72],
+  [74, 3, 88, 179.35],
+  [76, 3, 80, 184.8],
+  [79, 0, 95, 191.55],
+  [85, 0, 95, 206.71],
+]) {
+  const t = tianheihei.bars[bar - 1].start + beat
+  assert.equal(tianheihei.bpmAt(t), bpm)
+  assert.ok(Math.abs(tianheihei.time(t) + 0.49 - seconds) < 0.05)
+}
+const tianKeys = (bar, beat, hand) =>
+  tianheihei.notes
+    .filter(
+      (n) => n.t === tianheihei.bars[bar - 1].start + beat && n.h === hand,
+    )
+    .map((n) => n.midi)
+assert.deepEqual(tianKeys(51, 2.625, 0), [87])
+assert.deepEqual(tianKeys(52, 1.875, 0), [72])
+assert.deepEqual(tianKeys(64, 0, 0), [])
+assert.deepEqual(tianKeys(64, 2, 1), [63])
+assert.deepEqual(tianKeys(79, 0, 0), [87])
+assert.deepEqual(tianKeys(79, 2.5, 1), [71])
+assert.deepEqual(tianKeys(85, 0, 1), [75, 80, 82, 87])

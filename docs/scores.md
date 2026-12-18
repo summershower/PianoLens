@@ -6,6 +6,8 @@
 
 | 曲目 | 小节 | 起始速度（BPM） | 校谱 |
 | --- | ---: | ---: | --- |
+| [天黑黑（冰岛的雨季钢琴独奏版）](https://summershower.github.io/PianoLens/#score=tianheihei) | 85 | 95 | [记录](#tianheihei) |
+| [泡沫（鸠玖钢琴独奏版）](https://summershower.github.io/PianoLens/#score=paomo) | 72 | 75 | [记录](#paomo) |
 | [花火](https://summershower.github.io/PianoLens/#score=hanabi) | 55 | 74 | [记录](#hanabi) |
 | [月花（Acoustic Ver.）](https://summershower.github.io/PianoLens/#score=gekka) | 33 | 76（听校） | [记录](#gekka) |
 | [弟みたいな存在（四月是你的谎言）](https://summershower.github.io/PianoLens/#score=otouto) | 25 | 65（听校） | [记录](#otouto) |
@@ -28,6 +30,27 @@
 《月花》第 1 小节为整小节休止，半速下约 6.3 秒后进入第 2 小节。可点底部小节数跳过休止。《We are not alone》保留了末尾三个休止小节。
 
 《花火》《月花》和《We are not alone》可对照[初次录入的谱面](https://github.com/summershower/PianoLens/tree/9dcc6205e57ea1e7e2102700b257dfe8f09bd4b5/scores)。
+
+<a name="tianheihei"></a>
+
+## 天黑黑 · 冰岛的雨季钢琴独奏版
+
+孙燕姿演唱，李偲菘作曲，冰岛的雨季编写。按[绵羊乐谱六页版](http://www.shaomingyang.com/gangqinpu/35662.html)录入，对照[弹琴吧 3173 的演奏音频](https://www.tan8.com/yuepu-3173.html)核对全曲速度、起音和音高。降 A 大调，4/4 拍，共 85 小节。原速约 3 分 29 秒，播放器从左手第一个和弦开始，对应音频约 0.49 秒处。
+
+- 开头 95 BPM，第 33 小节加到 105，第 40 小节回到 95，第 41 小节再加到 105。第 65 小节恢复 95。第 74、76 小节分别从第 4 拍起减到 88、80，第 79 小节回到 95。
+- 第 51 小节第三拍和第 52 小节第二拍有三十二分音符，可单独循环这两小节慢练。第 64 小节右手承接上小节的延音，左手第 3 拍改用高音谱号。
+- 第 79–84 小节右手按高八度播放。第 79、82 小节左手的降 C5 弹 B4 白键。第 85 小节由左手向上琶奏收尾。
+- 第 61 小节末拍低音较弱，按谱保留降 D 八度。力度和琶音间隔取近似值，未模拟连续踏板。
+
+<a name="paomo"></a>
+
+## 泡沫 · 鸠玖钢琴独奏版
+
+邓紫棋作曲，鸠玖编配。按[曲谱下载网四页谱](https://www.qupuxz.com/qile/gangqinqupu/64951.html)录入，采用比原调 E 大调高半音的 F 大调，4/4 拍。对照[弹琴吧 29801 的演奏音频](https://www.tan8.com/yuepu-29801.html)核对全曲起音与和弦，全曲按 75 BPM 播放，原速 3 分 50.4 秒。播放器未模拟逐次换踏板，力度与琶音间隔为近似值。
+
+- 谱首保留两拍半休止。原速下右手在第 2 秒弹出第一个 A4，半速下需等 4 秒。与弹琴吧音频对照时，播放器时间减约 1.51 秒即可对齐。
+- 第 19、23 小节左手从 C4、F4、G4 换到 C4、E4、G4。第 41、43、45 小节左手第二拍后半拍换到 A2、升 C3、E3、A3。
+- 第 44 小节右手首拍末尾的 F5、A5 延续到第三拍结束。第 64 小节起旋律回到开头的音区，第 65 小节左手改用高音谱号。
 
 <a name="hanabi"></a>
 
