@@ -60,6 +60,7 @@ const lengths: Record<string, number> = {
   eighth: 0.5,
   '16th': 0.25,
   '32nd': 0.125,
+  '64th': 0.0625,
 }
 export function parseScore(doc: Document, id: string) {
   if (
@@ -128,6 +129,7 @@ export function parseScore(doc: Document, id: string) {
       harmonies: [],
       clefs: [...clefs],
       oct: [...oct],
+      octaveStop: [],
       changes: [[], []],
       line: value(m, 'bar-style'),
     }
@@ -220,8 +222,9 @@ export function parseScore(doc: Document, id: string) {
       const len = Number(value(el, 'duration')) / division
       if (el.tagName === 'backup') cursor -= len
       if (el.tagName !== 'note') continue
-      // A stop after the last note ends the line for the next bar only.
-      bar.oct[h] = oct[h]
+      // A stop only shortens the line if another note follows in this bar.
+      if (cursor && bar.oct[h] && !oct[h]) bar.octaveStop[h] ??= start + cursor
+      else bar.oct[h] = oct[h]
       const id = h + '/' + (value(el, 'voice') || '1')
       let voice = bar.voices.find((v) => v.id === id)
       if (!voice) {

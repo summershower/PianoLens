@@ -74,6 +74,7 @@ export interface Bar {
   harmonies: Harmony[]
   clefs: string[]
   oct: number[]
+  octaveStop: (number | undefined)[]
   changes: { t: number; clef: string }[][]
   line?: string
   words?: string

@@ -983,3 +983,259 @@ assert.deepEqual(tianKeys(64, 2, 1), [63])
 assert.deepEqual(tianKeys(79, 0, 0), [87])
 assert.deepEqual(tianKeys(79, 2.5, 1), [71])
 assert.deepEqual(tianKeys(85, 0, 1), [75, 80, 82, 87])
+
+const summer = read('summer', 54)
+assert.equal(summer.composer, '久石让')
+assert.equal(summer.bars[0].tonality, 'D 大调')
+assert.equal(summer.bars[0].bpm, 90)
+assert.ok(Math.abs(summer.seconds - 152.31) < 0.02)
+// Universal's ENCORE track starts with about 1.07 s of silence.
+for (const [bar, beat, seconds] of [
+  [1, 0, 1.073],
+  [4, 3, 11.005],
+  [13, 0, 33.0],
+  [24, 0, 62.433],
+  [28, 0, 73.149],
+  [36, 0, 94.266],
+  [40, 0, 104.976],
+  [47, 0, 123.774],
+  [53, 2, 141.314],
+  [53, 2.75, 141.868],
+  [53, 3.5, 142.431],
+  [54, 0, 143.19],
+]) {
+  const t = summer.bars[bar - 1].start + beat
+  assert.ok(Math.abs(summer.time(t) + 1.073 - seconds) < 0.05)
+  assert.ok(Math.abs(summer.beat(summer.time(t)) - t) < 1e-7)
+}
+for (const bar of [11, 19, 38, 46]) {
+  const group = summer.bars[bar - 1].events[0].filter((e) => e.triplet)
+  assert.equal(group.length, 3)
+  assert.equal(group[0].t, summer.bars[bar - 1].start + 3)
+}
+for (const bar of [29, 31]) {
+  const t = summer.bars[bar - 1].start + 2
+  assert.deepEqual(
+    summer.notes.filter((n) => n.h && n.t === t).map((n) => n.midi),
+    [60, 62, 67],
+  )
+}
+assert.deepEqual(
+  summer.notes.filter((n) => n.end === summer.length).map((n) => n.midi),
+  [57, 62, 64, 66, 26, 38],
+)
+
+const mariage = read('mariage-d-amour', 42)
+assert.equal(mariage.composer, 'Paul de Senneville')
+assert.equal(mariage.bars[0].tonality, 'G 小调')
+assert.equal(mariage.bars[0].bpm, 72)
+assert.deepEqual(
+  mariage.bars.slice(25, 31).map((b) => [b.beats, b.unit]),
+  [
+    [4, 4],
+    [3, 4],
+    [7, 8],
+    [6, 8],
+    [12, 8],
+    [9, 8],
+  ],
+)
+for (const bar of [14, 23, 38, 40]) {
+  assert.deepEqual(
+    mariage.notes
+      .filter((n) => !n.h && n.t === mariage.bars[bar - 1].start)
+      .map((n) => n.midi),
+    [82, 94],
+  )
+}
+for (const [bar, beat, seconds] of [
+  [5, 1.5, 12.946],
+  [6, 0, 15.205],
+  [14, 0, 47.322],
+  [26, 0, 90.998],
+  [29, 2.25, 101],
+  [38, 0, 133.791],
+  [41, 4.25, 150.443],
+  [42, 0, 150.892],
+  [42, 2.5, 152.528],
+]) {
+  const t = mariage.bars[bar - 1].start + beat
+  assert.ok(Math.abs(mariage.time(t) + 0.13 - seconds) < 0.03)
+  assert.ok(Math.abs(mariage.beat(mariage.time(t)) - t) < 1e-7)
+}
+assert.ok(Math.abs(mariage.seconds - 160.81) < 0.02)
+
+const croatian = read('croatian-rhapsody', 84)
+assert.equal(croatian.composer, 'Tonči Huljić')
+assert.equal(croatian.bars[0].bpm, 96)
+assert.equal(croatian.bars[54].tonality, 'C 小调')
+assert.equal(croatian.bars[55].tonality, 'C# 小调')
+assert.equal(croatian.notes[0].t, 4)
+assert.equal(croatian.bars[35].clefs[0], 'bass')
+assert.equal(croatian.bars[36].clefs[0], 'treble')
+for (const [bar, pitches] of [
+  [2, [86, 91]],
+  [22, [87]],
+  [35, [84, 87, 96]],
+  [36, [48]],
+  [37, [60]],
+  [56, [75, 80]],
+]) {
+  assert.deepEqual(
+    croatian.notes
+      .filter((n) => !n.h && n.t === croatian.bars[bar - 1].start)
+      .map((n) => n.midi),
+    pitches,
+  )
+}
+for (const [bar, beat, seconds] of [
+  [2, 0, 2.948],
+  [6, 0, 12.951],
+  [35, 0, 85.451],
+  [56, 0, 137.961],
+  [72, 0, 177.995],
+  [83, 3, 207.528],
+]) {
+  const t = croatian.bars[bar - 1].start + beat
+  assert.ok(Math.abs(croatian.time(t) + 0.455 - seconds) < 0.02)
+  assert.ok(Math.abs(croatian.beat(croatian.time(t)) - t) < 1e-7)
+}
+assert.deepEqual(
+  croatian.notes
+    .filter((n) => n.end === croatian.length && n.t === 331)
+    .map((n) => n.midi),
+  [85, 88, 97, 25, 37],
+)
+
+const flower = read('flower-dance', 105)
+assert.equal(flower.bars[0].tonality, 'G# 小调')
+assert.equal(flower.bars[0].bpm, 80)
+assert.equal(flower.bars[8].bpm, 100)
+assert.ok(Math.abs(flower.seconds - 259.271) < 0.01)
+for (const [bar, beat, seconds] of [
+  [4, 0, 11.988],
+  [9, 0, 26.59],
+  [52, 0, 129.79],
+  [72, 0, 177.79],
+  [98, 0, 240.189],
+  [100, 0, 245.058],
+  [102, 0, 250.206],
+  [104, 0, 255.998],
+  [105, 3.5, 261.845],
+]) {
+  const t = flower.bars[bar - 1].start + beat
+  assert.ok(Math.abs(flower.time(t) + 2.963 - seconds) < 0.02)
+  assert.ok(Math.abs(flower.beat(flower.time(t)) - t) < 1e-7)
+}
+for (const bar of [11, 27, 35]) {
+  const group = flower.bars[bar - 1].events[0].filter((e) => e.triplet)
+  assert.equal(group.length, 3)
+  assert.equal(
+    group.reduce((sum, e) => sum + e.len, 0),
+    0.5,
+  )
+}
+for (const [bar, beat, right, left] of [
+  [5, 3, [92], [68]],
+  [16, 1, [80], [68]],
+  [72, 0, [56], [44]],
+  [80, 0, [56], [44]],
+  [100, 0.5, [83, 87], [63, 73]],
+  [103, 3, [90], [68]],
+]) {
+  const t = flower.bars[bar - 1].start + beat
+  for (const [h, pitches] of [right, left].entries()) {
+    assert.deepEqual(
+      flower.notes.filter((n) => n.h === h && n.t === t).map((n) => n.midi),
+      pitches,
+    )
+  }
+}
+const flowerKeys = flower.notes.map((n) => [n.t, n.midi].join('/'))
+assert.equal(new Set(flowerKeys).size, flowerKeys.length)
+
+const mia = read('mia-and-sebastians-theme', 56)
+assert.equal(mia.composer, 'Justin Hurwitz')
+assert.equal(mia.bars[0].tonality, 'F# 小调')
+assert.equal(mia.bars[0].bpm, 57)
+assert.deepEqual(
+  mia.bars.slice(35, 38).map((b) => b.beats),
+  [4, 2, 3],
+)
+assert.ok(Math.abs(mia.seconds - 97.526) < 0.01)
+for (const [bar, beat, seconds] of [
+  [1, 1.5, 1.871],
+  [9, 0, 20.194],
+  [17, 0, 36.926],
+  [29, 0, 60.47],
+  [36, 0, 71.07],
+  [38, 0, 74.015],
+  [42, 2, 78.6],
+  [50, 0, 86.41],
+  [54, 0, 91.67],
+  [55, 0, 93.09],
+  [56, 0, 94.105],
+  [56, 1, 94.74],
+]) {
+  const t = mia.bars[bar - 1].start + beat
+  assert.ok(Math.abs(mia.time(t) + 0.424 - seconds) < 0.01)
+  assert.ok(Math.abs(mia.beat(mia.time(t)) - t) < 1e-7)
+}
+for (const [bar, pitches] of [
+  [1, [61, 45]],
+  [9, [61, 73, 45]],
+  [38, [85, 30, 42]],
+  [56, [86, 89, 93, 98, 38, 45, 50]],
+]) {
+  assert.deepEqual(
+    mia.notes.filter((n) => n.t === mia.bars[bar - 1].start).map((n) => n.midi),
+    pitches,
+  )
+}
+assert.ok(mia.notes.every((n) => n.end <= mia.bars[55].start + 1))
+
+const heikozen = read('heikozen', 33)
+assert.equal(heikozen.composer, 'さユり')
+assert.equal(heikozen.arranger, 'Bomb & Kou')
+assert.deepEqual(heikozen.bars[0].clefs, ['treble', 'treble'])
+assert.equal(heikozen.bars[4].clefs[1], 'bass')
+assert.deepEqual(
+  [1, 10, 18].map((n) => [
+    heikozen.bars[n - 1].fifths,
+    heikozen.bars[n - 1].bpm,
+  ]),
+  [
+    [-4, 88],
+    [-5, 107],
+    [-4, 107],
+  ],
+)
+assert.ok(
+  Math.abs(heikozen.seconds - ((9 * 240) / 88 + (24 * 240) / 107)) < 1e-7,
+)
+const cascade = heikozen.bars[16]
+assert.deepEqual(
+  cascade.events[0].filter((e) => e.tupletStart).map((e) => e.tuplet),
+  [3, 3, 3, 5, 5, 5],
+)
+const quintuplets = cascade.events[0].filter((e) => e.tuplet === 5)
+assert.equal(quintuplets.length, 15)
+assert.ok(
+  quintuplets.every((e) => e.type === '64th' && Math.abs(e.len - 0.05) < 1e-8),
+)
+assert.equal(quintuplets[0].t, cascade.start + 3)
+assert.equal(cascade.events[0].at(-1).t, cascade.start + 3.75)
+assert.deepEqual(
+  heikozen.bars[15].events[1].map((e) => e.pitches[0].midi),
+  Array.from({ length: 32 }, (_, i) => (i % 2 ? 42 : 30)),
+)
+for (const [n, beat, before, after] of [
+  [29, 2.75, 84, 60],
+  [32, 2, 80, 61],
+]) {
+  const b = heikozen.bars[n - 1]
+  assert.equal(b.octaveStop[0], b.start + beat)
+  const j = b.events[0].findIndex((e) => e.t === b.octaveStop[0])
+  assert.equal(b.events[0][j - 1].pitches[0].midi, before)
+  assert.equal(b.events[0][j].pitches[0].midi, after)
+}

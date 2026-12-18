@@ -4,10 +4,16 @@
 
 <!-- catalog:start -->
 
-共 20 首。点曲名打开播放器，点「记录」查看校谱依据和演奏提示。表中为起始速度，曲中可能变速。
+共 26 首。点曲名打开播放器，点「记录」查看校谱依据和演奏提示。表中为起始速度，曲中可能变速。
 
 | 曲目 | 版本 | 小节 | BPM | 校准状态 | 校谱 |
 | --- | --- | ---: | ---: | --- | --- |
+| [平行線（Heikozen）](https://summershower.github.io/PianoLens/#score=heikozen) | 人渣的本愿 · Kuzu no Honkai ED · F.B. Piano Anime | 33 | 88 | 仅谱面校对 | [记录](#heikozen) |
+| [Mia & Sebastian’s Theme](https://summershower.github.io/PianoLens/#score=mia-and-sebastians-theme) | 爱乐之城 · La La Land · 原声钢琴独奏版 | 56 | 57 | 原版音频校准 · 全曲 | [记录](#mia-and-sebastians-theme) |
+| [Flower Dance（花之舞）](https://summershower.github.io/PianoLens/#score=flower-dance) | Kaleidoscope · 钢琴独奏练习版 | 105 | 80 | 原版音频校准 · 全曲 | [记录](#flower-dance) |
+| [克罗地亚狂想曲](https://summershower.github.io/PianoLens/#score=croatian-rhapsody) | Croatian Rhapsody · 马克西姆钢琴独奏练习版 | 84 | 96 | 原版音频校准 · 全曲 | [记录](#croatian-rhapsody) |
+| [梦中的婚礼](https://summershower.github.io/PianoLens/#score=mariage-d-amour) | Mariage d’amour · 理查德·克莱德曼演奏版 | 42 | 72 | 原版音频校准 · 全曲 | [记录](#mariage-d-amour) |
+| [Summer（菊次郎的夏天）](https://summershower.github.io/PianoLens/#score=summer) | ENCORE · 钢琴独奏练习版 | 54 | 90 | 原版音频校准 · 全曲 | [记录](#summer) |
 | [天黑黑](https://summershower.github.io/PianoLens/#score=tianheihei) | 天黑黑 · 冰岛的雨季钢琴独奏版（降 A 调） | 85 | 95 | 指定演奏校准 | [记录](#tianheihei) |
 | [泡沫](https://summershower.github.io/PianoLens/#score=paomo) | 泡沫 · 鸠玖钢琴独奏版（F 调） | 72 | 75 | 指定演奏校准 | [记录](#paomo) |
 | [花火](https://summershower.github.io/PianoLens/#score=hanabi) | — | 55 | 74 | 仅谱面校对 | [记录](#hanabi) |
@@ -34,6 +40,68 @@
 《月花》第 1 小节为整小节休止，半速下约 6.3 秒后进入第 2 小节。可点底部小节数跳过休止。《We are not alone》保留了末尾三个休止小节。
 
 《花火》《月花》和《We are not alone》可对照[初次录入的谱面](https://github.com/summershower/PianoLens/tree/9dcc6205e57ea1e7e2102700b257dfe8f09bd4b5/scores)。
+
+<a name="heikozen"></a>
+
+## 平行線（Heikozen）
+
+[《クズの本懐》片尾曲](https://www.kuzunohonkai.com/music/)，さユり作曲。按用户提供的 F.B. Piano Anime 三页 PDF（Sheets by Bomb & Kou）录入。全曲 33 小节，4/4 拍，原谱速度下约 1 分 18 秒。仅作谱面校对。
+
+- 开头为 F 小调，88 BPM，双手均用高音谱号。第 5 小节左手换低音谱号，第 10 小节转降 B 小调并加速至 107 BPM，第 18 小节回到 F 小调。
+- 第 4、5 小节保留倚音。第 16 小节和第 17 小节前两拍将左手双音震音按三十二分音符交替展开。第 17 小节右手先弹三组三连音，末拍为三组六十四分音符五连音和一个十六分音符。
+- 第 25 小节末的跨谱表八度按左手实际音高记入下谱表。第 26 小节起右手高八度演奏，第 29 小节在第三拍的附点八分音符后结束八度线。第 30 小节再起高八度，至第 32 小节前两拍结束。
+
+<a name="mia-and-sebastians-theme"></a>
+
+## Mia & Sebastian’s Theme（爱乐之城）
+
+Justin Hurwitz 作曲。按环球音乐发行的[《La La Land》原声带独立曲目](https://www.youtube.com/watch?v=D3ovuBdbUqk)听写钢琴独奏练习版，参考 [Pianoscores.ro 主题谱](https://pianoscoresro.wordpress.com/wp-content/uploads/2020/07/la-la-land-mia-sebastians-theme.pdf)核对开头旋律。采用原声中的快速独奏和结尾，未接入人人钢琴网[标有 Late for the Date 的版本](https://www.everyonepiano.cn/Stave-15529-1.html)后半段。
+
+- 升 F 小调，开头 3/4 拍，起速约 57 BPM。播放器从录音约 0.42 秒的 A2、升 C4 开始，原速约 1 分 38 秒。第 9 小节约在录音 20.19 秒进入八度主题，第 29 小节约在 1 分 00.47 秒开始加速。
+- 第 36 小节约在 1 分 11.07 秒进入快速独奏。为方便分段练习，按乐句划分小节，在主拍之外补入局部速度变化。第 54、55 小节的快速分解和弦用三十二分音符记谱。第 56 小节末和弦在录音约 1 分 34.10 秒落键，约 1 分 34.74 秒松键，随后留出余音。
+- 以 [Qiuqiang Kong 钢琴转录模型的 Ossia ONNX 版本](https://huggingface.co/ossia-music/piano-transcription-onnx)辅助识别起音和音高，并用频谱核对。快速段的节拍划分、密集和弦内声、装饰音及左右手分配为练习用近似，力度与踏板未逐音复刻。
+
+<a name="flower-dance"></a>
+
+## Flower Dance（花之舞）
+
+DJ Okawari 与 tabeyellow 作曲，DJ Okawari 编曲。按人人钢琴网[六页版 5190](https://www.everyonepiano.cn/Stave-5190-1.html)录入，用[十页版 1500](https://www.everyonepiano.cn/Stave-1500-1.html)交叉校对，按 [DJ Okawari《Kaleidoscope》专辑录音](https://www.youtube.com/watch?v=XxBNUSNH16o)校准全曲。升 G 小调，4/4 拍，共 105 小节，原速约 4 分 19 秒。
+
+- 播放器从录音约 2.96 秒的钢琴起音开始，前奏约 80 BPM。第 9 小节在录音约 26.59 秒进入主题，主段保持 100 BPM。第 98 小节约在 4 分 00.19 秒回到前奏音型，按录音逐小节减速至约 77 BPM。第 105 小节末音约在 4 分 21.85 秒落下，按六页版结束，省去十页版多出的延音小节。
+- 第 4–6、101–103 小节保留六页版的高音装饰，由右手接高音、左手接旋律。第 16、32、40 小节参照十页版和录音，将右手连续十六分音符中的两个升 G 提高八度。第 11、27、35 小节保留十六分音符三连音。
+- 第 20、44、80、85 小节两手重合的音只弹一次。第 72、80 小节的右手从低音谱号转到高音谱号，整小节按高八度演奏。第 79 小节左手沿用第 77 小节的分解和弦，省去无法同时够到的上方叠音。第 100、104 小节由左手接住升 C，缩小右手和弦跨度。
+- 独奏谱保留钢琴旋律和伴奏，省略对白、鼓点及其他采样。速度按录音的钢琴起音和主拍校准，装饰音与淡出的力度为近似处理。
+
+<a name="croatian-rhapsody"></a>
+
+## 克罗地亚狂想曲（Croatian Rhapsody）
+
+Tonči Huljić 作曲。按人人钢琴网[八页完美版 10357](https://www.everyonepiano.cn/Stave-10357-1.html)录入，参照[七页教学版 2155](https://www.everyonepiano.cn/Stave-2155-1.html)核对主题、转调和尾奏。按 Warner Classics 发布的[马克西姆《The Piano Player》专辑录音](https://www.youtube.com/watch?v=o3kuoEMyJGI)校准全曲。4/4 拍，共 84 小节，主速度 96 BPM，原速约 3 分 30 秒。
+
+- 播放器起点对应录音约 0.455 秒。保留八页版开头一小节休止，右手在录音约 2.95 秒进入，左手从第 6 小节加入。第 2、4 小节的极弱回声用播放器支持的 ppp 表示。
+- 第 29 小节保留八页版的双手和弦，第 35 小节由右手延音衔接左手分解和弦。第 36 小节按八页版的低八度记号弹奏，右手改用低音谱号标记实际音高，第 37 小节恢复高音谱号。
+- 第 56 小节由 C 小调转为升 C 小调，对应录音约 2 分 17.96 秒。第 71 小节末略放宽，第 72 小节回到主题。末和弦约在 3 分 27.53 秒落下，从第 83 小节末拍延续至第 84 小节结束。
+- 录音含乐队和电子伴奏。独奏声部以八页谱为准，速度按主拍与关键落点校准。重音写入 MusicXML，播放器对力度和延音的模拟有近似。
+
+<a name="mariage-d-amour"></a>
+
+## 梦中的婚礼（Mariage d’amour）
+
+Paul de Senneville 作曲。以人人钢琴网[四页版 424](https://www.everyonepiano.cn/Stave-424-1.html)为底谱，参考[两页指法版 5224](https://www.everyonepiano.cn/Stave-5224-1.html)，对照理查德·克莱德曼 [《Lettre à ma mère》专辑录音](https://www.youtube.com/watch?v=oe9rK1jzNbA)校准全曲。G 小调，起始速度 72 BPM，原速约 2 分 41 秒。左手第一个 G2 对应录音约 0.13 秒处。
+
+- 从底谱第一小节开始计数，依次演奏第 1–25、2–13、26–27、30–32 小节。录音省去了第 28–29 小节的低八度重复。展开后共 42 小节，第 26 小节回到开头主题，第 38 小节进入尾声。
+- 保留 4/4、3/4、7/8、6/8、12/8 和 9/8 的变拍。第 16 小节将右手持续八度下方的 D4、G4、降 B4 接入左手分解和弦。指法供练习参考，八度音型采用 1、5 指。
+- 第 5、29 小节按录音拉长后半段，左手第三音取 F4，右手高音细节按谱近似。第 41 小节渐慢，第 42 小节的左手分解和弦结束后保留录音余韵。其余小节主要按首拍对齐，力度和踏板未逐音还原。
+
+<a name="summer"></a>
+
+## Summer（菊次郎的夏天）
+
+久石让作曲。按人人钢琴网[六页版 10392](https://www.everyonepiano.cn/Stave-10392-1.html)录入，参照[三页版 6](https://www.everyonepiano.cn/Stave-6-1.html)核对反复、三连音和尾奏。对照久石让 [《ENCORE》第一轨](https://music.apple.com/us/song/1498699298)的[环球唱片发行录音](https://www.youtube.com/watch?v=z8zHpZOZodQ)校准全曲。D 大调，4/4 拍，起始速度 90 BPM，原速约 2 分 32 秒。播放器从左手 B2 起拍，对应录音约 1.07 秒处。
+
+- 采用六页版的 54 小节顺序，三页版的反复和 D.S. al Coda 已展开。第 4 小节第 4 拍右手进入，第 13、40 小节回到主题。第 11、19、38、46 小节末拍按三页版把前三个音组记成十六分音符三连音。
+- 第 24–35 小节右手连续弹十六分音符。第 28–31 小节左手注意还原 C。第 29、31 小节第三拍按录音将六页版左手和弦的 E4 改为 D4，弹 C4、D4、G4。其余难以从录音中分辨的内声部以六页版为准。
+- 第 47 小节进入尾奏。第 53 小节后半段逐步放慢，最后一个和弦在录音约 2 分 23 秒处响起，留约 10 秒余音。小节内的自由速度、琶音和力度有近似，跳音和换踏板未逐次模拟。
 
 <a name="tianheihei"></a>
 

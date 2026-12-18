@@ -39,6 +39,7 @@ const types: Record<string, string> = {
   eighth: '8',
   '16th': '16',
   '32nd': '32',
+  '64th': '64',
 }
 const alter: Record<string, string> = {
   'flat-flat': 'bb',
@@ -709,8 +710,11 @@ export async function engrave(
         if (!v) return
         const ox = ax + (h && bar.dynamic ? 38 : 0),
           y = h ? top + gap + 12 : 36,
-          show = first || prev.oct[h] !== v
-        const end = score.bars[bar.idx + 1]?.oct[h] !== v
+          show = first || prev.oct[h] !== v || prev.octaveStop[h] != null
+        const stop = bar.octaveStop[h]
+        const next =
+          stop == null ? undefined : bar.events[h].find((e) => e.t >= stop)
+        const end = next || score.bars[bar.idx + 1]?.oct[h] !== v
         if (show) label(ox - 5, y + 5, Math.abs(v) === 2 ? '15' : '8', 'octave')
         mark(svg, 'path', {
           d:
@@ -719,7 +723,7 @@ export async function engrave(
             ' ' +
             y +
             ' H ' +
-            (x + w - 1) +
+            (next ? next.x - 12 : x + w - 1) +
             (end ? ' v 8' : ''),
           'stroke-width': 1,
           'stroke-dasharray': '4 3',
